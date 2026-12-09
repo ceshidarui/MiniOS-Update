@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MiniOS · 32 位裸机 FAT12 操作系统</title>
+<meta name="description" content="MiniOS 是一个用 NASM 汇编与 freestanding C 从零编写的 32 位裸机操作系统：MBR 引导、保护模式、IDT、VGA、PS/2 键盘、ATA PIO、FAT12 文件系统，以及支持 rd/rmdir 与 BAT 批处理的 Shell。可在 QEMU / Hyper-V 第一代运行。">
+<meta name="theme-color" content="#070b08">
+<meta property="og:type" content="website">
+<meta property="og:title" content="MiniOS · 32 位裸机 FAT12 操作系统">
+<meta property="og:description" content="没有 Linux、没有 libc，只有 32 位保护模式和一块 FAT12 硬盘。支持 rd/rmdir 与 BAT 批处理脚本。">
+<meta property="og:url" content="https://ceshidarui.github.io/MiniOS-Update/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23070b08'/%3E%3Ctext x='5' y='22' font-family='monospace' font-size='15' font-weight='bold' fill='%233dff8f'%3E%3E_%3C/text%3E%3C/svg%3E">
+<style>
+/* ============================================================
+   MiniOS 官网 · 复古终端 / CRT 风格 · 单文件自包含
+   ============================================================ */
+:root{
+  --bg:#070b08;
+  --bg-soft:#0a100c;
+  --surface:#0d1611;
+  --surface-2:#101d15;
+  --line:#1c3a29;
+  --line-soft:rgba(61,255,143,.16);
+  --green:#3dff8f;
+  --green-dim:#1f9d57;
+  --green-soft:#9ff0c0;
+  --amber:#ffb454;
+  --cyan:#56d4dd;
+  --red:#ff6b6b;
+  --text:#c9f2d6;
+  --muted:#7fa88c;
+  --muted-2:#5d7d68;
+  --mono:"JetBrains Mono","Cascadia Code","Fira Code",Consolas,"Sarasa Mono SC","Microsoft YaHei",monospace;
+  --sans:"Segoe UI","Microsoft YaHei","PingFang SC",system-ui,-apple-system,sans-serif;
+  --maxw:1140px;
+  --radius:12px;
+  --shadow:0 18px 50px rgba(0,0,0,.55);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:var(--mono);
+  font-size:15.5px;
+  line-height:1.75;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+/* 极淡 CRT 扫描线 + 顶部辉光 */
+body::before{
+  content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(1100px 520px at 70% -8%, rgba(61,255,143,.08), transparent 60%),
+    repeating-linear-gradient(to bottom, rgba(0,0,0,0) 0 2px, rgba(0,0,0,.10) 2px 3px);
+}
+a{color:var(--green);text-decoration:none}
+a:hover{color:var(--green-soft)}
+img{max-width:100%;display:block}
+/* 防止 grid/flex 子项被长内容（长命令、SHA、表格）撑破而产生横向溢出 */
+.hero-copy,.term,.panel,.feature,.shot,.dl-hero,.update-card,.codeblock,.table-wrap{min-width:0}
+.table-wrap{max-width:100%}
+.codeblock pre{max-width:100%}
+::selection{background:rgba(61,255,143,.28);color:#eafff1}
+.wrap{width:100%;max-width:var(--maxw);margin:0 auto;padding:0 24px;position:relative;z-index:1}
+section{padding:78px 0;position:relative}
+.section-head{margin-bottom:38px}
+.section-tag{
+  display:inline-block;color:var(--green);font-size:13px;letter-spacing:.14em;
+  border:1px solid var(--line);background:rgba(61,255,143,.05);
+  padding:3px 12px;border-radius:999px;margin-bottom:14px;
+}
+.section-head h2{
+  font-size:clamp(24px,3.4vw,34px);color:#eafff1;font-weight:800;letter-spacing:.01em;
+  line-height:1.3;
+}
+.section-head h2 .caret{color:var(--green)}
+.section-head p{color:var(--muted);margin-top:10px;max-width:720px}
+
+/* ---------- 顶部导航（sticky，不用 fixed） ---------- */
+.nav{
+  position:sticky;top:0;z-index:50;
+  background:rgba(7,11,8,.82);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--line-soft);
+}
+.nav-inner{display:flex;align-items:center;gap:22px;height:60px;min-width:0}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:17px;color:#eafff1;white-space:nowrap}
+.brand .logo{
+  display:inline-grid;place-items:center;width:30px;height:30px;border-radius:7px;
+  background:linear-gradient(160deg,#12301f,#0a1710);border:1px solid var(--line);
+  color:var(--green);font-size:14px;box-shadow:0 0 14px rgba(61,255,143,.25) inset;
+}
+.brand small{color:var(--muted-2);font-weight:600;font-size:11px;letter-spacing:.12em}
+.nav-links{display:flex;align-items:center;gap:4px;margin-left:auto;overflow-x:auto;scrollbar-width:none;min-width:0}
+.nav-links::-webkit-scrollbar{display:none}
+.nav-links a{
+  color:var(--muted);font-size:13.5px;padding:7px 12px;border-radius:8px;white-space:nowrap;
+  transition:.18s;
+}
+.nav-links a:hover{color:var(--green);background:rgba(61,255,143,.07)}
+.nav-links a.active{color:var(--green);background:rgba(61,255,143,.12)}
+.nav-gh{
+  display:inline-flex;align-items:center;gap:8px;white-space:nowrap;
+  border:1px solid var(--line);color:var(--text);padding:7px 14px;border-radius:8px;font-size:13px;
+  background:rgba(255,255,255,.02);transition:.18s;
+}
+.nav-gh:hover{border-color:var(--green-dim);color:var(--green);background:rgba(61,255,143,.08)}
+.nav-gh svg{width:16px;height:16px;fill:currentColor}
+
+/* ---------- Hero ---------- */
+.hero{padding:74px 0 60px}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:46px;align-items:center}
+.hero-badge{
+  display:inline-flex;align-items:center;gap:9px;color:var(--green-soft);font-size:12.5px;
+  border:1px solid var(--line);background:rgba(61,255,143,.05);padding:5px 14px;border-radius:999px;
+  letter-spacing:.06em;margin-bottom:22px;
+}
+.hero-badge .dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green);animation:pulse 1.8s infinite}
+@keyframes pulse{50%{opacity:.35}}
+.hero h1{
+  font-size:clamp(26px,3.6vw,40px);line-height:1.22;font-weight:900;color:#f0fff5;
+  letter-spacing:-.01em;margin-bottom:20px;text-wrap:balance;
+}
+.hero h1 .hl{color:var(--green);text-shadow:0 0 26px rgba(61,255,143,.35)}
+.hero p.lead{color:var(--muted);font-size:16px;max-width:560px;margin-bottom:30px}
+.hero-cta{display:flex;flex-wrap:wrap;gap:14px;margin-bottom:28px}
+.btn{
+  display:inline-flex;align-items:center;gap:10px;padding:13px 24px;border-radius:10px;
+  font-family:var(--mono);font-size:15px;font-weight:700;cursor:pointer;border:1px solid transparent;
+  transition:transform .15s, box-shadow .2s, background .2s, border-color .2s;
+}
+.btn:active{transform:translateY(1px)}
+.btn-primary{background:linear-gradient(160deg,#4dff9c,#22c55e);color:#04140a;box-shadow:0 10px 30px rgba(34,197,94,.28)}
+.btn-primary:hover{color:#04140a;box-shadow:0 14px 38px rgba(34,197,94,.42);transform:translateY(-2px)}
+.btn-ghost{background:rgba(255,255,255,.02);border-color:var(--line);color:var(--text)}
+.btn-ghost:hover{border-color:var(--green-dim);color:var(--green);transform:translateY(-2px)}
+.hero-meta{display:flex;flex-wrap:wrap;gap:10px 22px;color:var(--muted-2);font-size:12.5px}
+.hero-meta span{display:inline-flex;align-items:center;gap:7px}
+.hero-meta b{color:var(--green-soft);font-weight:700}
+
+/* 终端窗口 */
+.term{
+  border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;
+  background:linear-gradient(180deg,#0a120d,#070d09);box-shadow:var(--shadow),0 0 0 1px rgba(61,255,143,.04);
+}
+.term-bar{
+  display:flex;align-items:center;gap:8px;padding:11px 15px;background:#0e1812;border-bottom:1px solid var(--line);
+}
+.term-bar .tl-dot{width:11px;height:11px;border-radius:50%}
+.tl-dot.r{background:#ff5f57}.tl-dot.y{background:#febc2e}.tl-dot.g{background:#28c840}
+.term-bar .tl-title{margin-left:8px;color:var(--muted-2);font-size:12px;letter-spacing:.05em}
+.term-body{
+  padding:16px 18px 18px;min-height:380px;max-height:440px;overflow:hidden;
+  font-size:13.5px;line-height:1.72;
+}
+.t-line{white-space:pre-wrap;word-break:break-word;opacity:0;transform:translateY(3px);transition:opacity .25s,transform .25s}
+.t-line.show{opacity:1;transform:none}
+.t-line .p{color:var(--green-dim)}
+.t-line.cmd .t-cmd{color:#eafff1}
+.t-line.out{color:var(--green-soft)}
+.t-line.err{color:var(--red)}
+.t-line.ok{color:var(--green);font-weight:700}
+.t-line.dim{color:var(--muted-2)}
+.term-input{display:flex;align-items:center;gap:2px;margin-top:2px;color:var(--green)}
+.term-input .prompt{color:var(--green-dim);white-space:nowrap}
+.cursor{display:inline-block;width:9px;height:16px;background:var(--green);margin-left:2px;animation:blink 1.05s steps(1) infinite;box-shadow:0 0 8px rgba(61,255,143,.7)}
+@keyframes blink{50%{opacity:0}}
+
+/* ---------- 特性卡片 ---------- */
+.features-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(248px,1fr));gap:16px}
+.feature{
+  background:linear-gradient(180deg,var(--surface),var(--bg-soft));
+  border:1px solid var(--line);border-radius:var(--radius);padding:22px 20px;
+  transition:transform .18s,border-color .2s,box-shadow .2s;
+}
+.feature:hover{transform:translateY(-4px);border-color:var(--green-dim);box-shadow:0 16px 40px rgba(0,0,0,.4),0 0 0 1px rgba(61,255,143,.12)}
+.feature .ico{
+  width:42px;height:42px;border-radius:10px;display:grid;place-items:center;margin-bottom:14px;
+  background:rgba(61,255,143,.08);border:1px solid var(--line);color:var(--green);font-size:20px;
+}
+.feature h3{color:#eafff1;font-size:16px;margin-bottom:7px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.feature p{color:var(--muted);font-size:13.5px;line-height:1.7}
+.tag-new{font-size:10px;font-weight:800;letter-spacing:.08em;color:#04140a;background:var(--green);padding:2px 7px;border-radius:5px}
+
+/* ---------- 截图 ---------- */
+.shots-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+.shot{
+  border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;background:var(--surface);
+  cursor:zoom-in;transition:transform .18s,border-color .2s,box-shadow .2s;
+}
+.shot:hover{transform:translateY(-4px);border-color:var(--green-dim);box-shadow:var(--shadow)}
+.shot.wide{grid-column:1 / -1}
+.shot .shot-bar{display:flex;align-items:center;gap:7px;padding:9px 13px;background:#0e1812;border-bottom:1px solid var(--line)}
+.shot .shot-bar i{width:9px;height:9px;border-radius:50%;background:#24352b;display:block}
+.shot .shot-bar i:first-child{background:#ff5f57}.shot .shot-bar i:nth-child(2){background:#febc2e}.shot .shot-bar i:nth-child(3){background:#28c840}
+.shot .shot-bar span{margin-left:7px;color:var(--muted-2);font-size:11.5px}
+.shot .shot-img{background:#000;padding:0}
+.shot img{width:100%;height:auto;image-rendering:auto}
+.shot figcaption{padding:13px 16px;font-size:13px;color:var(--muted);border-top:1px solid var(--line-soft)}
+.shot figcaption b{color:var(--green-soft);font-weight:700;display:block;margin-bottom:3px;font-size:13.5px}
+
+/* lightbox */
+.lightbox{position:fixed;inset:0;z-index:100;background:rgba(2,6,4,.9);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:34px}
+.lightbox.open{display:flex}
+.lightbox img{max-width:100%;max-height:82vh;border:1px solid var(--line);border-radius:8px;box-shadow:var(--shadow)}
+.lb-cap{position:absolute;bottom:22px;left:0;right:0;text-align:center;color:var(--muted);font-size:13px;padding:0 20px}
+.lb-close{position:absolute;top:18px;right:22px;width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:rgba(13,22,17,.9);color:var(--green);font-size:22px;cursor:pointer;line-height:1}
+.lb-close:hover{background:rgba(61,255,143,.15)}
+
+/* ---------- 命令表 ---------- */
+.table-wrap{border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;overflow-x:auto;background:var(--surface)}
+table{width:100%;border-collapse:collapse;min-width:640px}
+thead th{
+  text-align:left;font-size:12.5px;letter-spacing:.1em;color:var(--green);background:#0e1812;
+  padding:13px 18px;border-bottom:1px solid var(--line);
+}
+tbody td{padding:12px 18px;border-bottom:1px solid rgba(28,58,41,.6);font-size:13.5px;vertical-align:top}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover{background:rgba(61,255,143,.04)}
+td.cmd{color:var(--green-soft);white-space:nowrap;font-weight:700}
+td.cmd code{font-family:var(--mono)}
+td.desc{color:var(--muted)}
+.new-pill{font-size:10px;font-weight:800;color:#04140a;background:var(--green);padding:1px 6px;border-radius:4px;margin-left:7px;vertical-align:middle}
+
+/* ---------- 快速开始 ---------- */
+.qs-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:start}
+.panel{border:1px solid var(--line);border-radius:var(--radius);background:linear-gradient(180deg,var(--surface),var(--bg-soft));padding:24px}
+.panel h3{color:#eafff1;font-size:17px;margin-bottom:16px;display:flex;align-items:center;gap:10px}
+.panel h3 .n{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:7px;background:rgba(61,255,143,.1);border:1px solid var(--line);color:var(--green);font-size:13px}
+.codeblock{position:relative;margin:12px 0}
+.codeblock pre{
+  background:#050a07;border:1px solid var(--line);border-radius:9px;padding:34px 16px 15px;
+  overflow-x:auto;font-size:13px;line-height:1.7;color:var(--green-soft);
+}
+.codeblock pre .c{color:var(--muted-2)}
+.copy-btn{
+  position:absolute;top:9px;right:9px;font-family:var(--mono);font-size:11.5px;cursor:pointer;
+  background:rgba(13,22,17,.92);color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:4px 10px;
+}
+.copy-btn:hover{color:var(--green);border-color:var(--green-dim)}
+.copy-btn.ok{color:#04140a;background:var(--green);border-color:var(--green)}
+.steps{list-style:none;counter-reset:s}
+.steps li{counter-increment:s;position:relative;padding:0 0 16px 40px;color:var(--muted);font-size:14px}
+.steps li::before{
+  content:counter(s);position:absolute;left:0;top:1px;width:26px;height:26px;border-radius:50%;
+  display:grid;place-items:center;font-size:12.5px;font-weight:800;color:var(--green);
+  background:rgba(61,255,143,.08);border:1px solid var(--line);
+}
+.steps li b{color:var(--green-soft)}
+.steps li:last-child{padding-bottom:0}
+.note{border-left:3px solid var(--amber);background:rgba(255,180,84,.06);border-radius:0 8px 8px 0;padding:12px 16px;color:#e8c99a;font-size:13px;margin-top:14px}
+.note b{color:var(--amber)}
+
+/* ---------- 下载 ---------- */
+.dl-hero{
+  border:1px solid var(--line);border-radius:16px;padding:34px;position:relative;overflow:hidden;
+  background:
+    radial-gradient(700px 260px at 88% -20%, rgba(61,255,143,.12), transparent 60%),
+    linear-gradient(180deg,var(--surface),var(--bg-soft));
+}
+.dl-top{display:flex;flex-wrap:wrap;align-items:baseline;gap:14px;margin-bottom:8px}
+.dl-ver{font-size:34px;font-weight:900;color:var(--green);text-shadow:0 0 24px rgba(61,255,143,.3)}
+.dl-date{color:var(--muted-2);font-size:13px}
+.dl-meta{display:flex;flex-wrap:wrap;gap:10px 26px;margin:18px 0 24px;color:var(--muted);font-size:13.5px}
+.dl-meta b{color:var(--green-soft)}
+.sha-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#050a07;border:1px solid var(--line);border-radius:9px;padding:11px 14px;margin-bottom:24px}
+.sha-row .lab{color:var(--muted-2);font-size:12px;letter-spacing:.08em}
+.sha-row code{color:var(--amber);font-size:12.5px;word-break:break-all}
+.dl-actions{display:flex;flex-wrap:wrap;gap:14px}
+.dl-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:22px;margin-top:22px}
+.update-card h3{color:#eafff1;font-size:16px;margin-bottom:12px}
+.update-card p{color:var(--muted);font-size:13.5px;margin-bottom:12px}
+.update-card ul{list-style:none;margin:10px 0}
+.update-card li{color:var(--muted);font-size:13.5px;padding:6px 0 6px 24px;position:relative}
+.update-card li::before{content:"▸";position:absolute;left:4px;color:var(--green)}
+.update-card code{color:var(--green-soft);background:rgba(61,255,143,.07);padding:1px 6px;border-radius:5px;font-size:12.5px}
+.old-rel{margin-top:18px;color:var(--muted-2);font-size:13px}
+.old-rel a{margin-left:8px}
+
+/* ---------- 更新日志 ---------- */
+.timeline{position:relative;padding-left:28px}
+.timeline::before{content:"";position:absolute;left:7px;top:6px;bottom:6px;width:2px;background:linear-gradient(var(--green-dim),var(--line))}
+.tl-item{position:relative;padding-bottom:30px}
+.tl-item:last-child{padding-bottom:0}
+.tl-item::before{content:"";position:absolute;left:-27px;top:5px;width:16px;height:16px;border-radius:50%;background:var(--bg);border:3px solid var(--green);box-shadow:0 0 12px rgba(61,255,143,.4)}
+.tl-item.old::before{border-color:var(--muted-2);box-shadow:none}
+.tl-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:12px;margin-bottom:8px}
+.tl-ver{font-size:19px;font-weight:800;color:#eafff1}
+.tl-item:not(.old) .tl-ver{color:var(--green)}
+.tl-date{color:var(--muted-2);font-size:12.5px}
+.tl-item ul{list-style:none}
+.tl-item li{color:var(--muted);font-size:14px;padding:4px 0 4px 22px;position:relative}
+.tl-item li::before{content:"+";position:absolute;left:2px;color:var(--green);font-weight:800}
+.tl-item.old li::before{content:"·";color:var(--muted-2)}
+
+/* ---------- 页脚 ---------- */
+footer{border-top:1px solid var(--line-soft);padding:44px 0 34px;background:rgba(5,10,7,.6)}
+.foot-grid{display:flex;flex-wrap:wrap;gap:26px;align-items:flex-start;justify-content:space-between}
+.foot-brand{max-width:380px}
+.foot-brand .brand{margin-bottom:10px}
+.foot-brand p{color:var(--muted-2);font-size:12.5px;line-height:1.8}
+.foot-links{display:flex;flex-wrap:wrap;gap:8px 22px;font-size:13.5px}
+.foot-links a{color:var(--muted)}
+.foot-links a:hover{color:var(--green)}
+.foot-bottom{margin-top:30px;padding-top:18px;border-top:1px solid rgba(28,58,41,.6);color:var(--muted-2);font-size:12px;display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:space-between}
+#toTop{
+  position:fixed;right:22px;bottom:22px;z-index:60;width:46px;height:46px;border-radius:11px;
+  border:1px solid var(--line);background:rgba(13,22,17,.92);color:var(--green);font-size:19px;cursor:pointer;
+  opacity:0;pointer-events:none;transition:.2s;box-shadow:var(--shadow);
+}
+#toTop.show{opacity:1;pointer-events:auto}
+#toTop:hover{background:rgba(61,255,143,.14);border-color:var(--green-dim)}
+
+/* 内容始终可见：不做滚动隐藏，保证无 JS / 截图 / SEO / 打印时都完整呈现 */
+.reveal{opacity:1;transform:none}
+
+/* ---------- 响应式 ---------- */
+@media (max-width:960px){
+  .hero-grid{grid-template-columns:1fr;gap:34px}
+  .qs-grid,.dl-grid{grid-template-columns:1fr}
+  .shots-grid{grid-template-columns:1fr}
+  .shot.wide{grid-column:auto}
+  .term-body{min-height:320px}
+}
+@media (max-width:640px){
+  section{padding:56px 0}
+  .wrap{padding:0 16px}
+  .nav-inner{gap:12px;height:56px}
+  .brand{flex:0 0 auto}
+  .brand small{display:none}
+  .nav-links{flex:1 1 auto;margin-left:0;gap:2px}
+  .nav-links a{padding:7px 9px;font-size:12.5px}
+  .nav-gh{flex:0 0 auto;padding:8px 10px}
+  .nav-gh span{display:none}
+  .hero{padding:48px 0 40px}
+  .dl-hero{padding:24px 20px}
+  .dl-ver{font-size:28px}
+  .btn{width:100%;justify-content:center}
+  .hero-cta{flex-direction:column}
+  .term-body{font-size:12.5px;padding:13px 14px;min-height:300px}
+  .panel{padding:20px 16px}
+  .sha-row code{font-size:11px}
+  table{min-width:0;font-size:12.5px}
+  thead th,tbody td{padding:10px 12px}
+  td.cmd{white-space:normal}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
+  .reveal{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+
+<!-- ==================== 顶部导航 ==================== -->
+<nav class="nav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="#top" aria-label="MiniOS 首页">
+      <span class="logo">&gt;_</span>
+      <span>MiniOS<small>&nbsp;BARE-METAL</small></span>
+    </a>
+    <div class="nav-links" id="navLinks">
+      <a href="#features">特性</a>
+      <a href="#screenshots">截图</a>
+      <a href="#commands">命令</a>
+      <a href="#quickstart">快速开始</a>
+      <a href="#download">下载</a>
+      <a href="#changelog">更新日志</a>
+    </div>
+    <a class="nav-gh" href="https://github.com/ceshidarui/MiniOS-Update" target="_blank" rel="noopener">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+      <span>GitHub</span>
+    </a>
+  </div>
+</nav>
+
+<!-- ==================== Hero ==================== -->
+<header class="hero" id="top">
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      <span class="hero-badge"><span class="dot"></span>32-bit · bare-metal · FAT12 · NASM + freestanding C</span>
+      <h1>没有 Linux，没有 libc，<br>从零启动一个<span class="hl">裸机操作系统</span>。</h1>
+      <p class="lead">MiniOS 是一个面向 BIOS/MBR 与传统 PC 虚拟机的裸机实验系统：自己写 MBR、保护模式切换、256 项 IDT、VGA 文本输出、PS/2 键盘轮询、ATA PIO 磁盘驱动和 FAT12 文件系统，外加一个支持文件管理、全屏编辑器与 BAT 批处理脚本的 Shell。</p>
+      <div class="hero-cta">
+        <a class="btn btn-primary" href="https://github.com/ceshidarui/MiniOS-Update/releases/download/v1.3/mini-os-v1.3.zip" target="_blank" rel="noopener">
+          <span>↓ 下载 MiniOS v1.3</span>
+        </a>
+        <a class="btn btn-ghost" href="https://github.com/ceshidarui/MiniOS-Update" target="_blank" rel="noopener">
+          <span>查看源码仓库</span>
+        </a>
+      </div>
+      <div class="hero-meta">
+        <span>▸ 运行环境 <b>QEMU / Hyper-V 第一代</b></span>
+        <span>▸ 内存 <b>64 MB</b></span>
+        <span>▸ 镜像 <b>16 MiB</b></span>
+        <span>▸ 依赖 <b>零外部库</b></span>
+      </div>
+    </div>
+
+    <!-- 终端动画 -->
+    <div class="term" aria-label="MiniOS 终端演示">
+      <div class="term-bar">
+        <i class="tl-dot r"></i><i class="tl-dot y"></i><i class="tl-dot g"></i>
+        <span class="tl-title">MiniOS — QEMU 11.1</span>
+      </div>
+      <div class="term-body" id="termBody">
+        <div class="term-input"><span class="prompt">C:/&gt;</span><span class="cursor"></span></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ==================== 特性 ==================== -->
+<section id="features">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="section-tag">// FEATURES</span>
+      <h2><span class="caret">$</span> 一个操作系统该有的，都自己实现了</h2>
+      <p>从第一条引导指令到 Shell 里的一条命令，全部运行在裸机上，不依赖任何主机操作系统或 C 标准库。</p>
+    </div>
+    <div class="features-grid">
+      <div class="feature reveal">
+        <div class="ico">▣</div>
+        <h3>BIOS / MBR 引导</h3>
+        <p>MBR 位于 LBA 0，内含两个主分区表项模拟 C/D 盘，通过 INT 13h 扩展读取把内核加载到 0x10000。</p>
+      </div>
+      <div class="feature reveal">
+        <div class="ico">⚙</div>
+        <h3>保护模式与 IDT</h3>
+        <p>启用 A20、加载 GDT、切换 32 位保护模式；建立完整 256 项 IDT，异常统一进入 C 处理函数并安全重启。</p>
+      </div>
+      <div class="feature reveal">
+        <div class="ico">▤</div>
+        <h3>VGA 文本 + PS/2 键盘</h3>
+        <p>80×25 彩色文本缓冲区输出，PS/2 键盘轮询读取，支持方向键、退格、回车与组合快捷键。</p>
+      </div>
+      <div class="feature reveal">
+        <div class="ico">▰</div>
+        <h3>ATA PIO + FAT12</h3>
+        <p>直接通过 ATA PIO 读写 IDE 硬盘，自研 FAT12 驱动：目录遍历、文件读写、建目录、删文件与空目录、FAT 链管理。</p>
+      </div>
+      <div class="feature reveal">
+        <div class="ico">⌨</div>
+        <h3>CMD 风格 Shell</h3>
+        <p>盘符切换、cd/dir、read/type、write、del、mkdir、rd/rmdir、echo 重定向、copy con，命令大小写不敏感。</p>
+      </div>
+      <div class="feature reveal">
+        <div class="ico">✎</div>
+        <h3>DOS 风格全屏编辑器</h3>
+        <p>edit 命令打开全屏文本编辑器，方向键移动、Backspace 删除、Ctrl+S 保存、Ctrl+Q 退出，纯静态缓冲区。</p>
+      </div>
+      <div class="feature reveal">
+        <div class="ico">▷</div>
+        <h3>BAT 批处理脚本 <span class="tag-new">v1.3</span></h3>
+        <p>run/batch/exec/call 执行 FAT12 上的文本脚本，也可直接输入 demo.bat；支持注释、回显开关、echo.、pause 与一层嵌套。</p>
+      </div>
+      <div class="feature reveal">
+        <div class="ico">◈</div>
+        <h3>零依赖 freestanding</h3>
+        <p>NASM 汇编 + freestanding C，自带字符串、内存、端口 IO 等基础函数，不链接主机 libc，镜像仅 16 MiB。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== 截图 ==================== -->
+<section id="screenshots">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="section-tag">// SCREENSHOTS</span>
+      <h2><span class="caret">$</span> 真实 QEMU 运行截图</h2>
+      <p>以下均为 v1.3 镜像在 QEMU 11.1 中自动化实测的原始画面，点击可放大查看。</p>
+    </div>
+    <div class="shots-grid">
+      <figure class="shot reveal">
+        <div class="shot-bar"><i></i><i></i><i></i><span>boot — 启动与 Shell</span></div>
+        <div class="shot-img"><img src="assets/shot-boot.png" alt="MiniOS 启动画面，显示 kernel started 与 C:/> 提示符" loading="lazy"></div>
+        <figcaption><b>引导完成</b>内核启动后进入 32 位裸机 Shell，等待输入命令。</figcaption>
+      </figure>
+      <figure class="shot reveal">
+        <div class="shot-bar"><i></i><i></i><i></i><span>run demo.bat — 非空目录拒绝删除</span></div>
+        <div class="shot-img"><img src="assets/shot-bat-rd.png" alt="运行 demo.bat，rd TESTDIR 提示目录非空" loading="lazy"></div>
+        <figcaption><b>BAT 脚本 + rd 保护</b>脚本自动建目录、写文件；目录非空时 rd 明确拒绝并提示 is not empty。</figcaption>
+      </figure>
+      <figure class="shot wide reveal">
+        <div class="shot-bar"><i></i><i></i><i></i><span>demo.bat 完整流程 + ver v1.3</span></div>
+        <div class="shot-img"><img src="assets/shot-flow.png" alt="demo.bat 完整执行：删文件、删目录、建删空目录、最终 dir 与 ver v1.3" loading="lazy"></div>
+        <figcaption><b>完整闭环</b>删掉目录内文件后 rd 成功删除，空目录可正常创建与删除；最终根目录只剩预置文件，ver 显示 v1.3。</figcaption>
+      </figure>
+      <figure class="shot reveal">
+        <div class="shot-bar"><i></i><i></i><i></i><span>rd 边界用例</span></div>
+        <div class="shot-img"><img src="assets/shot-rd-edge.png" alt="rd 删除文件、不存在目录、当前目录的提示，以及空目录成功删除" loading="lazy"></div>
+        <figcaption><b>rd 边界处理</b>删文件提示 is a file、不存在提示 cannot remove、rd . 拒绝，空目录则 Directory removed。</figcaption>
+      </figure>
+      <figure class="shot reveal">
+        <div class="shot-bar"><i></i><i></i><i></i><span>直接输入 demo.bat</span></div>
+        <div class="shot-img"><img src="assets/shot-direct-bat.png" alt="不使用 run 命令，直接输入 demo.bat 也能运行脚本" loading="lazy"></div>
+        <figcaption><b>直接运行脚本</b>除了 run demo.bat，直接敲 demo.bat 同样会执行当前目录下的批处理脚本。</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== 命令参考 ==================== -->
+<section id="commands">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="section-tag">// COMMANDS</span>
+      <h2><span class="caret">$</span> Shell 命令参考</h2>
+      <p>命令与文件名均大小写不敏感（FAT12 8.3 短文件名）。输入 help 可在系统内查看。</p>
+    </div>
+    <div class="table-wrap reveal">
+      <table>
+        <thead><tr><th style="width:34%">命令</th><th>作用</th></tr></thead>
+        <tbody>
+          <tr><td class="cmd"><code>C:</code> / <code>D:</code></td><td class="desc">切换到 C 盘或 D 盘</td></tr>
+          <tr><td class="cmd"><code>dir</code></td><td class="desc">列出当前目录的文件与子目录</td></tr>
+          <tr><td class="cmd"><code>cd &lt;目录&gt;</code> / <code>cd ..</code></td><td class="desc">进入子目录 / 返回上一级目录</td></tr>
+          <tr><td class="cmd"><code>read</code> / <code>type &lt;文件&gt;</code></td><td class="desc">在屏幕上显示文本文件内容</td></tr>
+          <tr><td class="cmd"><code>write &lt;文件&gt; &lt;内容&gt;</code></td><td class="desc">新建或覆盖写入一个文本文件</td></tr>
+          <tr><td class="cmd"><code>del</code> / <code>erase &lt;文件&gt;</code></td><td class="desc">删除文件（不删除目录）</td></tr>
+          <tr><td class="cmd"><code>mkdir</code> / <code>md &lt;目录&gt;</code></td><td class="desc">新建目录</td></tr>
+          <tr><td class="cmd"><code>rd</code> / <code>rmdir &lt;目录&gt;</code><span class="new-pill">v1.3</span></td><td class="desc">删除<b>空目录</b>；非空、是文件或为当前目录时拒绝并提示</td></tr>
+          <tr><td class="cmd"><code>echo &lt;文本&gt;</code> / <code>echo.</code></td><td class="desc">输出文本 / 输出空行；<code>&gt;</code> 覆盖写入文件、<code>&gt;&gt;</code> 追加</td></tr>
+          <tr><td class="cmd"><code>copy con &lt;文件&gt;</code></td><td class="desc">逐行输入文本，在新行按 Ctrl+Z 结束并保存</td></tr>
+          <tr><td class="cmd"><code>edit &lt;文件&gt;</code></td><td class="desc">DOS 风格全屏编辑器：方向键移动、Backspace 删除、Ctrl+S 保存、Ctrl+Q 退出</td></tr>
+          <tr><td class="cmd"><code>run</code> / <code>batch</code> / <code>exec</code> / <code>call &lt;脚本.bat&gt;</code><span class="new-pill">v1.3</span></td><td class="desc">执行 FAT12 上的批处理脚本（逐行运行 MiniOS 命令）</td></tr>
+          <tr><td class="cmd"><code>demo.bat</code><span class="new-pill">v1.3</span></td><td class="desc">直接输入脚本名即可运行当前目录下的 .bat</td></tr>
+          <tr><td class="cmd"><code>pause</code><span class="new-pill">v1.3</span></td><td class="desc">暂停并等待回车，常用于批处理脚本</td></tr>
+          <tr><td class="cmd"><code>cls</code></td><td class="desc">清屏</td></tr>
+          <tr><td class="cmd"><code>ver</code></td><td class="desc">显示 Shell 版本（当前 v1.3）</td></tr>
+          <tr><td class="cmd"><code>trap</code></td><td class="desc">触发 int 0x80 异常，验证 IDT 与自动重启流程</td></tr>
+          <tr><td class="cmd"><code>exit</code></td><td class="desc">通过 ACPI 端口 0x604 关机（QEMU 通常会关闭虚拟机）</td></tr>
+          <tr><td class="cmd"><code>help</code></td><td class="desc">显示帮助信息</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="note reveal"><b>关于 BAT：</b>MiniOS 是裸机系统，没有 Windows 的 cmd.exe / Win32，因此这里的 <code>.bat</code> 是 <b>MiniOS 内置的文本批处理</b>——逐行执行 MiniOS 自己的命令，不能运行依赖 Windows API 的脚本。</div>
+  </div>
+</section>
+
+<!-- ==================== 快速开始 ==================== -->
+<section id="quickstart">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="section-tag">// QUICK START</span>
+      <h2><span class="caret">$</span> 三分钟跑起来</h2>
+      <p>下载压缩包后，QEMU 用户直接用 raw 镜像；Hyper-V 用户用固定大小 VHDX。</p>
+    </div>
+    <div class="qs-grid">
+      <div class="panel reveal">
+        <h3><span class="n">1</span>QEMU 启动（推荐）</h3>
+        <p style="color:var(--muted);font-size:13.5px;margin-bottom:6px">安装 QEMU for Windows 后，在解压目录执行：</p>
+        <div class="codeblock">
+          <button class="copy-btn" data-copy="cmd-qemu">复制</button>
+          <pre><code id="cmd-qemu">qemu-system-i386 -m 64M -drive format=raw,file=build/mini-os.raw,if=ide,index=0</code></pre>
+        </div>
+        <p style="color:var(--muted);font-size:13.5px">Linux / WSL 下也可以 <code>make run</code>；Windows 可直接双击 <code>run-qemu.bat</code>。进入后输入 <code>run demo.bat</code> 即可观看完整演示。</p>
+
+        <h3 style="margin-top:26px"><span class="n">2</span>从源码构建</h3>
+        <p style="color:var(--muted);font-size:13.5px;margin-bottom:6px">Linux / WSL（需 nasm、gcc-multilib、binutils、python3、qemu-utils）：</p>
+        <div class="codeblock">
+          <button class="copy-btn" data-copy="cmd-build-linux">复制</button>
+          <pre><code id="cmd-build-linux">sudo apt install nasm gcc-multilib binutils python3 qemu-utils
+make</code></pre>
+        </div>
+        <p style="color:var(--muted);font-size:13.5px">Windows 安装 NASM、支持 <code>-m32</code> 的 GCC、Python 3 与 QEMU 后运行 <code>build.bat</code>，产物为 <code>build/mini-os.raw</code> 与 <code>build/mini-os.vhdx</code>。</p>
+      </div>
+
+      <div class="panel reveal">
+        <h3><span class="n">3</span>Hyper-V 第一代虚拟机</h3>
+        <ol class="steps">
+          <li>打开 Hyper-V 管理器，选择「新建 → 虚拟机」，名称随意。</li>
+          <li>代数选择 <b>第一代（Generation 1）</b>——本项目使用 BIOS/MBR，不能用第二代 UEFI。</li>
+          <li>内存建议 <b>64 MB 或更高</b>，网络可选择「未连接」。</li>
+          <li>连接虚拟硬盘时选择「使用现有虚拟硬盘」，浏览并选择 <code>build/mini-os.vhdx</code>。</li>
+          <li>在虚拟机设置中确认 IDE 控制器挂载该 VHDX，并设为<b>第一启动设备</b>，然后启动。</li>
+        </ol>
+        <div class="note"><b>磁盘布局：</b>16 MiB raw 镜像中，C: 为 6 MiB FAT12 主分区（LBA 2048），D: 为 6 MiB（LBA 14336），其余为未使用空间。VHDX 内部仍是 MBR + FAT12，无需再转换为 VHD。</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== 下载 / 更新 ==================== -->
+<section id="download">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="section-tag">// DOWNLOAD</span>
+      <h2><span class="caret">$</span> 下载与自动更新</h2>
+      <p>更新包托管在 GitHub Releases，清单通过 jsDelivr CDN 分发，国内网络也能较快检查更新。</p>
+    </div>
+
+    <div class="dl-hero reveal">
+      <div class="dl-top">
+        <span class="dl-ver">v1.3</span>
+        <span class="dl-date">发布于 2026-12-09 · 最新稳定版</span>
+      </div>
+      <div class="dl-meta">
+        <span>文件大小 <b>129,517 字节（126.5 KB）</b></span>
+        <span>包含 <b>源码 + raw + vhdx + 测试脚本</b></span>
+        <span>协议 <b>GitHub Releases</b></span>
+      </div>
+      <div class="sha-row">
+        <span class="lab">SHA256</span>
+        <code id="shaText">08d2e7338315879e41136c3225a06d21a6ecf5e0c472a8916ed1380b99f45689</code>
+        <button class="copy-btn" data-copy="shaText" style="position:static">复制</button>
+      </div>
+      <div class="dl-actions">
+        <a class="btn btn-primary" href="https://github.com/ceshidarui/MiniOS-Update/releases/download/v1.3/mini-os-v1.3.zip" target="_blank" rel="noopener"><span>↓ 下载 mini-os-v1.3.zip</span></a>
+        <a class="btn btn-ghost" href="https://github.com/ceshidarui/MiniOS-Update/releases/tag/v1.3" target="_blank" rel="noopener"><span>Release 页面 / 更新说明</span></a>
+      </div>
+    </div>
+
+    <div class="dl-grid">
+      <div class="panel update-card reveal">
+        <h3>🔄 客户端自动检查更新</h3>
+        <p>仓库附带纯 PowerShell 脚本 <code>check-update.ps1</code>，无需 Python、无需登录 GitHub：</p>
+        <ul>
+          <li>清单依次尝试 <code>jsDelivr CDN → raw.githubusercontent → ghproxy</code>，多源回退。</li>
+          <li>下载后校验 SHA256，不一致不会更新本地版本记录。</li>
+          <li><code>-Download</code> 检查并下载；<code>-Auto</code> 用于开机静默检查，有新版弹窗询问。</li>
+        </ul>
+        <div class="codeblock">
+          <button class="copy-btn" data-copy="cmd-check">复制</button>
+          <pre><code id="cmd-check"># 只检查是否有新版本
+powershell -ExecutionPolicy Bypass -File .\check-update.ps1
+# 检查并下载
+powershell -ExecutionPolicy Bypass -File .\check-update.ps1 -Download
+# 开机静默：有新版弹窗，无新版不打扰
+powershell -ExecutionPolicy Bypass -File .\check-update.ps1 -Auto</code></pre>
+        </div>
+      </div>
+      <div class="panel update-card reveal">
+        <h3>📦 包内容说明</h3>
+        <ul>
+          <li><code>src/</code>：全部 NASM 汇编与 freestanding C 源码、链接脚本。</li>
+          <li><code>tools/</code>：FAT12 镜像生成、镜像组装与 QEMU 自动化冒烟测试脚本。</li>
+          <li><code>build/mini-os.raw</code>：16 MiB 原始硬盘镜像，QEMU 直接使用。</li>
+          <li><code>build/mini-os.vhdx</code>：固定大小 VHDX，供 Hyper-V 第一代导入。</li>
+          <li><code>README.md</code>：完整构建、运行与磁盘布局文档。</li>
+        </ul>
+        <div class="old-rel">历史版本：
+          <a href="https://github.com/ceshidarui/MiniOS-Update/releases/tag/v1.2" target="_blank" rel="noopener">v1.2</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== 更新日志 ==================== -->
+<section id="changelog">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="section-tag">// CHANGELOG</span>
+      <h2><span class="caret">$</span> 更新日志</h2>
+    </div>
+    <div class="timeline">
+      <div class="tl-item reveal">
+        <div class="tl-head"><span class="tl-ver">v1.3</span><span class="tl-date">2026-12-09</span></div>
+        <ul>
+          <li>新增 <code>rd</code> / <code>rmdir</code> 删除空目录；非空、文件或当前目录会被拒绝并给出明确提示。</li>
+          <li>新增 BAT 批处理执行器：<code>run/batch/exec/call</code> 与直接输入脚本名均可运行，支持 REM/:: 注释、@echo off、echo.、pause 与一层嵌套。</li>
+          <li>修复 <code>cd ..</code> 无法返回上一级目录的问题（. / .. 名称规范化错误）。</li>
+          <li>修复 <code>echo.</code> 空行被命令前缀匹配误判为未知命令的问题。</li>
+          <li>C 盘根目录预置 <code>DEMO.BAT</code> 演示脚本，Shell 版本号升级到 v1.3。</li>
+        </ul>
+      </div>
+      <div class="tl-item old reveal">
+        <div class="tl-head"><span class="tl-ver">v1.2</span><span class="tl-date">2026-12-09</span></div>
+        <ul>
+          <li>新增 <code>del</code> / <code>erase</code> 删除文件。</li>
+          <li>新增 <code>mkdir</code> / <code>md</code> 新建文件夹。</li>
+          <li>FAT12 驱动支持创建目录与删除文件（释放 FAT 链并标记目录项 0xE5）。</li>
+          <li>Shell 版本号升级到 v1.2。</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== 页脚 ==================== -->
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <a class="brand" href="#top"><span class="logo">&gt;_</span><span>MiniOS</span></a>
+        <p>一个用 NASM 汇编与 freestanding C 从零写起的 32 位裸机 FAT12 操作系统。仅供学习与交流，不附带任何担保。</p>
+      </div>
+      <div class="foot-links">
+        <a href="https://github.com/ceshidarui/MiniOS-Update" target="_blank" rel="noopener">GitHub 仓库</a>
+        <a href="https://github.com/ceshidarui/MiniOS-Update/releases" target="_blank" rel="noopener">全部 Releases</a>
+        <a href="https://github.com/ceshidarui/MiniOS-Update/releases/tag/v1.3" target="_blank" rel="noopener">v1.3 发布页</a>
+        <a href="#quickstart">快速开始</a>
+        <a href="#commands">命令参考</a>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>MiniOS · Bare-metal FAT12 Hobby OS</span>
+      <span>Built with NASM &amp; freestanding C · QEMU / Hyper-V Gen1</span>
+    </div>
+  </div>
+</footer>
+
+<button id="toTop" aria-label="回到顶部">↑</button>
+
+<!-- 截图灯箱 -->
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="截图放大查看">
+  <button class="lb-close" id="lbClose" aria-label="关闭">×</button>
+  <img id="lbImg" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="">
+  <div class="lb-cap" id="lbCap"></div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* ---------- Hero 终端打字机动画 ---------- */
+  var termBody = document.getElementById("termBody");
+  var inputRow = termBody ? termBody.querySelector(".term-input") : null;
+  var script = [
+    {t:"out",  text:"MiniOS kernel started."},
+    {t:"out",  text:"MiniOS 32-bit bare-metal shell v1.3"},
+    {t:"dim",  text:"Type help for commands."},
+    {t:"cmd",  text:"ver"},
+    {t:"out",  text:"MiniOS 32-bit bare-metal shell v1.3"},
+    {t:"cmd",  text:"dir"},
+    {t:"out",  text:"README.TXT   108 bytes"},
+    {t:"out",  text:"HELLO.TXT     35 bytes"},
+    {t:"out",  text:"<DIR> DIR"},
+    {t:"out",  text:"DEMO.BAT     394 bytes"},
+    {t:"cmd",  text:"run demo.bat"},
+    {t:"out",  text:"=== STAGE1 mkdir/write/dir ==="},
+    {t:"out",  text:"Directory created: TESTDIR"},
+    {t:"out",  text:"wrote 15 bytes to A.TXT"},
+    {t:"cmd",  text:"rd TESTDIR"},
+    {t:"err",  text:"rd: TESTDIR is not empty."},
+    {t:"cmd",  text:"cd TESTDIR"},
+    {t:"cmd",  text:"del A.TXT"},
+    {t:"out",  text:"Deleted A.TXT"},
+    {t:"cmd",  text:"cd .."},
+    {t:"cmd",  text:"rd TESTDIR"},
+    {t:"ok",   text:"Directory removed: TESTDIR"}
+  ];
+  var sleep = function(ms){ return new Promise(function(r){ setTimeout(r, ms); }); };
+
+  function makeLine(item){
+    var line = document.createElement("div");
+    line.className = "t-line " + (item.t === "cmd" ? "cmd" : item.t);
+    if(item.t === "cmd"){
+      var p = document.createElement("span");
+      p.className = "p";
+      p.textContent = "C:/> ";
+      var c = document.createElement("span");
+      c.className = "t-cmd";
+      line.appendChild(p);
+      line.appendChild(c);
+      return {el:line, textEl:c, full:item.text, type:"cmd"};
+    }
+    line.textContent = item.text;
+    return {el:line, textEl:line, full:item.text, type:item.t};
+  }
+
+  async function play(){
+    if(!termBody || !inputRow) return;
+    // 清掉上一轮动画行（保留输入行）
+    Array.prototype.slice.call(termBody.querySelectorAll(".t-line")).forEach(function(n){ n.remove(); });
+    for(var i=0;i<script.length;i++){
+      var item = script[i];
+      var built = makeLine(item);
+      termBody.insertBefore(built.el, inputRow);
+      if(item.t === "cmd" && !reduceMotion){
+        for(var k=0;k<item.text.length;k++){
+          built.textEl.textContent = item.text.slice(0,k+1);
+          await sleep(26);
+        }
+        built.el.classList.add("show");
+        await sleep(200);
+      }else{
+        built.el.classList.add("show");
+        await sleep(reduceMotion ? 0 : (item.t === "err" ? 260 : 110));
+      }
+    }
+    if(!reduceMotion){
+      await sleep(5200);
+      play();
+    }
+  }
+  if(reduceMotion){
+    // 直接静态渲染全部行
+    script.forEach(function(item){
+      var built = makeLine(item);
+      built.el.classList.add("show");
+      termBody.insertBefore(built.el, inputRow);
+    });
+  }else{
+    play();
+  }
+
+  /* ---------- 复制按钮 ---------- */
+  document.querySelectorAll(".copy-btn").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var id = btn.getAttribute("data-copy");
+      var target = id ? document.getElementById(id) : null;
+      var text = target ? target.innerText : "";
+      var done = function(){
+        var old = btn.textContent;
+        btn.textContent = "已复制";
+        btn.classList.add("ok");
+        setTimeout(function(){ btn.textContent = old; btn.classList.remove("ok"); }, 1600);
+      };
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(text).then(done).catch(function(){ fallbackCopy(text, done); });
+      }else{
+        fallbackCopy(text, done);
+      }
+    });
+  });
+  function fallbackCopy(text, cb){
+    var ta = document.createElement("textarea");
+    ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand("copy"); cb(); }catch(e){}
+    document.body.removeChild(ta);
+  }
+
+  /* ---------- 截图灯箱 ---------- */
+  var lb = document.getElementById("lightbox");
+  var lbImg = document.getElementById("lbImg");
+  var lbCap = document.getElementById("lbCap");
+  var lbClose = document.getElementById("lbClose");
+  document.querySelectorAll(".shot").forEach(function(fig){
+    fig.addEventListener("click", function(){
+      var img = fig.querySelector("img");
+      var cap = fig.querySelector("figcaption");
+      if(!img) return;
+      lbImg.src = img.getAttribute("src");
+      lbImg.alt = img.alt || "";
+      lbCap.textContent = cap ? cap.innerText.replace(/\s+/g," ").trim() : "";
+      lb.classList.add("open");
+      document.body.style.overflow = "hidden";
+    });
+  });
+  function closeLb(){ lb.classList.remove("open"); document.body.style.overflow = ""; lbImg.src = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"; }
+  lbClose.addEventListener("click", closeLb);
+  lb.addEventListener("click", function(e){ if(e.target === lb) closeLb(); });
+  document.addEventListener("keydown", function(e){ if(e.key === "Escape" && lb.classList.contains("open")) closeLb(); });
+
+  /* 内容默认全部可见，不做滚动隐藏（保证截图 / SEO / 无 JS 均可读） */
+
+  /* ---------- 导航高亮 ---------- */
+  var navLinks = Array.prototype.slice.call(document.querySelectorAll("#navLinks a"));
+  var sections = navLinks.map(function(a){ return document.querySelector(a.getAttribute("href")); }).filter(Boolean);
+  if("IntersectionObserver" in window){
+    var spy = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if(en.isIntersecting){
+          var id = "#" + en.target.id;
+          navLinks.forEach(function(a){ a.classList.toggle("active", a.getAttribute("href") === id); });
+        }
+      });
+    }, {rootMargin:"-45% 0px -50% 0px"});
+    sections.forEach(function(s){ spy.observe(s); });
+  }
+
+  /* ---------- 回到顶部 ---------- */
+  var toTop = document.getElementById("toTop");
+  window.addEventListener("scroll", function(){
+    toTop.classList.toggle("show", window.scrollY > 600);
+  }, {passive:true});
+  toTop.addEventListener("click", function(){ window.scrollTo({top:0, behavior: reduceMotion ? "auto" : "smooth"}); });
+})();
+</script>
+</body>
+</html>

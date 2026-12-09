@@ -92,13 +92,16 @@ git push
 
 ## 目录结构
 
+仓库 `main` 分支根目录只放 3 个文本文件：
+
 ```
 MiniOS-Update/
 ├─ README.md             本说明
 ├─ manifest.json         版本清单（客户端读取）
-├─ check-update.ps1      Windows 检查/下载客户端
-└─ updates/              本地暂存的更新包（实际分发以 Release 资产为准）
+└─ check-update.ps1      Windows 检查/下载客户端
 ```
+
+实际更新包 `mini-os-vX.Y.zip` **不放进仓库**，而是作为 GitHub Release 资产上传（见 [Releases 页](https://github.com/ceshidarui/MiniOS-Update/releases)）；本地开发目录里的 `updates/` 仅用于暂存待发布的 zip。
 
 ---
 

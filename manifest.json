@@ -1,0 +1,20 @@
+{
+  "product": "MiniOS",
+  "latest_version": "1.2",
+  "updated_at": "2026-12-09T13:35:00+08:00",
+  "releases": [
+    {
+      "version": "1.2",
+      "released_at": "2026-12-09T13:35:00+08:00",
+      "file": "https://github.com/ceshidarui/MiniOS-Update/releases/download/v1.2/mini-os-v1.2.zip",
+      "size": 120008,
+      "sha256": "573b2e4215ef8dcafe4871b1b3a2208282b9bf7ae9bc43569b7924bb74aabd6a",
+      "notes": [
+        "新增 del/erase 命令删除文件",
+        "新增 mkdir/md 命令新建文件夹",
+        "FAT12 驱动支持创建目录与删除文件（释放 FAT 链并标记目录项 0xE5）",
+        "Shell 版本号升级到 v1.2"
+      ]
+    }
+  ]
+}

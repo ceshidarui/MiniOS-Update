@@ -10,7 +10,7 @@ MiniOS 的在线更新分发仓库。更新包通过 **GitHub Releases** 发布�
 
 - `manifest.json`：版本清单（最新版本号、更新说明、文件大小、SHA256、下载地址）。
 - `check-update.ps1`：纯 PowerShell 客户端，**不需要 Python、不需要登录 GitHub**，任何 Windows 电脑都能跑。
-- Release 资产：实际的 `mini-os-vX.Y.zip` 更新包，通过 GitHub Release 下载。
+- `updates/`（Release 资产）：实际的 `mini-os-vX.Y.zip` 更新包，通过 GitHub Release 下载。
 
 ---
 
@@ -43,10 +43,10 @@ powershell -ExecutionPolicy Bypass -File .\check-update.ps1 -Auto
 GitHub 在国内访问可能不稳定，客户端已内置多源回退：
 
 - **清单 `manifest.json`**：依次尝试
-  1. `raw.githubusercontent.com`（官方）
-  2. `cdn.jsdelivr.net/gh/...`（jsDelivr CDN 镜像）
+  1. `cdn.jsdelivr.net/gh/...`（jsDelivr CDN 镜像，国内访问快，实测约 1 秒）
+  2. `raw.githubusercontent.com`（GitHub 官方，内容最新，但国内直连可能超时）
   3. `ghproxy.net` 代理
-- **更新包下载**：先试 GitHub Release 官方链接，失败自动尝试 `ghproxy.net`、`gh-proxy.com` 镜像。
+- **更新包下载**：先试 GitHub Release 官方链接（实测约 1.6 秒），失败自动尝试 `gh-proxy.com`、`ghproxy.net` 镜像。
 
 如果所有源都不通：
 

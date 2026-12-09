@@ -1,8 +1,8 @@
 ﻿# check-update.ps1 —— MiniOS GitHub 更新检查客户端（纯 PowerShell，无需 Python，无需登录 GitHub）
 #
 # 数据来源（公开仓库 ceshidarui/MiniOS-Update）：
-#   清单 manifest.json：优先 raw.githubusercontent.com，失败自动切 jsDelivr 镜像 / ghproxy
-#   更新包：GitHub Release 固定链接，失败自动尝试 ghproxy 镜像
+#   清单 manifest.json：优先 jsDelivr CDN 镜像（国内访问快），失败自动切 GitHub 官方 raw / ghproxy
+#   更新包：GitHub Release 固定链接，失败自动尝试 gh-proxy.com / ghproxy.net 镜像
 #
 # 用法：
 #   只检查：      powershell -ExecutionPolicy Bypass -File .\check-update.ps1
@@ -39,8 +39,8 @@ if ($ManifestUrl) {
     $manifestUrls = @($ManifestUrl)
 } else {
     $manifestUrls = @(
-        "https://raw.githubusercontent.com/$Owner/$Repo/$Branch/manifest.json",
         "https://cdn.jsdelivr.net/gh/$Owner/$Repo@$Branch/manifest.json",
+        "https://raw.githubusercontent.com/$Owner/$Repo/$Branch/manifest.json",
         "https://ghproxy.net/https://raw.githubusercontent.com/$Owner/$Repo/$Branch/manifest.json"
     )
 }
@@ -157,8 +157,8 @@ function Get-DownloadCandidates {
     $list = New-Object System.Collections.Generic.List[string]
     $list.Add($Url)
     if ($Url -match '^https?://(github\.com|raw\.githubusercontent\.com|objects\.githubusercontent\.com|release-assets\.githubusercontent\.com)/') {
-        $list.Add("https://ghproxy.net/$Url")
         $list.Add("https://gh-proxy.com/$Url")
+        $list.Add("https://ghproxy.net/$Url")
     }
     return ,$list
 }

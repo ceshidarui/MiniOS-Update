@@ -1,8 +1,23 @@
 {
   "product": "MiniOS",
-  "latest_version": "1.3",
-  "updated_at": "2026-12-09T19:15:50+08:00",
+  "latest_version": "1.4",
+  "updated_at": "2026-12-11T20:51:36+08:00",
   "releases": [
+    {
+      "version": "1.4",
+      "released_at": "2026-12-11T20:51:36+08:00",
+      "file": "https://github.com/ceshidarui/MiniOS-Update/releases/download/v1.4/mini-os-v1.4.zip",
+      "size": 147147,
+      "sha256": "f1001c6526ec2dc8afe3af54f6b8b0a80b25166fb8cdc0a3fb73aa96e213d076",
+      "notes": [
+        "新增 PS/2 鼠标驱动（轮询方式，与键盘共用 8042 控制器，不使用中断），启动时提示 PS/2 mouse ready",
+        "全屏编辑器 edit 支持鼠标：移动指针、左键点击定位光标，点击后可直接输入；指针压在文字上时反色高亮原字符，不遮挡内容",
+        "编辑器状态栏右下角实时显示鼠标坐标 M:列,行；退出编辑器后指针自动消失，Shell 命令行中的鼠标点击会被忽略",
+        "修复编辑器标题栏 Ctrl+S Save 与 Ctrl+Q Quit 提示文字粘连的问题",
+        "Shell 版本号升级到 v1.4；已在 QEMU 6.2（Linux）与 QEMU 11.1（Windows）双环境实测移动、点击定位与输入插入",
+        "说明：文本模式下鼠标指针为字符块/反色样式（DOS/Norton Commander 风格），不是 Windows 箭头；真正的图形箭头需要 VBE 图形模式与窗口系统"
+      ]
+    },
     {
       "version": "1.3",
       "released_at": "2026-12-09T19:15:50+08:00",

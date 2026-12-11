@@ -4,11 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>MiniOS · 32 位裸机 FAT12 操作系统</title>
-<meta name="description" content="MiniOS 是一个用 NASM 汇编与 freestanding C 从零编写的 32 位裸机操作系统：MBR 引导、保护模式、IDT、VGA、PS/2 键盘、ATA PIO、FAT12 文件系统，以及支持 rd/rmdir 与 BAT 批处理的 Shell。可在 QEMU / Hyper-V 第一代运行。">
+<meta name="description" content="MiniOS 是一个用 NASM 汇编与 freestanding C 从零编写的 32 位裸机操作系统：MBR 引导、保护模式、IDT、VGA、PS/2 键盘/鼠标、ATA PIO、FAT12 文件系统，以及支持鼠标编辑器、rd/rmdir 与 BAT 批处理的 Shell。可在 QEMU / Hyper-V 第一代运行。">
 <meta name="theme-color" content="#070b08">
 <meta property="og:type" content="website">
 <meta property="og:title" content="MiniOS · 32 位裸机 FAT12 操作系统">
-<meta property="og:description" content="没有 Linux、没有 libc，只有 32 位保护模式和一块 FAT12 硬盘。支持 rd/rmdir 与 BAT 批处理脚本。">
+<meta property="og:description" content="没有 Linux、没有 libc，只有 32 位保护模式和一块 FAT12 硬盘。编辑器支持 PS/2 鼠标，另支持 rd/rmdir 与 BAT 批处理脚本。">
 <meta property="og:url" content="https://ceshidarui.github.io/MiniOS-Update/">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23070b08'/%3E%3Ctext x='5' y='22' font-family='monospace' font-size='15' font-weight='bold' fill='%233dff8f'%3E%3E_%3C/text%3E%3C/svg%3E">
 <style>
@@ -382,10 +382,10 @@ footer{border-top:1px solid var(--line-soft);padding:44px 0 34px;background:rgba
     <div class="hero-copy">
       <span class="hero-badge"><span class="dot"></span>32-bit · bare-metal · FAT12 · NASM + freestanding C</span>
       <h1>没有 Linux，没有 libc，<br>从零启动一个<span class="hl">裸机操作系统</span>。</h1>
-      <p class="lead">MiniOS 是一个面向 BIOS/MBR 与传统 PC 虚拟机的裸机实验系统：自己写 MBR、保护模式切换、256 项 IDT、VGA 文本输出、PS/2 键盘轮询、ATA PIO 磁盘驱动和 FAT12 文件系统，外加一个支持文件管理、全屏编辑器与 BAT 批处理脚本的 Shell。</p>
+      <p class="lead">MiniOS 是一个面向 BIOS/MBR 与传统 PC 虚拟机的裸机实验系统：自己写 MBR、保护模式切换、256 项 IDT、VGA 文本输出、PS/2 键盘/鼠标轮询、ATA PIO 磁盘驱动和 FAT12 文件系统，外加一个支持文件管理、鼠标全屏编辑器与 BAT 批处理脚本的 Shell。</p>
       <div class="hero-cta">
-        <a class="btn btn-primary" href="https://github.com/ceshidarui/MiniOS-Update/releases/download/v1.3/mini-os-v1.3.zip" target="_blank" rel="noopener">
-          <span>↓ 下载 MiniOS v1.3</span>
+        <a class="btn btn-primary" href="https://github.com/ceshidarui/MiniOS-Update/releases/download/v1.4/mini-os-v1.4.zip" target="_blank" rel="noopener">
+          <span>↓ 下载 MiniOS v1.4</span>
         </a>
         <a class="btn btn-ghost" href="https://github.com/ceshidarui/MiniOS-Update" target="_blank" rel="noopener">
           <span>查看源码仓库</span>
@@ -433,8 +433,8 @@ footer{border-top:1px solid var(--line-soft);padding:44px 0 34px;background:rgba
       </div>
       <div class="feature reveal">
         <div class="ico">▤</div>
-        <h3>VGA 文本 + PS/2 键盘</h3>
-        <p>80×25 彩色文本缓冲区输出，PS/2 键盘轮询读取，支持方向键、退格、回车与组合快捷键。</p>
+        <h3>VGA 文本 + PS/2 键盘/鼠标</h3>
+        <p>80×25 彩色文本缓冲区输出，PS/2 键盘与鼠标均为轮询读取，支持方向键、退格、回车、组合快捷键，以及编辑器内鼠标移动与点击定位。</p>
       </div>
       <div class="feature reveal">
         <div class="ico">▰</div>
@@ -448,8 +448,8 @@ footer{border-top:1px solid var(--line-soft);padding:44px 0 34px;background:rgba
       </div>
       <div class="feature reveal">
         <div class="ico">✎</div>
-        <h3>DOS 风格全屏编辑器</h3>
-        <p>edit 命令打开全屏文本编辑器，方向键移动、Backspace 删除、Ctrl+S 保存、Ctrl+Q 退出，纯静态缓冲区。</p>
+        <h3>DOS 风格全屏编辑器 <span class="tag-new">v1.4 鼠标</span></h3>
+        <p>edit 命令打开全屏文本编辑器，方向键移动、Backspace 删除、Ctrl+S 保存、Ctrl+Q 退出；v1.4 起支持鼠标移动指针、左键点击定位光标后直接输入，纯静态缓冲区。</p>
       </div>
       <div class="feature reveal">
         <div class="ico">▷</div>
@@ -471,9 +471,19 @@ footer{border-top:1px solid var(--line-soft);padding:44px 0 34px;background:rgba
     <div class="section-head reveal">
       <span class="section-tag">// SCREENSHOTS</span>
       <h2><span class="caret">$</span> 真实 QEMU 运行截图</h2>
-      <p>以下均为 v1.3 镜像在 QEMU 11.1 中自动化实测的原始画面，点击可放大查看。</p>
+      <p>以下均为 v1.4 镜像在 QEMU 11.1（Windows）与 QEMU 6.2（Linux）中自动化实测的原始画面，点击可放大查看。</p>
     </div>
     <div class="shots-grid">
+      <figure class="shot reveal">
+        <div class="shot-bar"><i></i><i></i><i></i><span>edit — 鼠标移动与坐标</span></div>
+        <div class="shot-img"><img src="assets/shot-mouse-move.png" alt="编辑器内鼠标指针移动到 M:10,02，压在字符 K 上反色高亮" loading="lazy"></div>
+        <figcaption><b>鼠标移动 + 反色指针</b>编辑器内移动鼠标，指针为反色字符块，压在文字上时高亮原字符而不遮挡；右下角实时显示坐标 M:列,行。</figcaption>
+      </figure>
+      <figure class="shot reveal">
+        <div class="shot-bar"><i></i><i></i><i></i><span>edit — 点击定位后输入</span></div>
+        <div class="shot-img"><img src="assets/shot-mouse-insert.png" alt="左键点击第 10 列后输入 X，字符插入到点击位置" loading="lazy"></div>
+        <figcaption><b>点击定位即输入</b>左键点击某行某列，光标直接跳到该处，随后键入的字符插入到点击位置，无需再用方向键移动。</figcaption>
+      </figure>
       <figure class="shot reveal">
         <div class="shot-bar"><i></i><i></i><i></i><span>boot — 启动与 Shell</span></div>
         <div class="shot-img"><img src="assets/shot-boot.png" alt="MiniOS 启动画面，显示 kernel started 与 C:/> 提示符" loading="lazy"></div>
@@ -525,12 +535,12 @@ footer{border-top:1px solid var(--line-soft);padding:44px 0 34px;background:rgba
           <tr><td class="cmd"><code>rd</code> / <code>rmdir &lt;目录&gt;</code><span class="new-pill">v1.3</span></td><td class="desc">删除<b>空目录</b>；非空、是文件或为当前目录时拒绝并提示</td></tr>
           <tr><td class="cmd"><code>echo &lt;文本&gt;</code> / <code>echo.</code></td><td class="desc">输出文本 / 输出空行；<code>&gt;</code> 覆盖写入文件、<code>&gt;&gt;</code> 追加</td></tr>
           <tr><td class="cmd"><code>copy con &lt;文件&gt;</code></td><td class="desc">逐行输入文本，在新行按 Ctrl+Z 结束并保存</td></tr>
-          <tr><td class="cmd"><code>edit &lt;文件&gt;</code></td><td class="desc">DOS 风格全屏编辑器：方向键移动、Backspace 删除、Ctrl+S 保存、Ctrl+Q 退出</td></tr>
+          <tr><td class="cmd"><code>edit &lt;文件&gt;</code><span class="new-pill">v1.4 鼠标</span></td><td class="desc">DOS 风格全屏编辑器：方向键移动、Backspace 删除、Ctrl+S 保存、Ctrl+Q 退出；v1.4 支持鼠标移动与左键点击定位</td></tr>
           <tr><td class="cmd"><code>run</code> / <code>batch</code> / <code>exec</code> / <code>call &lt;脚本.bat&gt;</code><span class="new-pill">v1.3</span></td><td class="desc">执行 FAT12 上的批处理脚本（逐行运行 MiniOS 命令）</td></tr>
           <tr><td class="cmd"><code>demo.bat</code><span class="new-pill">v1.3</span></td><td class="desc">直接输入脚本名即可运行当前目录下的 .bat</td></tr>
           <tr><td class="cmd"><code>pause</code><span class="new-pill">v1.3</span></td><td class="desc">暂停并等待回车，常用于批处理脚本</td></tr>
           <tr><td class="cmd"><code>cls</code></td><td class="desc">清屏</td></tr>
-          <tr><td class="cmd"><code>ver</code></td><td class="desc">显示 Shell 版本（当前 v1.3）</td></tr>
+          <tr><td class="cmd"><code>ver</code></td><td class="desc">显示 Shell 版本（当前 v1.4）</td></tr>
           <tr><td class="cmd"><code>trap</code></td><td class="desc">触发 int 0x80 异常，验证 IDT 与自动重启流程</td></tr>
           <tr><td class="cmd"><code>exit</code></td><td class="desc">通过 ACPI 端口 0x604 关机（QEMU 通常会关闭虚拟机）</td></tr>
           <tr><td class="cmd"><code>help</code></td><td class="desc">显示帮助信息</td></tr>
@@ -595,22 +605,22 @@ make</code></pre>
 
     <div class="dl-hero reveal">
       <div class="dl-top">
-        <span class="dl-ver">v1.3</span>
-        <span class="dl-date">发布于 2026-12-09 · 最新稳定版</span>
+        <span class="dl-ver">v1.4</span>
+        <span class="dl-date">发布于 2026-12-11 · 最新稳定版</span>
       </div>
       <div class="dl-meta">
-        <span>文件大小 <b>129,517 字节（126.5 KB）</b></span>
+        <span>文件大小 <b>147,147 字节（143.7 KB）</b></span>
         <span>包含 <b>源码 + raw + vhdx + 测试脚本</b></span>
         <span>协议 <b>GitHub Releases</b></span>
       </div>
       <div class="sha-row">
         <span class="lab">SHA256</span>
-        <code id="shaText">08d2e7338315879e41136c3225a06d21a6ecf5e0c472a8916ed1380b99f45689</code>
+        <code id="shaText">f1001c6526ec2dc8afe3af54f6b8b0a80b25166fb8cdc0a3fb73aa96e213d076</code>
         <button class="copy-btn" data-copy="shaText" style="position:static">复制</button>
       </div>
       <div class="dl-actions">
-        <a class="btn btn-primary" href="https://github.com/ceshidarui/MiniOS-Update/releases/download/v1.3/mini-os-v1.3.zip" target="_blank" rel="noopener"><span>↓ 下载 mini-os-v1.3.zip</span></a>
-        <a class="btn btn-ghost" href="https://github.com/ceshidarui/MiniOS-Update/releases/tag/v1.3" target="_blank" rel="noopener"><span>Release 页面 / 更新说明</span></a>
+        <a class="btn btn-primary" href="https://github.com/ceshidarui/MiniOS-Update/releases/download/v1.4/mini-os-v1.4.zip" target="_blank" rel="noopener"><span>↓ 下载 mini-os-v1.4.zip</span></a>
+        <a class="btn btn-ghost" href="https://github.com/ceshidarui/MiniOS-Update/releases/tag/v1.4" target="_blank" rel="noopener"><span>Release 页面 / 更新说明</span></a>
       </div>
     </div>
 
@@ -643,6 +653,7 @@ powershell -ExecutionPolicy Bypass -File .\check-update.ps1 -Auto</code></pre>
           <li><code>README.md</code>：完整构建、运行与磁盘布局文档。</li>
         </ul>
         <div class="old-rel">历史版本：
+          <a href="https://github.com/ceshidarui/MiniOS-Update/releases/tag/v1.3" target="_blank" rel="noopener">v1.3</a>
           <a href="https://github.com/ceshidarui/MiniOS-Update/releases/tag/v1.2" target="_blank" rel="noopener">v1.2</a>
         </div>
       </div>
@@ -659,6 +670,15 @@ powershell -ExecutionPolicy Bypass -File .\check-update.ps1 -Auto</code></pre>
     </div>
     <div class="timeline">
       <div class="tl-item reveal">
+        <div class="tl-head"><span class="tl-ver">v1.4</span><span class="tl-date">2026-12-11</span></div>
+        <ul>
+          <li>新增 PS/2 鼠标驱动（轮询，与键盘共用 8042 控制器，不使用中断），启动提示 <code>PS/2 mouse ready</code>。</li>
+          <li>全屏编辑器支持鼠标：移动指针、左键点击定位光标，点击后可直接输入；指针反色高亮原字符，不遮挡内容。</li>
+          <li>编辑器状态栏右下角实时显示鼠标坐标 <code>M:列,行</code>；退出编辑器后指针自动消失。</li>
+          <li>修复编辑器标题栏 Ctrl+S Save 与 Ctrl+Q Quit 提示文字粘连的问题；Shell 版本号升级到 v1.4。</li>
+        </ul>
+      </div>
+      <div class="tl-item old reveal">
         <div class="tl-head"><span class="tl-ver">v1.3</span><span class="tl-date">2026-12-09</span></div>
         <ul>
           <li>新增 <code>rd</code> / <code>rmdir</code> 删除空目录；非空、文件或当前目录会被拒绝并给出明确提示。</li>
@@ -692,7 +712,7 @@ powershell -ExecutionPolicy Bypass -File .\check-update.ps1 -Auto</code></pre>
       <div class="foot-links">
         <a href="https://github.com/ceshidarui/MiniOS-Update" target="_blank" rel="noopener">GitHub 仓库</a>
         <a href="https://github.com/ceshidarui/MiniOS-Update/releases" target="_blank" rel="noopener">全部 Releases</a>
-        <a href="https://github.com/ceshidarui/MiniOS-Update/releases/tag/v1.3" target="_blank" rel="noopener">v1.3 发布页</a>
+        <a href="https://github.com/ceshidarui/MiniOS-Update/releases/tag/v1.4" target="_blank" rel="noopener">v1.4 发布页</a>
         <a href="#quickstart">快速开始</a>
         <a href="#commands">命令参考</a>
       </div>
@@ -723,10 +743,10 @@ powershell -ExecutionPolicy Bypass -File .\check-update.ps1 -Auto</code></pre>
   var inputRow = termBody ? termBody.querySelector(".term-input") : null;
   var script = [
     {t:"out",  text:"MiniOS kernel started."},
-    {t:"out",  text:"MiniOS 32-bit bare-metal shell v1.3"},
+    {t:"out",  text:"MiniOS 32-bit bare-metal shell v1.4"},
     {t:"dim",  text:"Type help for commands."},
     {t:"cmd",  text:"ver"},
-    {t:"out",  text:"MiniOS 32-bit bare-metal shell v1.3"},
+    {t:"out",  text:"MiniOS 32-bit bare-metal shell v1.4"},
     {t:"cmd",  text:"dir"},
     {t:"out",  text:"README.TXT   108 bytes"},
     {t:"out",  text:"HELLO.TXT     35 bytes"},

@@ -60,22 +60,22 @@ GitHub 在国内访问可能不稳定，客户端已内置多源回退：
 ### 方式一：GitHub CLI（推荐，已在开发机安装）
 
 ```powershell
-# 1. 构建好新的 mini-os.zip（例如 v1.3），复制为 updates\mini-os-v1.3.zip
+# 1. 构建好新的 mini-os.zip（例如 v1.4），复制为 updates\mini-os-v1.4.zip
 # 2. 发布 Release 并上传更新包
-gh release create v1.3 updates\mini-os-v1.3.zip `
-  --title "MiniOS v1.3" `
+gh release create v1.4 updates\mini-os-v1.4.zip `
+  --title "MiniOS v1.4" `
   --notes "更新说明第一条`n更新说明第二条"
 
 # 3. 更新 manifest.json（version / file / size / sha256 / notes），提交推送
 git add manifest.json
-git commit -m "release v1.3"
+git commit -m "release v1.4"
 git push
 ```
 
 计算 SHA256：
 
 ```powershell
-(Get-FileHash .\updates\mini-os-v1.3.zip -Algorithm SHA256).Hash.ToLower()
+(Get-FileHash .\updates\mini-os-v1.4.zip -Algorithm SHA256).Hash.ToLower()
 ```
 
 ### 方式二：让豆包用 GitHub 插件发布
@@ -85,7 +85,7 @@ git push
 ### 方式三：网页手动发布
 
 1. 仓库页 **Releases → Draft a new release**；
-2. Tag 填 `v1.3`，标题填 `MiniOS v1.3`，上传 `mini-os-v1.3.zip`，发布；
+2. Tag 填 `v1.4`，标题填 `MiniOS v1.4`，上传 `mini-os-v1.4.zip`，发布；
 3. 编辑根目录 `manifest.json`，把 `latest_version` 和 `releases` 改成新版本（`file` 填 Release 资产链接），提交。
 
 ---

@@ -384,8 +384,8 @@ footer{border-top:1px solid var(--line-soft);padding:44px 0 34px;background:rgba
       <h1>没有 Linux，没有 libc，<br>从零启动一个<span class="hl">裸机操作系统</span>。</h1>
       <p class="lead">MiniOS 是一个面向 BIOS/MBR 与传统 PC 虚拟机的裸机实验系统：自己写 MBR、保护模式切换、256 项 IDT、VGA 文本输出、PS/2 键盘/鼠标轮询、ATA PIO 磁盘驱动和 FAT12 文件系统，外加一个支持文件管理、鼠标全屏编辑器与 BAT 批处理脚本的 Shell。</p>
       <div class="hero-cta">
-        <a class="btn btn-primary" href="https://github.com/ceshidarui/MiniOS-Update/releases/download/v1.4/mini-os-v1.4.zip" target="_blank" rel="noopener">
-          <span>↓ 下载 MiniOS v1.4</span>
+        <a class="btn btn-primary" href="https://github.com/ceshidarui/MiniOS-Update/releases/download/v1.9.1/mini-os-v1.9.1.zip" target="_blank" rel="noopener">
+          <span>↓ 下载 MiniOS v1.9.1</span>
         </a>
         <a class="btn btn-ghost" href="https://github.com/ceshidarui/MiniOS-Update" target="_blank" rel="noopener">
           <span>查看源码仓库</span>
@@ -540,7 +540,7 @@ footer{border-top:1px solid var(--line-soft);padding:44px 0 34px;background:rgba
           <tr><td class="cmd"><code>demo.bat</code><span class="new-pill">v1.3</span></td><td class="desc">直接输入脚本名即可运行当前目录下的 .bat</td></tr>
           <tr><td class="cmd"><code>pause</code><span class="new-pill">v1.3</span></td><td class="desc">暂停并等待回车，常用于批处理脚本</td></tr>
           <tr><td class="cmd"><code>cls</code></td><td class="desc">清屏</td></tr>
-          <tr><td class="cmd"><code>ver</code></td><td class="desc">显示 Shell 版本（当前 v1.4）</td></tr>
+          <tr><td class="cmd"><code>ver</code></td><td class="desc">显示 Shell 版本（当前 v1.9.1）</td></tr>
           <tr><td class="cmd"><code>trap</code></td><td class="desc">触发 int 0x80 异常，验证 IDT 与自动重启流程</td></tr>
           <tr><td class="cmd"><code>exit</code></td><td class="desc">通过 ACPI 端口 0x604 关机（QEMU 通常会关闭虚拟机）</td></tr>
           <tr><td class="cmd"><code>help</code></td><td class="desc">显示帮助信息</td></tr>
@@ -605,22 +605,22 @@ make</code></pre>
 
     <div class="dl-hero reveal">
       <div class="dl-top">
-        <span class="dl-ver">v1.4</span>
-        <span class="dl-date">发布于 2026-12-11 · 最新稳定版</span>
+        <span class="dl-ver">v1.9.1</span>
+        <span class="dl-date">发布于 2026-12-12 · 最新稳定版</span>
       </div>
       <div class="dl-meta">
-        <span>文件大小 <b>147,147 字节（143.7 KB）</b></span>
+        <span>文件大小 <b>389,098 字节（380.0 KB）</b></span>
         <span>包含 <b>源码 + raw + vhdx + 测试脚本</b></span>
         <span>协议 <b>GitHub Releases</b></span>
       </div>
       <div class="sha-row">
         <span class="lab">SHA256</span>
-        <code id="shaText">f1001c6526ec2dc8afe3af54f6b8b0a80b25166fb8cdc0a3fb73aa96e213d076</code>
+        <code id="shaText">2317c85da36a66407c9b92757d752c8b16b315d95d2f2967a6587b8681c1b7ac</code>
         <button class="copy-btn" data-copy="shaText" style="position:static">复制</button>
       </div>
       <div class="dl-actions">
-        <a class="btn btn-primary" href="https://github.com/ceshidarui/MiniOS-Update/releases/download/v1.4/mini-os-v1.4.zip" target="_blank" rel="noopener"><span>↓ 下载 mini-os-v1.4.zip</span></a>
-        <a class="btn btn-ghost" href="https://github.com/ceshidarui/MiniOS-Update/releases/tag/v1.4" target="_blank" rel="noopener"><span>Release 页面 / 更新说明</span></a>
+        <a class="btn btn-primary" href="https://github.com/ceshidarui/MiniOS-Update/releases/download/v1.9.1/mini-os-v1.9.1.zip" target="_blank" rel="noopener"><span>↓ 下载 mini-os-v1.9.1.zip</span></a>
+        <a class="btn btn-ghost" href="https://github.com/ceshidarui/MiniOS-Update/releases/tag/v1.9.1" target="_blank" rel="noopener"><span>Release 页面 / 更新说明</span></a>
       </div>
     </div>
 
@@ -653,6 +653,9 @@ powershell -ExecutionPolicy Bypass -File .\check-update.ps1 -Auto</code></pre>
           <li><code>README.md</code>：完整构建、运行与磁盘布局文档。</li>
         </ul>
         <div class="old-rel">历史版本：
+          <a href="https://github.com/ceshidarui/MiniOS-Update/releases/tag/v1.8" target="_blank" rel="noopener">v1.8</a>
+          <a href="https://github.com/ceshidarui/MiniOS-Update/releases/tag/v1.7" target="_blank" rel="noopener">v1.7</a>
+          <a href="https://github.com/ceshidarui/MiniOS-Update/releases/tag/v1.4" target="_blank" rel="noopener">v1.4</a>
           <a href="https://github.com/ceshidarui/MiniOS-Update/releases/tag/v1.3" target="_blank" rel="noopener">v1.3</a>
           <a href="https://github.com/ceshidarui/MiniOS-Update/releases/tag/v1.2" target="_blank" rel="noopener">v1.2</a>
         </div>
@@ -670,6 +673,25 @@ powershell -ExecutionPolicy Bypass -File .\check-update.ps1 -Auto</code></pre>
     </div>
     <div class="timeline">
       <div class="tl-item reveal">
+        <div class="tl-head"><span class="tl-ver">v1.9.1</span><span class="tl-date">2026-12-12</span></div>
+        <ul>
+          <li><b>修复 Hyper-V 上 DHCP 拿不到地址</b>：21140 的 CSR6 补上 SF（存储转发，bit21）、FD（全双工，bit9）、HBD（关心跳检测，bit0）。QEMU 的 tulip 模型不实现发送阈值，所以模拟器里一直看不出来。</li>
+          <li>实机实测（Hyper-V 第一代 + 旧版网络适配器）：<code>DHCP OFFER 192.168.1.205</code> → <code>DHCP ACK</code> → DNS → TLS 握手 → <code>already up to date</code>。</li>
+          <li>开机那行直接打印 MAC；DHCP 失败时打印 <code>nic: rx frames / tx frames / tx timeouts / csr5</code>，卡在哪一眼看得出。</li>
+          <li>更新请求失败自动重试最多 3 次（<code>update: retrying...</code>）。</li>
+        </ul>
+      </div>
+      <div class="tl-item reveal">
+        <div class="tl-head"><span class="tl-ver">v1.9</span><span class="tl-date">2026-12-12</span></div>
+        <ul>
+          <li>新增 <b>DEC 21140（tulip）驱动</b>：Hyper-V 第一代的“旧版网络适配器”终于能联网。合成网卡走 VMBus，裸机内核看不见，这张才是模拟真硬件的那张。</li>
+          <li>CSR 按 <code>csr &lt;&lt; 3</code> 访问，I/O BAR 与内存 BAR 都支持；6 个接收描述符、2 个发送描述符，纯轮询。</li>
+          <li>MAC 通过 93C46 串行 EEPROM 读取，失败时退回固定 MAC 并告警；启动发 192 字节 setup frame 设过滤器 + 开混杂模式。</li>
+          <li>找不到受支持网卡时不再静默跳过开机检查，明确打印“已跳过”与 <code>netinfo</code> 提示。</li>
+          <li>新增 <code>ren</code>（改文件名 / 只改后缀）与内置 <code>cc</code> C 解释器（词法 + 递归下降 + 树遍历，支持函数与递归）。</li>
+        </ul>
+      </div>
+      <div class="tl-item old reveal">
         <div class="tl-head"><span class="tl-ver">v1.4</span><span class="tl-date">2026-12-11</span></div>
         <ul>
           <li>新增 PS/2 鼠标驱动（轮询，与键盘共用 8042 控制器，不使用中断），启动提示 <code>PS/2 mouse ready</code>。</li>
@@ -712,7 +734,7 @@ powershell -ExecutionPolicy Bypass -File .\check-update.ps1 -Auto</code></pre>
       <div class="foot-links">
         <a href="https://github.com/ceshidarui/MiniOS-Update" target="_blank" rel="noopener">GitHub 仓库</a>
         <a href="https://github.com/ceshidarui/MiniOS-Update/releases" target="_blank" rel="noopener">全部 Releases</a>
-        <a href="https://github.com/ceshidarui/MiniOS-Update/releases/tag/v1.4" target="_blank" rel="noopener">v1.4 发布页</a>
+        <a href="https://github.com/ceshidarui/MiniOS-Update/releases/tag/v1.9.1" target="_blank" rel="noopener">v1.4 发布页</a>
         <a href="#quickstart">快速开始</a>
         <a href="#commands">命令参考</a>
       </div>
@@ -743,10 +765,10 @@ powershell -ExecutionPolicy Bypass -File .\check-update.ps1 -Auto</code></pre>
   var inputRow = termBody ? termBody.querySelector(".term-input") : null;
   var script = [
     {t:"out",  text:"MiniOS kernel started."},
-    {t:"out",  text:"MiniOS 32-bit bare-metal shell v1.4"},
+    {t:"out",  text:"MiniOS 32-bit bare-metal shell v1.9.1"},
     {t:"dim",  text:"Type help for commands."},
     {t:"cmd",  text:"ver"},
-    {t:"out",  text:"MiniOS 32-bit bare-metal shell v1.4"},
+    {t:"out",  text:"MiniOS 32-bit bare-metal shell v1.9.1"},
     {t:"cmd",  text:"dir"},
     {t:"out",  text:"README.TXT   108 bytes"},
     {t:"out",  text:"HELLO.TXT     35 bytes"},
@@ -892,6 +914,30 @@ powershell -ExecutionPolicy Bypass -File .\check-update.ps1 -Auto</code></pre>
     toTop.classList.toggle("show", window.scrollY > 600);
   }, {passive:true});
   toTop.addEventListener("click", function(){ window.scrollTo({top:0, behavior: reduceMotion ? "auto" : "smooth"}); });
+})();
+</script>
+<script>
+/* 版本号以仓库里的 manifest.json 为准：页面不再写死，发版就自动跟上 */
+(async function () {
+  try {
+    const r = await fetch('https://raw.githubusercontent.com/ceshidarui/MiniOS-Update/main/manifest.json', {cache: 'no-store'});
+    if (!r.ok) return;
+    const m = await r.json();
+    const rel = (m.releases || [])[0];
+    if (!rel) return;
+    const v = 'v' + rel.version;
+    document.querySelectorAll('.dl-ver').forEach(e => e.textContent = v);
+    const btn = document.querySelector('#download .btn-primary');
+    if (btn && rel.file) {
+      btn.href = rel.file;
+      const sp = btn.querySelector('span');
+      if (sp) sp.textContent = '↓ 下载 mini-os-' + rel.version + '.zip';
+    }
+    const sha = document.getElementById('shaText');
+    if (sha && rel.sha256) sha.textContent = rel.sha256;
+    const meta = document.querySelector('#download .dl-meta b');
+    if (meta && rel.size) meta.textContent = rel.size.toLocaleString('en-US') + ' 字节';
+  } catch (e) { /* 离线看页面时保持静态内容 */ }
 })();
 </script>
 </body>

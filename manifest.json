@@ -1,19 +1,19 @@
 {
   "product": "MiniOS",
-  "latest_version": "1.9.1",
-  "updated_at": "2026-12-12T17:50:09+08:00",
+  "latest_version": "1.9.2",
+  "updated_at": "2026-12-12T18:55:02+08:00",
   "releases": [
     {
-      "version": "1.9.1",
-      "released_at": "2026-12-12T17:50:09+08:00",
-      "file": "https://github.com/ceshidarui/MiniOS-Update/releases/download/v1.9.1/mini-os-v1.9.1.zip",
-      "size": 389098,
-      "sha256": "2317c85da36a66407c9b92757d752c8b16b315d95d2f2967a6587b8681c1b7ac",
+      "version": "1.9.2",
+      "released_at": "2026-12-12T18:55:02+08:00",
+      "file": "https://github.com/ceshidarui/MiniOS-Update/releases/download/v1.9.2/mini-os-v1.9.2.zip",
+      "size": 399198,
+      "sha256": "9f6a510a82cf9959baa037afe8f8897c18a5c2a1c2314eaf72aa8378cd1d6777",
       "notes": [
-        "修正 Hyper-V 上 DHCP 拿不到地址：CSR6 补上 SF(存储转发)、FD(全双工)、HBD(关心跳)",
-        "实机 Hyper-V 第一代 + 旧版网络适配器：DHCP 192.168.1.205、DNS、TLS 握手、版本比对全部通过",
-        "开机打印 MAC；DHCP 失败时打印 rx/tx 计数与 CSR5",
-        "Hyper-V 上 EEPROM 读不到，需给旧版适配器开 MAC 欺骗"
+        "开机检查更新支持多镜像回退：raw → jsDelivr → ghfast.top → gh-proxy.com → gitmirror",
+        "raw 被掐断（TLS 握手途中连接关闭）时自动换源，kernel.bin 也走同一个源",
+        "失败自动重试 3 次，全过程打印，全挂时提示 no mirror answered",
+        "实机 Hyper-V 现场验证：raw 三次失败后切到 jsDelivr，握手完成并正确读取版本"
       ]
     },
     {

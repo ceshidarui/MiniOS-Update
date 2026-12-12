@@ -1,8 +1,23 @@
 {
   "product": "MiniOS",
-  "latest_version": "1.7",
-  "updated_at": "2026-12-12T12:44:59+08:00",
+  "latest_version": "1.8",
+  "updated_at": "2026-12-12T13:32:56+08:00",
   "releases": [
+    {
+      "version": "1.8",
+      "released_at": "2026-12-12T13:32:56+08:00",
+      "file": "https://github.com/ceshidarui/MiniOS-Update/releases/download/v1.8/mini-os-v1.8.zip",
+      "size": 363224,
+      "sha256": "bf26877b92d95f4539d8271dd1542b99e709a554e3934f9ac85818d19c2d8432",
+      "notes": [
+        "ren 命令：改文件名只覆盖 FAT12 目录项里的 11 字节，数据区、FAT 链、属性、大小都不动",
+        "ren A.TXT .BAK：新名字以点开头时只换后缀，主名保留",
+        "新增内置 C 解释器（src/cc.c）：词法 + 递归下降语法树 + 树遍历执行，不生成机器码",
+        "支持 int 变量、算术/比较/位运算、?:、if/else、while/for、break/continue、函数与递归、printf/putchar/puts",
+        "cc HELLO.C 直接跑；C: 盘预置 HELLO.C 与 REN.BAT 两个演示",
+        "VGA 输出镜像到 COM1，QEMU 可用 -serial file: 无头验证；构建时 check_layout.py 保证内核不撞 0xA0000 显存"
+      ]
+    },
     {
       "version": "1.7",
       "released_at": "2026-12-12T12:44:59+08:00",

@@ -1,8 +1,22 @@
 {
   "product": "MiniOS",
-  "latest_version": "1.9.2",
-  "updated_at": "2026-12-12T18:55:02+08:00",
+  "latest_version": "2.0",
+  "updated_at": "2026-12-12T21:18:28+08:00",
   "releases": [
+    {
+      "version": "2.0",
+      "released_at": "2026-12-12T21:18:28+08:00",
+      "file": "https://github.com/ceshidarui/MiniOS-Update/releases/download/v2.0/mini-os-v2.0.zip",
+      "size": 481767,
+      "sha256": "943eadcfaa80ec5a93f3cbfb3f9f5ade4d0748e030e6e6267a2ffc4b412aec9b",
+      "notes": [
+        "中英文双语：lang zh / lang en 切换，选择写入 C:\\LANG.CFG，开机自动沿用，不改动已有文件",
+        "内置 16×16 点阵中文字库（双字体页 + 属性位映射），英文沿用原 VGA 文本字体",
+        "内核 122790 字节 / 240 扇区；QEMU 与 Hyper-V 第一代实测中文渲染、切换、重启持久化、exit 关机均通过",
+        "只替换内核区，C:/D: 分区文件逐字节保留；鼠标/编辑器/BAT/C 编译器/网络更新等功能不变",
+        "Bilingual UI: lang zh / lang en, persisted to LANG.CFG; 16x16 Chinese bitmap font; kernel 122790 bytes"
+      ]
+    },
     {
       "version": "1.9.2",
       "released_at": "2026-12-12T18:55:02+08:00",

@@ -1,8 +1,22 @@
 {
   "product": "MiniOS",
-  "latest_version": "1.8",
-  "updated_at": "2026-12-12T13:32:56+08:00",
+  "latest_version": "1.9",
+  "updated_at": "2026-12-12T13:54:41+08:00",
   "releases": [
+    {
+      "version": "1.9",
+      "released_at": "2026-12-12T13:54:41+08:00",
+      "file": "https://github.com/ceshidarui/MiniOS-Update/releases/download/v1.9/mini-os-v1.9.zip",
+      "size": 372039,
+      "sha256": "522273799062692e96a665efb44c2471b0ca6bec758265f845a0350fc7420cb2",
+      "notes": [
+        "新增 DEC 21140（tulip）驱动：Hyper-V 第一代“旧版网络适配器”终于能联网",
+        "CSR 走 csr<<3，I/O BAR 与内存 BAR 都支持；6 RX / 2 TX 描述符，纯轮询",
+        "MAC 从 93C46 EEPROM 读，失败回退固定 MAC；启动发 setup frame 设过滤器 + 混杂模式",
+        "找不到受支持网卡时明确提示“已跳过开机检查”，不再静默",
+        "QEMU -device tulip 实测 DHCP/ping/TLS/GitHub 版本比对通过；RTL8139 回归通过；真实 Hyper-V 未实测"
+      ]
+    },
     {
       "version": "1.8",
       "released_at": "2026-12-12T13:32:56+08:00",

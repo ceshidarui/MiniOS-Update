@@ -1,20 +1,19 @@
 {
   "product": "MiniOS",
-  "latest_version": "1.9",
-  "updated_at": "2026-12-12T14:07:24+08:00",
+  "latest_version": "1.9.1",
+  "updated_at": "2026-12-12T17:50:09+08:00",
   "releases": [
     {
-      "version": "1.9",
-      "released_at": "2026-12-12T14:07:24+08:00",
-      "file": "https://github.com/ceshidarui/MiniOS-Update/releases/download/v1.9/mini-os-v1.9.zip",
-      "size": 372606,
-      "sha256": "a1422d71bafc29371c8e5d0583f490d2d575cc106c407a53ec8b3e838971204f",
+      "version": "1.9.1",
+      "released_at": "2026-12-12T17:50:09+08:00",
+      "file": "https://github.com/ceshidarui/MiniOS-Update/releases/download/v1.9.1/mini-os-v1.9.1.zip",
+      "size": 389098,
+      "sha256": "2317c85da36a66407c9b92757d752c8b16b315d95d2f2967a6587b8681c1b7ac",
       "notes": [
-        "新增 DEC 21140（tulip）驱动：Hyper-V 第一代“旧版网络适配器”终于能联网",
-        "CSR 走 csr<<3，I/O BAR 与内存 BAR 都支持；6 RX / 2 TX 描述符，纯轮询",
-        "MAC 从 93C46 EEPROM 读，失败回退固定 MAC；启动发 setup frame 设过滤器 + 混杂模式",
-        "更新请求失败自动重试最多 3 次",
-        "找不到受支持网卡时明确提示“已跳过开机检查”，不再静默"
+        "修正 Hyper-V 上 DHCP 拿不到地址：CSR6 补上 SF(存储转发)、FD(全双工)、HBD(关心跳)",
+        "实机 Hyper-V 第一代 + 旧版网络适配器：DHCP 192.168.1.205、DNS、TLS 握手、版本比对全部通过",
+        "开机打印 MAC；DHCP 失败时打印 rx/tx 计数与 CSR5",
+        "Hyper-V 上 EEPROM 读不到，需给旧版适配器开 MAC 欺骗"
       ]
     },
     {

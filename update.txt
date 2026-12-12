@@ -1,1 +1,5 @@
-{"latest":"1.7","kernel":"kernel.bin","sha256":"8eefa73e3b0108a784163090a7c63c61918a0c9d0bdc6c2570a8826c1ec42111"}
+{
+  "latest": "1.8",
+  "kernel": "kernel.bin",
+  "sha256": "bae6b4330564ac80a43fb5e3215be277f66e68ed28452dfbfb96d5bfc45fc685"
+}

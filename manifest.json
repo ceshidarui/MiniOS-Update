@@ -1,8 +1,22 @@
 {
   "product": "MiniOS",
-  "latest_version": "1.4",
-  "updated_at": "2026-12-11T20:51:36+08:00",
+  "latest_version": "1.6",
+  "updated_at": "2026-12-12T11:41:46+08:00",
   "releases": [
+    {
+      "version": "1.6",
+      "released_at": "2026-12-12T11:41:46+08:00",
+      "file": "https://github.com/ceshidarui/MiniOS-Update/releases/download/v1.6/mini-os-v1.6.zip",
+      "size": 324074,
+      "sha256": "1d195547edd326526021174dce009373e887273cfb69156b4c8396ddfe795df8",
+      "notes": [
+        "内核内置 TLS 1.2 客户端：AES-128-GCM、P-256 ECDH/ECDSA 全部自写，无外部库",
+        "开机由内核自己 DHCP/DNS/HTTPS 访问 GitHub 拉 update.txt 比对版本，不同则询问 Y/N（20 秒超时）",
+        "更新只重写 MBR 扇区数字段 + LBA1..n 内核区，C:/D: 两个 FAT12 分区逐字节不变",
+        "不支持证书链到根 CA 的校验，只验有效期、SAN 域名与 ServerKeyExchange 签名",
+        "QEMU 内实测：TLS 握手、97 KB 下载、SHA-256 校验、190 扇区写入、分区取证全部通过"
+      ]
+    },
     {
       "version": "1.4",
       "released_at": "2026-12-11T20:51:36+08:00",

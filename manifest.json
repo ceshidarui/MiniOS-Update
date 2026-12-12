@@ -1,8 +1,22 @@
 {
   "product": "MiniOS",
-  "latest_version": "1.6",
-  "updated_at": "2026-12-12T11:41:46+08:00",
+  "latest_version": "1.7",
+  "updated_at": "2026-12-12T12:44:59+08:00",
   "releases": [
+    {
+      "version": "1.7",
+      "released_at": "2026-12-12T12:44:59+08:00",
+      "file": "https://github.com/ceshidarui/MiniOS-Update/releases/download/v1.7/mini-os-v1.7.zip",
+      "size": 335421,
+      "sha256": "117dd5eaed18afdff8605f1ae5dec465f416ff4cc96b2d5ee9c68502612a6d91",
+      "notes": [
+        "内核 HTTPS 自更新：TLS 1.2 客户端同时支持 ECDHE-RSA 与 ECDHE-ECDSA + AES-128-GCM",
+        "新增 rsa.c：RSA PKCS#1 v1.5 SHA-256 验签（Montgomery 模幂）；GitHub 的证书是 RSA-2048，必须走这条",
+        "证书 SAN 支持通配符；域名不匹配时开机检查跳过，手动 update 才询问是否继续",
+        "TCP 超时改用 PIT 计时，真实网络 RTT 下不再误判连接失败",
+        "QEMU 实测：RSA 与 ECDSA 两种证书的握手、下载、SHA-256 校验、写内核区，C:/D: 逐字节不变"
+      ]
+    },
     {
       "version": "1.6",
       "released_at": "2026-12-12T11:41:46+08:00",

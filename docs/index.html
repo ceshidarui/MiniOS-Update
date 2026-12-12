@@ -621,6 +621,8 @@ make</code></pre>
       <div class="dl-actions">
         <a class="btn btn-primary" href="https://github.com/ceshidarui/MiniOS-Update/releases/download/v1.9.2/mini-os-v1.9.2.zip" target="_blank" rel="noopener"><span>↓ 下载 mini-os-v1.9.2.zip</span></a>
         <a class="btn btn-ghost" href="https://github.com/ceshidarui/MiniOS-Update/releases/tag/v1.9.2" target="_blank" rel="noopener"><span>Release 页面 / 更新说明</span></a>
+        <a class="btn btn-ghost" data-mirror="ghfast" href="https://ghfast.top/https://github.com/ceshidarui/MiniOS-Update/releases/download/v1.9.2/mini-os-v1.9.2.zip" target="_blank" rel="noopener"><span>↓ 镜像下载（github.com 打不开时用这个）</span></a>
+        <a class="btn btn-ghost" data-mirror="pages" href="./mini-os-v1.9.2.zip"><span>↓ 本站下载</span></a>
       </div>
     </div>
 
@@ -941,6 +943,14 @@ powershell -ExecutionPolicy Bypass -File .\check-update.ps1 -Auto</code></pre>
       const sp = btn.querySelector('span');
       if (sp) sp.textContent = '↓ 下载 mini-os-' + rel.version + '.zip';
     }
+    document.querySelectorAll('a[data-mirror]').forEach(function (a) {
+      if (!rel.file) return;
+      var name = rel.file.split('/').pop();
+      if (a.dataset.mirror === 'ghfast') a.href = 'https://ghfast.top/' + rel.file;
+      else a.href = './' + name;
+      var sp = a.querySelector('span');
+      if (sp && a.dataset.mirror === 'ghfast') sp.textContent = '↓ 镜像下载（github.com 打不开时用这个）';
+    });
     const sha = document.getElementById('shaText');
     if (sha && rel.sha256) sha.textContent = rel.sha256;
     const meta = document.querySelector('#download .dl-meta b');

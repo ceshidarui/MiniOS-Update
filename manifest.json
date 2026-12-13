@@ -1,8 +1,23 @@
 {
   "product": "MiniOS",
-  "latest_version": "2.0",
-  "updated_at": "2026-12-12T21:18:28+08:00",
+  "latest_version": "2.0.1",
+  "updated_at": "2026-12-13T09:32:01+08:00",
   "releases": [
+    {
+      "version": "2.0.1",
+      "released_at": "2026-12-13T09:32:01+08:00",
+      "file": "https://github.com/ceshidarui/MiniOS-Update/releases/download/v2.0.1/mini-os-v2.0.1.zip",
+      "size": 328258,
+      "sha256": "6448a1c845d7b09cce49a6b0913f8754e683b61487a7125c7c2ee1f9336e5254",
+      "notes": [
+        "修复开机自动更新联网失败：接收等待从“空转循环次数”改为 PIT 真实毫秒计时（net_wait_cond/net_wait_flag/ARP/DHCP/ping 全部改造），慢网与重传不再被提前判超时；TCP 接收 20 秒、DNS 每次 4 秒×3、DHCP 每次 5 秒。",
+        "A/B 对照实测：在故意延迟 5 秒才回包的代理下，旧 v2.0 连续 3 次 HTTP 4294967295 失败，v2.0.1 等满延迟后成功解析清单；真实 GitHub 镜像开机检查一次成功，不再首次 HTTP -1 重试。",
+        "TLS 握手失败时带出服务器 alert 码（如 server alert code 40），以后可直接区分超时 / 被重置 / 协议告警。",
+        "镜像源调整为 raw.githubusercontent.com、ghfast.top、gh-proxy.com、ghproxy.net、cdn.jsdelivr.net（替换在本机 DNS 解析失败的 raw.gitmirror.com），五个源均实测可拉取最新清单与 kernel.bin。",
+        "更新询问流程实测通过：发现新版本先询问，按 N 取消且不下载、不刷盘；自更新只写 MBR + LBA1 起内核区，C:/D: 用户文件逐字节保留。",
+        "Bilingual: fixed boot-update networking — receive waits now use real PIT milliseconds instead of busy-loop counts; proven A/B under a 5s delayed proxy; TLS alert codes surfaced; mirrors refreshed; kernel 123302 bytes / 241 sectors, SHA256 0d7efe4c8b4260f806dc53884fcff0b2fa66abaffb4ef05bfd1635568abd7160."
+      ]
+    },
     {
       "version": "2.0",
       "released_at": "2026-12-12T21:18:28+08:00",

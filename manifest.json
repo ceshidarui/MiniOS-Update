@@ -1,21 +1,22 @@
 {
   "product": "MiniOS",
-  "latest_version": "2.1",
-  "updated_at": "2026-12-13T11:17:18+08:00",
+  "latest_version": "2.1.1",
+  "updated_at": "2026-12-13T11:45:18+08:00",
   "releases": [
     {
-      "version": "2.1",
-      "released_at": "2026-12-13T11:17:18+08:00",
-      "file": "https://github.com/ceshidarui/MiniOS-Update/releases/download/v2.1/mini-os-v2.1.zip",
-      "size": 334116,
-      "sha256": "34e58a66a68c86331ef62ea4ed5361623843932f0eee06d63e99011ac496d0d7",
+      "version": "2.1.1",
+      "released_at": "2026-12-13T11:45:18+08:00",
+      "file": "https://github.com/ceshidarui/MiniOS-Update/releases/download/v2.1.1/mini-os-v2.1.1.zip",
+      "size": 335776,
+      "sha256": "9c75a2ea0784f691901567abfd597426cb9ca127da9ceac44ce2c698ac6177ce",
       "notes": [
-        "BAT 批处理从“逐行丢给 shell 分发器”重写为 Windows CMD 常用语法子集解释器（帧栈 + 标签表 + 变量表 + 参数表 + 行偏移表）。",
-        "支持 goto/:label/:eof、if exist / 字符串相等 / if errorlevel N、for 列表 / 通配 / /l 数值(含负步长) / /d 目录、set 与 set /p、%VAR%/%CD%/%RANDOM%/%ERRORLEVEL%、%0..%9/%*/shift、call 嵌套子程序(参数与变量保存恢复)、exit /b N，以及 @echo off/echo./重定向/REM/::/pause。",
-        "C 盘预置 WINBAT.BAT、WINSUB.BAT、EOFTEST.BAT 三个自测脚本；QEMU 无头 47 项断言全部 PASS（含 5 项反向禁止断言）。",
-        "诚实边界：是常用子集而非完整 cmd.exe，不支持管道、&&/||、for /f、for /r、set /a、延迟扩展、%~dp0 修饰符与 Win32 程序；脚本仍运行在裸机 MiniOS。",
-        "内核 134246 字节 / 263 扇区，SHA256 36a3b0a85d7a589a7502576a748beddfdb6eeffdf6de2e7131362a26f9adccfc；自更新只写 MBR 计数与 LBA1 起内核区，C:/D: 用户文件逐字节保留。",
-        "Bilingual: rewrote the .bat runner as a Windows-CMD common-subset interpreter (goto/if/for/set/shift/call/exit /b, %CD%/%ERRORLEVEL%, nested call); 3 self-test scripts; 47 headless QEMU assertions pass. It is a subset, not full cmd.exe (no pipes, for /f, set /a, Win32). Kernel 134246 bytes / 263 sectors, SHA256 36a3b0a85d7a589a7502576a748beddfdb6eeffdf6de2e7131362a26f9adccfc."
+        "修复 v2.1 的开机更新无限循环：v2.1 的 kernel.bin 里编进去的版本字符串其实是 \"2.0.1\"——Makefile 没有头文件依赖跟踪（没有 -MMD），改了 update.h 里的 MINIOS_VERSION 后 update.o 没有重编，链接时复用了旧对象。结果每次开机都判定 2.0.1 < 2.1，刷写同一颗内核、重启后又报 2.0.1，永远更不完。",
+        "构建系统修复：Makefile 加 -MMD -MP 并在末尾 -include 生成的 .d，改任何头文件（包括版本号）都会正确触发重编译。",
+        "内核新增版本戳 MiniOS-ver:<版本>（本次为 MiniOS-ver:2.1.1）。更新器下载后先在镜像里找这个戳，与清单 latest 不符就直接拒绝刷写——即使将来再出现构建错配，最坏也只是『不更新』，不可能再进入循环。",
+        "[Y/N] 询问从『逐个镜像尝试』函数里移出，每次开机只问一次；之后各镜像静默轮换下载，全部失败只打印一行『没能安装新内核，磁盘未改动』。",
+        "QEMU 端到端实测（v2.0.1 盘 + tulip 网卡）：提示 → Y → 下载 135238 字节 → SHA256 通过 → 写 265 个内核扇区 → 重启 → remote v2.1 / local v2.1.1 → already up to date → 进 Shell，全程只问一次；BAT 47 项断言仍全部 PASS。",
+        "内核 135238 字节 / 265 扇区，SHA256 f61bab5c3e163c566ff4e01810a91a4a35ffc25490f32e03c9a319e32a2fc302；自更新仍只写 MBR 扇区计数与 LBA1 起内核区，C:/D: 用户文件逐字节保留。",
+        "Bilingual: fixed the endless boot-update loop of v2.1 — its kernel.bin was built with the literal version \"2.0.1\" because the Makefile lacked header dependency tracking, so a stale update.o was linked. The Makefile now uses -MMD -MP, every kernel carries a MiniOS-ver:<version> stamp that the updater verifies before flashing (a mismatch can only mean 'no update', never a loop), and the [Y/N] question is asked once per boot with silent mirror rotation afterwards. Verified end-to-end on QEMU from a v2.0.1 disk: one prompt, 135238 bytes, SHA256 ok, 265 sectors, reboot -> local v2.1.1 -> already up to date. Kernel 135238 bytes / 265 sectors, SHA256 f61bab5c3e163c566ff4e01810a91a4a35ffc25490f32e03c9a319e32a2fc302."
       ]
     },
     {

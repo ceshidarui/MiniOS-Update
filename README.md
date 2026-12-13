@@ -6,7 +6,7 @@
 
 Boots straight from a 512-byte MBR into 32-bit protected mode, brings up its own disk, filesystem, shell, editor and TCP/IP stack, and can update its own kernel over HTTPS. Every layer below the boot sector — ATA, FAT12, ARP/IP/TCP, DHCP, DNS, HTTP and a TLS 1.2 client with AES-128-GCM, P-256 ECDHE and RSA signature verification — is implemented in this repository's source, in NASM assembly and freestanding C.
 
-- Kernel binary: ~127 KB, 16 MiB disk image, runs in a 32 MB VM
+- Kernel binary: ~131 KB (134246 bytes), 16 MiB disk image, runs in a 32 MB VM
 - Written by one person, [Mr_78](https://github.com/ceshidarui), as a learning project
 - Source code ships in every release zip under `src/`
 
@@ -23,7 +23,7 @@ Boots straight from a 512-byte MBR into 32-bit protected mode, brings up its own
 | Storage | ATA PIO, 16 MiB disk, FAT12 with two partitions (`C:` and `D:`) |
 | Shell | DOS-like: `dir cd type del mkdir rd ren edit run ver help netinfo ping update exit` |
 | Editor | Full-screen DOS-style text editor, arrow keys, Ctrl+S / Ctrl+Q, mouse cursor positioning |
-| Scripting | `.BAT` interpreter (REM, `@echo off`, `echo.`, `pause`, one nesting level) |
+| Scripting | `.BAT` Windows-CMD common-subset interpreter: `goto`/labels, `if exist`/string/`errorlevel`, `for` list/wildcard/`/l`/`/d`, `set`/`%VAR%`/`%CD%`, `shift`, nested `call`, `exit /b` |
 | C interpreter | `cc FILE.C` — lexer, recursive-descent parser, tree-walking evaluator; ints, control flow, functions, recursion, `printf` |
 | NIC | RTL8139 and DEC 21140 (tulip), both polled; tulip is what Hyper-V's "Legacy Network Adapter" emulates |
 | Network | ARP, IPv4, ICMP echo, UDP, DHCP client, DNS resolver, polled TCP with PIT-based timeouts |
@@ -85,7 +85,7 @@ This repository is the update channel. Each release publishes a zip (source + ra
 
 从 512 字节的 MBR 直接进保护模式，自己带起磁盘、文件系统、Shell、编辑器、TCP/IP 协议栈，还能通过 HTTPS 给自己换内核。引导扇区以下的每一层——ATA、FAT12、ARP/IP/TCP、DHCP、DNS、HTTP，以及一个带 AES-128-GCM、P-256 ECDHE 和 RSA 签名验证的 TLS 1.2 客户端——都是本仓库源码里用 NASM 汇编和 freestanding C 写出来的。
 
-- 内核约 127 KB，16 MiB 磁盘镜像，32 MB 内存的虚拟机里就能跑
+- 内核约 131 KB（134246 字节），16 MiB 磁盘镜像，32 MB 内存的虚拟机里就能跑
 - 由 [Mr_78](https://github.com/ceshidarui) 一人完成的学习项目
 - 每个 release 的 zip 里都带全部源码（`src/`）
 
@@ -100,7 +100,7 @@ This repository is the update channel. Each release publishes a zip (source + ra
 | 存储 | ATA PIO，16 MiB 磁盘，FAT12 双分区（`C:` 和 `D:`） |
 | Shell | DOS 风格：`dir cd type del mkdir rd ren edit run ver help netinfo ping update exit` |
 | 编辑器 | 全屏 DOS 风格文本编辑器，方向键、Ctrl+S / Ctrl+Q，支持鼠标点击定位 |
-| 脚本 | `.BAT` 解释器（REM、`@echo off`、`echo.`、`pause`，支持一层嵌套） |
+| 脚本 | `.BAT` Windows CMD 常用语法子集解释器：`goto`/标签、`if exist`/字符串/`errorlevel`、`for` 列表/通配/`/l`/`/d`、`set`/`%VAR%`/`%CD%`、`shift`、嵌套 `call`、`exit /b` |
 | C 解释器 | `cc FILE.C`：词法分析 + 递归下降语法树 + 树遍历执行，支持整型、分支循环、函数与递归、`printf` |
 | 网卡 | RTL8139 与 DEC 21140（tulip），都是轮询驱动；tulip 正是 Hyper-V「旧版网络适配器」模拟的芯片 |
 | 网络 | ARP、IPv4、ICMP echo、UDP、DHCP 客户端、DNS 解析、基于 PIT 计时的轮询 TCP |

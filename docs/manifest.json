@@ -1,8 +1,24 @@
 {
   "product": "MiniOS",
-  "latest_version": "2.2",
-  "updated_at": "2026-12-13T13:42:59+08:00",
+  "latest_version": "2.3",
+  "updated_at": "2026-12-13T20:35:00+08:00",
   "releases": [
+    {
+      "version": "2.3",
+      "released_at": "2026-12-13T20:35:00+08:00",
+      "file": "https://github.com/ceshidarui/MiniOS-Update/releases/download/v2.3/mini-os-v2.3.zip",
+      "size": 183469,
+      "sha256": "3caaa981ec3bea3c2c6eaf6b01fcbb2a4f48880d7ce21a0d4cfbddb5ab991edd",
+      "notes": [
+        "新增 wget / download 直链下载：http 与 https 都支持，边下边写盘（512 字节一段落盘），不占内存。",
+        "支持 3xx 跳转（http 跳 https 也认）、Content-Length 与 chunked 传输，文件名可从链接推导，保存位置可带盘符与子目录。",
+        "下载失败会删掉半截文件，最多从头重试 3 次；GitHub raw 的 128 字节与 10 KB 文件都实测通过。",
+        "修掉 TCP 的一个老 bug：接收缓冲写满后从不补发窗口通告，对端收到零窗口就再也不发数据，表现为下到 8 KB 左右卡住、20 秒后超时；现在每读走一段立刻 ACK 新窗口。",
+        "验证：tools/qemu_wget_test.py 11 项断言全 PASS（含 404 不留残留文件、子目录、D: 盘、301 跳转）。"
+      ],
+      "kernel_sha256": "e78ed74a09da32435c331827a1055b34bc162bbffa97dbf7df5507843669375a",
+      "kernel_size": 122174
+    },
     {
       "version": "2.2",
       "released_at": "2026-12-13T13:42:59+08:00",

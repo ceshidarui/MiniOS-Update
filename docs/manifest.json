@@ -1,8 +1,26 @@
 {
   "product": "MiniOS",
-  "latest_version": "2.1.1",
-  "updated_at": "2026-12-13T11:45:18+08:00",
+  "latest_version": "2.1.2",
+  "updated_at": "2026-12-13T12:16:38+08:00",
   "releases": [
+    {
+      "version": "2.1.2",
+      "released_at": "2026-12-13T12:16:38+08:00",
+      "file": "https://github.com/ceshidarui/MiniOS-Update/releases/download/v2.1.2/mini-os-v2.1.2.zip",
+      "size": 361194,
+      "sha256": "1bfbb49ef1b28135e6cc588a76d03d35e4b37b7a451e6ea209992533c65885f7",
+      "notes": [
+        "修掉一直没修好的 exit：以前是把 ACPI 的 S5 值硬写进 I/O 端口 0x604，而这只是 QEMU 的老习惯，Hyper-V 第一代和绝大多数真机的 PM1a_CNT 都不在那儿，所以命令跑完机器只是挂起、风扇照转，Hyper-V 里状态还是“正在运行”。",
+        "新版走真正的 ACPI 路径：先扫 EBDA 与 0xE0000–0x100000 找 RSD PTR 表（校验 20 字节校验和），按 revision 选 XSDT 或 RSDT，遍历表项找 FACP（FADT），从 FADT 取 PM1a_CNT_BLK(0x40)、PM1b_CNT_BLK(0x44) 和 DSDT(0x28)。",
+        "再在 DSDT 的 AML 里找 Name(_S5_, Package{...})，按 Byte/Word/DWord/常量前缀解析出 SLP_TYP，向 PM1a_CNT 写 (SLP_TYP<<10)|SLP_EN，PM1b 非 0 时同样写一份。",
+        "固件的 SLP_TYP 没让机器断电时，会依次退回 5 和 0 再试，最后才退回旧端口，并打印“固件没有执行关机”而不是默默卡住。",
+        "屏幕上会看到 “Shutting down via ACPI S5…” 和 “PM1a_CNT = 0x0604, SLP_TYP = 0” 这类一行诊断（端口和 SLP_TYP 随机型不同）。",
+        "验证：QEMU i440fx 上 exit 后进程正常退出（rc=0）；AML 解析 5 条单元测试全 PASS；BAT 47 项断言与 2.1.1 一样全 PASS；发布用的 vhdx 直接启动也是 2.1.2、exit 正常断电。",
+        "自更新照旧只写 MBR 计数与 LBA1 起的内核区，用户自己写的文件（C:/D: 上的）逐字节不动。"
+      ],
+      "kernel_sha256": "6d7a1bc8b3aa78abbf3f036ef51e4b60a292792c6880e2bb1f444c76c7a35245",
+      "kernel_size": 137546
+    },
     {
       "version": "2.1.1",
       "released_at": "2026-12-13T11:45:18+08:00",

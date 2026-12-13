@@ -6,7 +6,7 @@
 
 Boots straight from a 512-byte MBR into 32-bit protected mode, brings up its own disk, filesystem, shell, editor and TCP/IP stack, and can update its own kernel over HTTPS. Every layer below the boot sector — ATA, FAT12, ARP/IP/TCP, DHCP, DNS, HTTP and a TLS 1.2 client with AES-128-GCM, P-256 ECDHE and RSA signature verification — is implemented in this repository's source, in NASM assembly and freestanding C.
 
-- Kernel binary: ~132 KB (135238 bytes), 16 MiB disk image, runs in a 32 MB VM
+- Kernel binary: ~134 KB (137546 bytes), 16 MiB disk image, runs in a 32 MB VM
 - Written by one person, [Mr_78](https://github.com/ceshidarui), as a learning project
 - Source code ships in every release zip under `src/`
 
@@ -21,7 +21,7 @@ Boots straight from a 512-byte MBR into 32-bit protected mode, brings up its own
 | Display | VGA text 80×25, output mirrored to COM1 for headless testing |
 | Input | PS/2 keyboard and PS/2 mouse, both polled (no interrupts) |
 | Storage | ATA PIO, 16 MiB disk, FAT12 with two partitions (`C:` and `D:`) |
-| Shell | DOS-like: `dir cd type del mkdir rd ren edit run ver help netinfo ping update exit` |
+| Shell | DOS-like: `dir cd type del mkdir rd ren edit run ver help netinfo ping update exit` (`exit` powers the machine off through ACPI S5: RSDP → RSDT/XSDT → FADT `PM1a_CNT`, `\_S5` parsed from the DSDT) |
 | Editor | Full-screen DOS-style text editor, arrow keys, Ctrl+S / Ctrl+Q, mouse cursor positioning |
 | Scripting | `.BAT` Windows-CMD common-subset interpreter: `goto`/labels, `if exist`/string/`errorlevel`, `for` list/wildcard/`/l`/`/d`, `set`/`%VAR%`/`%CD%`, `shift`, nested `call`, `exit /b` |
 | C interpreter | `cc FILE.C` — lexer, recursive-descent parser, tree-walking evaluator; ints, control flow, functions, recursion, `printf` |
@@ -85,7 +85,7 @@ This repository is the update channel. Each release publishes a zip (source + ra
 
 从 512 字节的 MBR 直接进保护模式，自己带起磁盘、文件系统、Shell、编辑器、TCP/IP 协议栈，还能通过 HTTPS 给自己换内核。引导扇区以下的每一层——ATA、FAT12、ARP/IP/TCP、DHCP、DNS、HTTP，以及一个带 AES-128-GCM、P-256 ECDHE 和 RSA 签名验证的 TLS 1.2 客户端——都是本仓库源码里用 NASM 汇编和 freestanding C 写出来的。
 
-- 内核约 132 KB（135238 字节），16 MiB 磁盘镜像，32 MB 内存的虚拟机里就能跑
+- 内核约 134 KB（137546 字节），16 MiB 磁盘镜像，32 MB 内存的虚拟机里就能跑
 - 由 [Mr_78](https://github.com/ceshidarui) 一人完成的学习项目
 - 每个 release 的 zip 里都带全部源码（`src/`）
 

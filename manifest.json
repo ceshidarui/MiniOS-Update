@@ -1,8 +1,25 @@
 {
   "product": "MiniOS",
-  "latest_version": "2.3",
-  "updated_at": "2026-12-13T20:35:00+08:00",
+  "latest_version": "2.4",
+  "updated_at": "2026-12-13T20:50:00+08:00",
   "releases": [
+    {
+      "version": "2.4",
+      "released_at": "2026-12-13T20:50:00+08:00",
+      "file": "https://github.com/ceshidarui/MiniOS-Update/releases/download/v2.4/mini-os-v2.4.zip",
+      "size": 201668,
+      "sha256": "e5dbbb0388afc4c5c8a2f02b22e6c0ac83ebb5762b30f5474ecf296f3ffbe617",
+      "notes": [
+        "新增 img / view <文件.bmp>：切到 1024x768x32 位真彩色线性帧缓冲，BMP 等比缩放居中显示，按任意键回到文本模式。",
+        "不调用 BIOS：PCI 配置空间找到 VGA 设备读 BAR0 当帧缓冲地址，再用 Bochs/QEMU 的 VBE 寄存器（端口 0x1CE/0x1CF）写分辨率与色深，32 位内核不做实模式往返。",
+        "BMP 解析支持未压缩 24/32 位、自底向上与负高度（自顶向下）、行 4 字节对齐，文件按 4 KB 滑动窗口流式读取，不会整张读进内存。",
+        "回文本模式会重新编程 80x25 寄存器组，并把备份的 4 KB 文本缓冲与光标位置写回 0xB8000，原屏幕内容直接恢复。",
+        "验证：QEMU -vga std 下切 1024x768、四象限颜色全对、按键回 720x400 文本模式；BAT 47+20 项与下载 11 项回归全 PASS。",
+        "限制：该接口是 Bochs/QEMU 扩展，没有它的模拟显卡上 img 会明确提示不支持。"
+      ],
+      "kernel_sha256": "c72d587cf03aaa2352ab50b5ee233caad0f38492e95ca798402a334fafff8e6b",
+      "kernel_size": 125694
+    },
     {
       "version": "2.3",
       "released_at": "2026-12-13T20:35:00+08:00",

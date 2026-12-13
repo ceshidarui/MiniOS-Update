@@ -392,8 +392,8 @@ footer{border-top:1px solid var(--line-soft);padding:44px 0 34px;background:rgba
       <h1>没有 Linux，没有 libc，<br>从零启动一个<span class="hl">裸机操作系统</span>。</h1>
       <p class="lead">MiniOS 是一个面向 BIOS/MBR 与传统 PC 虚拟机的裸机实验系统：自己写 MBR、保护模式切换、256 项 IDT、VGA 文本输出、PS/2 键盘/鼠标轮询、ATA PIO 磁盘驱动和 FAT12 文件系统，外加一个支持文件管理、鼠标全屏编辑器与 BAT 批处理脚本的 Shell。</p>
       <div class="hero-cta">
-        <a class="btn btn-primary" href="https://github.com/ceshidarui/MiniOS-Update/releases/download/v2.2/mini-os-v2.2.zip" target="_blank" rel="noopener">
-          <span>↓ 下载 MiniOS v2.2</span>
+        <a class="btn btn-primary" href="https://github.com/ceshidarui/MiniOS-Update/releases/download/v2.4/mini-os-v2.4.zip" target="_blank" rel="noopener">
+          <span>↓ 下载 MiniOS v2.4</span>
         </a>
         <a class="btn btn-ghost" href="https://github.com/ceshidarui/MiniOS-Update" target="_blank" rel="noopener">
           <span>查看源码仓库</span>
@@ -470,6 +470,11 @@ footer{border-top:1px solid var(--line-soft);padding:44px 0 34px;background:rgba
         <p>v2.2 起是 Windows CMD 常用语法子集解释器：goto/标签、if exist/字符串/errorlevel、for 列表/通配//l//d//f//r、set 与 set /a、%VAR% 与 !VAR!、%~dp0、shift、call、exit /b、&/&&/|| 连接符、| 管道 + find/sort、括号多行块；也可直接输入 demo.bat。</p>
       </div>
       <div class="feature reveal">
+        <div class="ico">🖼</div>
+        <h3>1024×768 看图 <span class="tag-new">v2.4</span></h3>
+        <p><code>img DEMO.BMP</code> 切到 32 位真彩色线性帧缓冲显示 BMP，等比缩放居中；不调 BIOS，帧缓冲地址走 PCI BAR0，切模式走 Bochs/QEMU VBE 寄存器，按键即可回到文本模式且原屏内容不丢。</p>
+      </div>
+      <div class="feature reveal">
         <div class="ico">◈</div>
         <h3>零依赖 freestanding</h3>
         <p>NASM 汇编 + freestanding C，自带字符串、内存、端口 IO 等基础函数，不链接主机 libc，镜像仅 16 MiB。</p>
@@ -484,9 +489,14 @@ footer{border-top:1px solid var(--line-soft);padding:44px 0 34px;background:rgba
     <div class="section-head reveal">
       <span class="section-tag">// SCREENSHOTS</span>
       <h2><span class="caret">$</span> 真实 QEMU 运行截图</h2>
-      <p>以下均为 v1.4 镜像在 QEMU 11.1（Windows）与 QEMU 6.2（Linux）中自动化实测的原始画面，点击可放大查看。</p>
+      <p>以下均为真实镜像在 QEMU 中自动化实测的原始画面：第一张是 v2.4 的 <code>img</code> 看图功能，其余为编辑器与 BAT 的历史截图，点击可放大查看。</p>
     </div>
     <div class="shots-grid">
+      <figure class="shot wide reveal">
+        <div class="shot-bar"><i></i><i></i><i></i><span>img DEMO.BMP — 1024×768×32 看图（v2.4）</span></div>
+        <div class="shot-img"><img src="assets/shot-v24.png" alt="MiniOS v2.4 执行 img DEMO.BMP 后，屏幕切到 1024×768 32 位真彩色，居中显示一张渐变圆环图" loading="lazy"></div>
+        <figcaption><b>v2.4 看图</b>输入 <code>img DEMO.BMP</code>，屏幕切到 1024×768×32 位真彩色线性帧缓冲，BMP 等比缩放居中显示；按任意键回到文本模式，原屏幕内容与光标位置原样恢复。整个过程不调用 BIOS，靠 PCI 读帧缓冲地址 + Bochs/QEMU VBE 寄存器切模式。</figcaption>
+      </figure>
       <figure class="shot reveal">
         <div class="shot-bar"><i></i><i></i><i></i><span>edit — 鼠标移动与坐标</span></div>
         <div class="shot-img"><img src="assets/shot-mouse-move.png" alt="编辑器内鼠标指针移动到 M:10,02，压在字符 K 上反色高亮" loading="lazy"></div>
@@ -553,7 +563,9 @@ footer{border-top:1px solid var(--line-soft);padding:44px 0 34px;background:rgba
           <tr><td class="cmd"><code>demo.bat</code><span class="new-pill">v1.3</span></td><td class="desc">直接输入脚本名即可运行当前目录下的 .bat</td></tr>
           <tr><td class="cmd"><code>pause</code><span class="new-pill">v1.3</span></td><td class="desc">暂停并等待回车，常用于批处理脚本</td></tr>
           <tr><td class="cmd"><code>cls</code></td><td class="desc">清屏</td></tr>
-          <tr><td class="cmd"><code>ver</code></td><td class="desc">显示 Shell 版本（当前 v2.2）</td></tr>
+          <tr><td class="cmd"><code>ver</code></td><td class="desc">显示 Shell 版本（当前 v2.4）</td></tr>
+          <tr><td class="cmd"><code>img</code> / <code>view &lt;文件.bmp&gt;</code><span class="new-pill">v2.4</span></td><td class="desc">切到 1024×768×32 位真彩色显示未压缩 24/32 位 BMP，按任意键回到文本模式</td></tr>
+          <tr><td class="cmd"><code>wget</code> / <code>download &lt;链接&gt; [保存位置]</code><span class="new-pill">v2.3</span></td><td class="desc">下载 http/https 文件到当前目录或指定盘符与子目录，失败自动重试</td></tr>
           <tr><td class="cmd"><code>trap</code></td><td class="desc">触发 int 0x80 异常，验证 IDT 与自动重启流程</td></tr>
           <tr><td class="cmd"><code>exit</code></td><td class="desc">通过 ACPI 端口 0x604 关机（QEMU 通常会关闭虚拟机）</td></tr>
           <tr><td class="cmd"><code>help</code></td><td class="desc">显示帮助信息</td></tr>
@@ -618,24 +630,24 @@ make</code></pre>
 
     <div class="dl-hero reveal">
       <div class="dl-top">
-        <span class="dl-ver">v2.2</span>
+        <span class="dl-ver">v2.4</span>
         <span class="dl-date">发布于 2026-12-13 · 最新稳定版</span>
       </div>
       <div class="dl-meta">
-        <span>文件大小 <b data-dyn>334,116 字节（326.3 KB）</b></span>
-        <span>包含 <b>源码 + raw + vhdx + 测试脚本</b></span>
+        <span>文件大小 <b data-dyn>201,668 字节（197.0 KB）</b></span>
+        <span>包含 <b>vhdx + kernel.bin + README + update.txt</b></span>
         <span>协议 <b>GitHub Releases</b></span>
       </div>
       <div class="sha-row">
         <span class="lab">SHA256</span>
-        <code id="shaText">34e58a66a68c86331ef62ea4ed5361623843932f0eee06d63e99011ac496d0d7</code>
+        <code id="shaText">e5dbbb0388afc4c5c8a2f02b22e6c0ac83ebb5762b30f5474ecf296f3ffbe617</code>
         <button class="copy-btn" data-copy="shaText" style="position:static">复制</button>
       </div>
       <div class="dl-actions">
-        <a class="btn btn-primary" href="https://github.com/ceshidarui/MiniOS-Update/releases/download/v2.2/mini-os-v2.2.zip" target="_blank" rel="noopener"><span data-dyn>↓ 下载 mini-os-v2.2.zip</span></a>
-        <a class="btn btn-ghost" href="https://github.com/ceshidarui/MiniOS-Update/releases/tag/v2.2" target="_blank" rel="noopener"><span>Release 页面 / 更新说明</span></a>
-        <a class="btn btn-ghost" data-mirror="ghfast" href="https://ghfast.top/https://github.com/ceshidarui/MiniOS-Update/releases/download/v2.2/mini-os-v2.2.zip" target="_blank" rel="noopener"><span data-dyn>↓ 镜像下载（github.com 打不开时用这个）</span></a>
-        <a class="btn btn-ghost" data-mirror="pages" href="./mini-os-v2.2.zip"><span data-dyn>↓ 本站下载</span></a>
+        <a class="btn btn-primary" href="https://github.com/ceshidarui/MiniOS-Update/releases/download/v2.4/mini-os-v2.4.zip" target="_blank" rel="noopener"><span data-dyn>↓ 下载 mini-os-v2.4.zip</span></a>
+        <a class="btn btn-ghost" href="https://github.com/ceshidarui/MiniOS-Update/releases/tag/v2.4" target="_blank" rel="noopener"><span>Release 页面 / 更新说明</span></a>
+        <a class="btn btn-ghost" data-mirror="ghfast" href="https://ghfast.top/https://github.com/ceshidarui/MiniOS-Update/releases/download/v2.4/mini-os-v2.4.zip" target="_blank" rel="noopener"><span data-dyn>↓ 镜像下载（github.com 打不开时用这个）</span></a>
+        <a class="btn btn-ghost" data-mirror="pages" href="./mini-os-v2.4.zip"><span data-dyn>↓ 本站下载</span></a>
       </div>
     </div>
 
@@ -668,6 +680,8 @@ powershell -ExecutionPolicy Bypass -File .\check-update.ps1 -Auto</code></pre>
           <li><code>README.md</code>：完整构建、运行与磁盘布局文档。</li>
         </ul>
         <div class="old-rel">历史版本：
+          <a href="https://github.com/ceshidarui/MiniOS-Update/releases/tag/v2.3" target="_blank" rel="noopener">v2.3</a>
+          <a href="https://github.com/ceshidarui/MiniOS-Update/releases/tag/v2.2" target="_blank" rel="noopener">v2.2</a>
           <a href="https://github.com/ceshidarui/MiniOS-Update/releases/tag/v1.8" target="_blank" rel="noopener">v1.8</a>
           <a href="https://github.com/ceshidarui/MiniOS-Update/releases/tag/v1.7" target="_blank" rel="noopener">v1.7</a>
           <a href="https://github.com/ceshidarui/MiniOS-Update/releases/tag/v1.4" target="_blank" rel="noopener">v1.4</a>
@@ -688,6 +702,31 @@ powershell -ExecutionPolicy Bypass -File .\check-update.ps1 -Auto</code></pre>
     </div>
     <p style="color:var(--muted-2);font-size:12.5px;margin:-14px 0 22px">v2.0 起提供中英文双语说明；更早的历史更新日志暂仅中文。 / Bilingual notes from v2.0; older entries are Chinese-only for now.</p>
     <div class="timeline">
+      <div class="tl-item reveal" data-i18n-skip>
+        <div class="tl-head"><span class="tl-ver">v2.4</span><span class="tl-date">2026-12-13 · 看图 img：1024×768 真彩色 / image viewer on a linear framebuffer</span></div>
+        <ul>
+          <li><b>新增 <code>img</code> / <code>view &lt;文件.bmp&gt;</code></b>：屏幕切到 1024×768×32 位真彩色线性帧缓冲，BMP 等比缩放居中显示，按任意键回到文本模式。</li>
+          <li><b>不调用 BIOS</b>：先用 PCI 配置空间找到 VGA 设备、读出 BAR0 当帧缓冲地址，再用 Bochs/QEMU 的 VBE 寄存器（I/O 端口 0x1CE/0x1CF）写分辨率与色深，切模式就是几条 out 指令，32 位内核一次实模式往返都不做。</li>
+          <li><b>BMP 解析</b>：只认未压缩 24/32 位，自底向上与负高度（自顶向下）都支持，行按 4 字节对齐；文件按 4 KB 滑动窗口流式读取，不会整张读进内存。</li>
+          <li><b>回文本模式是真的恢复</b>：重新编程 80×25 文本模式的寄存器组，再把备份的 4 KB 文本缓冲区写回 0xB8000，光标位置也一并还原，不用清屏重画。</li>
+          <li><b>验证</b>：QEMU <code>-vga std</code> 下切到 1024×768、四象限颜色全部正确、按键后回到 720×400 文本模式；BAT 47 项与 20 项、下载 11 项回归全 PASS。</li>
+          <li><b>限制</b>：这套接口是 Bochs/QEMU 的扩展，没有它的模拟显卡（部分虚拟化平台自带显卡）上 <code>img</code> 会明确提示不支持。</li>
+          <li style="color:var(--green-soft);margin-top:6px"><b>English:</b> <code>img FILE.BMP</code> switches to a 1024×768×32 linear framebuffer, scales the bitmap to fit and waits for a key. No BIOS call at all: the framebuffer address comes from the VGA device's PCI BAR0 and the mode is set through the Bochs/QEMU VBE registers (ports 0x1CE/0x1CF). Uncompressed 24/32 bpp BMP is supported, including top-down ones, read through a 4 KB sliding window. Going back reprogrammes the 80×25 text register set and restores the saved text buffer and cursor.</li>
+        </ul>
+      </div>
+
+      <div class="tl-item reveal" data-i18n-skip>
+        <div class="tl-head"><span class="tl-ver">v2.3</span><span class="tl-date">2026-12-13 · 直链下载 wget / direct-link downloader + TCP window fix</span></div>
+        <ul>
+          <li><b>新增 wget / download</b>：<code>wget &lt;链接&gt; [保存位置]</code> 支持 http 与 https，边下边写盘（512 字节一段直接落盘），不占内存。</li>
+          <li><b>兼容性</b>：3xx 跳转（http 跳 https 也认）、<code>Content-Length</code> 与 chunked 传输都处理；保存位置可带盘符与子目录，不写就用链接最后一段当文件名。</li>
+          <li><b>失败处理</b>：出错会删掉半截文件（404 不留残留），最多从头重试 3 次。</li>
+          <li><b>顺手修了 TCP 的老 bug</b>：接收缓冲写满后从不补发窗口通告，对端收到零窗口就再也不发数据，表现为“下到 8 KB 左右卡住、20 秒后超时”；现在每读走一段立刻 ACK 新窗口。</li>
+          <li><b>验证</b>：GitHub raw 的 128 字节与 10 KB 文件、子目录、D: 盘、404、301 跳转共 11 项断言全 PASS。</li>
+          <li style="color:var(--green-soft);margin-top:6px"><b>English:</b> <code>wget URL [DEST]</code> streams http/https downloads straight to disk in 512-byte chunks, follows 3xx redirects, handles Content-Length and chunked bodies, deletes partial files and retries up to three times. The old TCP bug where a full receive buffer never re-advertised its window (downloads stalling around 8 KB) is fixed.</li>
+        </ul>
+      </div>
+
       <div class="tl-item reveal" data-i18n-skip>
         <div class="tl-head"><span class="tl-ver">v2.2</span><span class="tl-date">2026-12-13 · BAT 补齐管道/连接符/括号块/for /f / full CMD-style chains, pipes &amp; blocks</span></div>
         <ul>
@@ -859,10 +898,10 @@ powershell -ExecutionPolicy Bypass -File .\check-update.ps1 -Auto</code></pre>
   var inputRow = termBody ? termBody.querySelector(".term-input") : null;
   var script = [
     {t:"out",  text:"MiniOS kernel started."},
-    {t:"out",  text:"MiniOS 32-bit bare-metal shell v2.2"},
+    {t:"out",  text:"MiniOS 32-bit bare-metal shell v2.4"},
     {t:"dim",  text:"Type help for commands."},
     {t:"cmd",  text:"ver"},
-    {t:"out",  text:"MiniOS 32-bit bare-metal shell v2.2"},
+    {t:"out",  text:"MiniOS 32-bit bare-metal shell v2.4"},
     {t:"cmd",  text:"dir"},
     {t:"out",  text:"README.TXT   108 bytes"},
     {t:"out",  text:"HELLO.TXT     35 bytes"},

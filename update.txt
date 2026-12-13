@@ -1,5 +1,5 @@
 {
-  "latest": "2.1.2",
+  "latest": "2.2",
   "kernel": "kernel.bin",
-  "sha256": "1edfe857dd71d6d40ca4ec931d4995b4671d2ea0881d8fda7f5e9387e9516b68"
+  "sha256": "50d9a414b2da5743abfd12d20d3f5974b7bccb8a016d87ce8513375a36090c0a"
 }

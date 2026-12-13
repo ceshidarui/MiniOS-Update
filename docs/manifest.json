@@ -1,8 +1,30 @@
 {
   "product": "MiniOS",
-  "latest_version": "2.1.2",
-  "updated_at": "2026-12-13T12:16:38+08:00",
+  "latest_version": "2.2",
+  "updated_at": "2026-12-13T13:42:59+08:00",
   "releases": [
+    {
+      "version": "2.2",
+      "released_at": "2026-12-13T13:42:59+08:00",
+      "file": "https://github.com/ceshidarui/MiniOS-Update/releases/download/v2.2/mini-os-v2.2.zip",
+      "size": 184204,
+      "sha256": "a21b83457f42ef161bfae4d270669eb9994c6f4ae0baf650aaf8ed1a97040d10",
+      "notes": [
+        "BAT 解释器补齐 Windows CMD 的“整句”语法：& / && / || 连接符、| 管道、括号多行代码块、if ... else。",
+        "新增输出捕获层：任何命令的屏幕输出都能先截进内存缓冲，管道右侧和 for /f 的 '命令' 来源都建在它上面。",
+        "过滤器实现为内核内置命令，不依赖外部 exe：find（/i /v /c /n）、findstr、sort（/r）、more，既能读文件也能接管道输入。",
+        "for /f 支持 delims= / tokens= / skip= / eol= / usebackq，来源可以是 '命令'、`命令` 或 \"文本\"；for /r 支持递归目录（深度 3 层、最多 48 项）。",
+        "set /a 支持 + - * / % 与括号、0x 十六进制、变量名、逗号连续赋值和裸表达式打印；set /p 支持交互读入。",
+        "延迟扩展：setlocal EnableDelayedExpansion / DisableDelayedExpansion / endlocal，!VAR! 在执行时取值，可以写 set /a N=!N!+1 累加。",
+        "路径修饰符 %~d %~p %~n %~x %~f %~s 可任意组合，%~dp0 这类以当前盘/当前目录补全，相对写法的 %0 也能得到正确结果。",
+        "命令退出状态接线到解释器：type/del/ren/rd/md/copy/cc/run/ping 等失败都会置 errorlevel，A && B || C 与 if errorlevel 都能按真实结果走。",
+        "exit /b N 的返回码现在会交给调用方的 %ERRORLEVEL%；成功命令不再清掉上一次的状态，call 之后立刻判断 errorlevel 是准的。",
+        "验证：BAT 回归 47 项断言全 PASS；新增 qemu_bat22_test.py 再断言 20 项（含提示符下的管道和连接符）；exit 仍在 QEMU 上正常断电。",
+        "自更新行为不变：只写内核区，C:/D: 上用户自己写的文件逐字节不动。"
+      ],
+      "kernel_sha256": "50d9a414b2da5743abfd12d20d3f5974b7bccb8a016d87ce8513375a36090c0a",
+      "kernel_size": 114946
+    },
     {
       "version": "2.1.2",
       "released_at": "2026-12-13T12:16:38+08:00",

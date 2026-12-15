@@ -47,7 +47,7 @@ img{max-width:100%;display:block}
 /* 防止 grid/flex 子项被长内容（长命令、SHA、表格）撑破而产生横向溢出 */
 .hero-copy,.term,.panel,.feature,.shot,.dl-hero,.update-card,.codeblock,.table-wrap{min-width:0}
 .table-wrap{max-width:100%}
-.codeblock pre{max-width:100%}
+.codeblock pre{max-width:100%;overflow-x:auto}
 ::selection{background:rgba(61,255,143,.28);color:#eafff1}
 .wrap{width:100%;max-width:var(--maxw);margin:0 auto;padding:0 24px;position:relative;z-index:1}
 section{padding:78px 0;position:relative}
@@ -325,7 +325,7 @@ footer{border-top:1px solid var(--line-soft);padding:44px 0 34px;background:rgba
   .nav-links{flex:1 1 auto;margin-left:0;gap:2px}
   .nav-links a{padding:7px 9px;font-size:12.5px}
   .nav-gh{flex:0 0 auto;padding:8px 10px}
-  .nav-gh span{display:none}
+  .nav-gh span{display:none!important}
   .hero{padding:48px 0 40px}
   .dl-hero{padding:24px 20px}
   .dl-ver{font-size:28px}
@@ -343,3 +343,8 @@ footer{border-top:1px solid var(--line-soft);padding:44px 0 34px;background:rgba
   *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
   .reveal{opacity:1;transform:none}
 }
+
+/* ===== 双语显示控制：html[data-lang] 决定整体显示哪一份 ===== */
+.zh,.en{display:inline!important}
+html[data-lang="zh"] .en{display:none!important}
+html[data-lang="en"] .zh{display:none!important}

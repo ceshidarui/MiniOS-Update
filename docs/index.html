@@ -1,634 +1,603 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html data-lang="zh" lang="zh-CN">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>MiniOS · 32 位裸机 FAT12 操作系统</title>
-<meta name="description" content="MiniOS 是一个用 NASM 汇编与 freestanding C 从零写起的 32 位裸机实验系统（个人学习项目）：MBR 引导、保护模式、IDT、VGA 文本、PS/2 键鼠、ATA PIO、FAT12，Shell 支持文件管理、鼠标编辑器、BAT 常用语法子集、联网自更新与 wget 直链下载、BMP 看图，以及 C 子集解释器 cc（开发版）。可在 QEMU / Hyper-V 第一代运行。">
-<meta name="theme-color" content="#070b08">
-<meta property="og:type" content="website">
-<meta property="og:title" content="MiniOS · 32 位裸机 FAT12 操作系统">
-<meta property="og:description" content="没有 Linux、没有 libc，从零写一个能跑的 32 位裸机实验系统：FAT12、BAT 子集、联网更新、BMP 看图与 C 子集解释器 cc。个人学习项目，仍在开发，欢迎反馈。">
-<meta property="og:url" content="https://ceshidarui.github.io/MiniOS-Update/">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23070b08'/%3E%3Ctext x='5' y='22' font-family='monospace' font-size='15' font-weight='bold' fill='%233dff8f'%3E%3E_%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="assets/site.css">
+<meta content="MiniOS 是一个用 NASM 汇编与 freestanding C 从零写起的 32 位裸机实验系统（个人学习项目）：MBR 引导、保护模式、IDT、VGA 文本、PS/2 键鼠、ATA PIO、FAT12，Shell 支持文件管理、鼠标编辑器、BAT 常用语法子集、联网自更新与 wget 直链下载、BMP 看图，以及 C 子集解释器 cc（开发版）。可在 QEMU / Hyper-V 第一代运行。" name="description"/>
+<meta content="#070b08" name="theme-color"/>
+<meta content="website" property="og:type"/>
+<meta content="MiniOS · 32 位裸机 FAT12 操作系统" property="og:title"/>
+<meta content="没有 Linux、没有 libc，从零写一个能跑的 32 位裸机实验系统：FAT12、BAT 子集、联网更新、BMP 看图与 C 子集解释器 cc。个人学习项目，仍在开发，欢迎反馈。" property="og:description"/>
+<meta content="https://ceshidarui.github.io/MiniOS-Update/" property="og:url"/>
+<link href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23070b08'/%3E%3Ctext x='5' y='22' font-family='monospace' font-size='15' font-weight='bold' fill='%233dff8f'%3E%3E_%3C/text%3E%3C/svg%3E" rel="icon"/>
+
+<script>(function(){var l=null;try{l=localStorage.getItem("minios-lang");}catch(e){}if(l!=="zh"&&l!=="en"){l=((navigator.language||"").toLowerCase().indexOf("zh")===0)?"zh":"en";}var d=document.documentElement;d.setAttribute("data-lang",l);d.lang=(l==="zh")?"zh-CN":"en";})();</script>
+<link href="assets/site.css" rel="stylesheet"/>
 </head>
 <body>
-
 <!-- ==================== 顶部导航 ==================== -->
 <nav class="nav">
-  <div class="wrap nav-inner">
-    <a class="brand" href="#top" aria-label="MiniOS 首页">
-      <span class="logo">&gt;_</span>
-      <span>MiniOS<small>&nbsp;BARE-METAL</small></span>
-    </a>
-    <div class="nav-links" id="navLinks">
-      <a href="#features">特性</a>
-      <a href="#screenshots">截图</a>
-      <a href="#commands">命令</a>
-      <a href="#quickstart">快速开始</a>
-      <a href="#download">下载</a>
-      <a href="#changelog">更新日志</a>
-    </div>
-    <a class="nav-gh" href="https://github.com/ceshidarui/MiniOS-Update" target="_blank" rel="noopener">
-      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
-      <span>GitHub</span>
-    </a>
-    <button id="langToggle" class="lang-toggle" type="button" aria-label="Switch language / 切换语言">EN</button>
-  </div>
+<div class="wrap nav-inner">
+<a aria-label="MiniOS 首页" class="brand" data-en-aria="MiniOS home" data-zh-aria="MiniOS 首页" href="#top">
+<span class="logo">&gt;_</span>
+<span>MiniOS<small> BARE-METAL</small></span>
+</a>
+<div class="nav-links" id="navLinks">
+<a href="#features"><span class="zh">特性</span><span class="en">Features</span></a>
+<a href="#screenshots"><span class="zh">截图</span><span class="en">Screenshots</span></a>
+<a href="#commands"><span class="zh">命令</span><span class="en">Command</span></a>
+<a href="#quickstart"><span class="zh">快速开始</span><span class="en">Quick Start</span></a>
+<a href="#download"><span class="zh">下载</span><span class="en">Download</span></a>
+<a href="#changelog"><span class="zh">更新日志</span><span class="en">Changelog</span></a>
+</div>
+<a class="nav-gh" href="https://github.com/ceshidarui/MiniOS-Update" rel="noopener" target="_blank">
+<svg aria-hidden="true" viewbox="0 0 16 16"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"></path></svg>
+<span>GitHub</span>
+</a>
+<button aria-label="Switch language / 切换语言" class="lang-toggle" data-en-aria="Switch language" data-zh-aria="切换中英文" id="langToggle" type="button"><span class="zh">EN</span><span class="en">中文</span></button>
+</div>
 </nav>
-
 <!-- ==================== Hero ==================== -->
 <header class="hero" id="top">
-  <div class="wrap hero-grid">
-    <div class="hero-copy">
-      <span class="hero-badge"><span class="dot"></span>32-bit · bare-metal · FAT12 · NASM + freestanding C</span>
-      <h1>没有 Linux，没有 libc，<br>从零启动一个<span class="hl">裸机操作系统</span>。</h1>
-      <p class="lead" data-i18n-skip>MiniOS 是一个用 NASM 汇编和 freestanding C 从零写起的 32 位裸机实验系统，面向 BIOS/MBR 与 QEMU / Hyper-V 第一代虚拟机。它自己实现了 MBR 引导、保护模式、256 项 IDT、VGA 文本、PS/2 键盘鼠标轮询、ATA PIO 磁盘和 FAT12 文件系统；Shell 支持文件管理、鼠标全屏编辑器、BAT 批处理子集、联网自更新与 wget 直链下载、BMP 看图，以及一个能写数组/指针/结构体并编译成字节码的 C 子集解释器 cc（开发中）。它是个人学习项目，不是完整操作系统，功能与稳定性都还在打磨，已知边界见下方<a href="#status">项目状态与已知限制</a>。<br><span style="color:var(--muted-2);font-size:13px;line-height:1.75">English: MiniOS is a 32-bit bare-metal experimental OS written from scratch in NASM and freestanding C for BIOS/MBR and QEMU / Hyper-V Gen1. It implements MBR boot, protected mode, 256-entry IDT, VGA text, polled PS/2 keyboard/mouse, ATA PIO and FAT12; the shell adds file management, a mouse full-screen editor, a BAT subset, online self-update and wget direct downloads, BMP viewing, and a C-subset interpreter cc (in development) that compiles to bytecode. It is a personal learning project, not a complete OS; features and stability are still being improved. See <a href="#status">Status &amp; Limits</a> below.</span></p>
-      <div class="hero-cta">
-        <a class="btn btn-primary" href="https://github.com/ceshidarui/MiniOS-Update/releases/download/v2.4/mini-os-v2.4.zip" target="_blank" rel="noopener">
-          <span>↓ 下载 MiniOS v2.4</span>
-        </a>
-        <a class="btn btn-ghost" href="https://github.com/ceshidarui/MiniOS-Update" target="_blank" rel="noopener">
-          <span>查看源码仓库</span>
-        </a>
-        <a class="btn btn-ghost" href="#status"><span>项目状态 / 已知限制</span></a>
-      </div>
-      <div class="hero-meta">
-        <span>▸ 运行环境 <b>QEMU / Hyper-V 第一代</b></span>
-        <span>▸ 内存 <b>64 MB</b></span>
-        <span>▸ 镜像 <b>16 MiB</b></span>
-        <span>▸ 依赖 <b>零外部库</b></span>
-        <span>▸ 版本 <b>稳定 v2.4 · 开发中 v3.0-dev</b></span>
-      </div>
-    </div>
-
-    <!-- 终端动画 -->
-    <div class="term" aria-label="MiniOS 终端演示">
-      <div class="term-bar">
-        <i class="tl-dot r"></i><i class="tl-dot y"></i><i class="tl-dot g"></i>
-        <span class="tl-title">MiniOS — QEMU 11.1</span>
-      </div>
-      <div class="term-body" id="termBody">
-        <div class="term-input"><span class="prompt">C:/&gt;</span><span class="cursor"></span></div>
-      </div>
-    </div>
-  </div>
+<div class="wrap hero-grid">
+<div class="hero-copy">
+<span class="hero-badge"><span class="dot"></span><span class="zh">32-bit · bare-metal · FAT12 · NASM + freestanding C</span><span class="en">32-bit  ·  bare-metal  ·  FAT12  ·  NASM + freestanding C</span></span>
+<h1><span class="zh">没有 Linux，没有 libc，</span><span class="en">No Linux, no libc, </span><br/><span class="zh">从零启动一个</span><span class="en">boot a </span><span class="hl"><span class="zh">裸机操作系统</span><span class="en">bare-metal OS</span></span><span class="zh">。</span><span class="en"> </span></h1>
+<p class="lead"><span class="zh">MiniOS 是一个用 NASM 汇编和 freestanding C 从零写起的 32 位裸机实验系统，面向 BIOS/MBR 与 QEMU / Hyper-V 第一代虚拟机。它自己实现了 MBR 引导、保护模式、256 项 IDT、VGA 文本、PS/2 键盘鼠标轮询、ATA PIO 磁盘和 FAT12 文件系统；Shell 支持文件管理、鼠标全屏编辑器、BAT 批处理子集、联网自更新与 wget 直链下载、BMP 看图，以及一个能写数组/指针/结构体并编译成字节码的 C 子集解释器 cc（开发中）。它是个人学习项目，不是完整操作系统，功能与稳定性都还在打磨，已知边界见下方</span><span class="en">MiniOS is a 32-bit bare-metal experimental OS written from scratch in NASM assembly and freestanding C, targeting BIOS/MBR and QEMU / Hyper-V Gen1 virtual machines. It implements its own MBR boot, protected mode, 256-entry IDT, VGA text, polled PS/2 keyboard and mouse, ATA PIO disk access and FAT12 filesystem; the shell adds file management, a mouse-driven full-screen editor, a BAT batch subset, online self-update and wget direct downloads, a BMP viewer, and a C-subset interpreter cc (in development) that can handle arrays/pointers/structs and compile to bytecode. It is a personal learning project, not a complete OS; features and stability are still being improved, and the known boundaries are listed below.</span><a href="#status"><span class="zh">项目状态与已知限制</span><span class="en">Status &amp; Limits</span></a><span class="zh">。</span><span class="en"> </span><br/></p>
+<div class="hero-cta">
+<a class="btn btn-primary" href="https://github.com/ceshidarui/MiniOS-Update/releases/download/v2.4/mini-os-v2.4.zip" rel="noopener" target="_blank">
+<span><span class="zh">↓ 下载 MiniOS v2.4</span><span class="en">↓ Download MiniOS v2.4</span></span>
+</a>
+<a class="btn btn-ghost" href="https://github.com/ceshidarui/MiniOS-Update" rel="noopener" target="_blank">
+<span><span class="zh">查看源码仓库</span><span class="en">View source repository</span></span>
+</a>
+<a class="btn btn-ghost" href="#status"><span><span class="zh">项目状态 / 已知限制</span><span class="en">Status &amp; Limits</span></span></a>
+</div>
+<div class="hero-meta">
+<span><span class="zh">▸ 运行环境</span><span class="en">▸ Runtime</span> <b><span class="zh">QEMU / Hyper-V 第一代</span><span class="en">QEMU / Hyper-V Gen1</span></b></span>
+<span><span class="zh">▸ 内存</span><span class="en">▸ RAM</span> <b>64 MB</b></span>
+<span><span class="zh">▸ 镜像</span><span class="en">▸ Image</span> <b>16 MiB</b></span>
+<span><span class="zh">▸ 依赖</span><span class="en">▸ Deps</span> <b><span class="zh">零外部库</span><span class="en">zero external libs</span></b></span>
+<span><span class="zh">▸ 版本</span><span class="en">▸ Version</span> <b><span class="zh">稳定 v2.4 · 开发中 v3.0-dev</span><span class="en">Stable v2.4 · dev v3.0-dev</span></b></span>
+</div>
+</div>
+<!-- 终端动画 -->
+<div aria-label="MiniOS 终端演示" class="term" data-en-aria="MiniOS terminal demo" data-zh-aria="MiniOS 终端演示">
+<div class="term-bar">
+<i class="tl-dot r"></i><i class="tl-dot y"></i><i class="tl-dot g"></i>
+<span class="tl-title"><span class="zh">MiniOS — QEMU 11.1</span><span class="en">MiniOS  -  QEMU 11.1</span></span>
+</div>
+<div class="term-body" id="termBody">
+<div class="term-input"><span class="prompt">C:/&gt;</span><span class="cursor"></span></div>
+</div>
+</div>
+</div>
 </header>
-
 <!-- ==================== 项目状态 / 已知限制（实事求是） ==================== -->
 <section id="status" style="padding-top:40px">
-  <div class="wrap">
-    <div class="section-head reveal">
-      <span class="section-tag">// STATUS &amp; LIMITS</span>
-      <h2><span class="caret">$</span> 项目状态与已知限制（实话实说）</h2>
-      <p>这是一个业余时间开发的学习项目。把“能做什么、不能做什么”讲清楚，比只列功能更重要；本页下载区始终只指向真实存在的最新正式版。</p>
-    </div>
-    <div class="features-grid" data-i18n-skip>
-      <div class="feature reveal">
-        <div class="ico">🏷</div>
-        <h3>当前版本</h3>
-        <p>最新正式版是 <b style="color:var(--green-soft)">v2.4</b>（2026-12-13，GitHub Releases 有完整压缩包与 SHA256 校验）。<b style="color:var(--amber)">v3.0-dev 正在开发中</b>：cc 解释器大升级，<b>尚未发布、没有正式下载包、版本号也未定</b>（正式版可能是 v3.0 或 v3.1）。本页不会提供不存在的 v3.0 下载链接。</p>
-      </div>
-      <div class="feature reveal">
-        <div class="ico">✅</div>
-        <h3>目前已经能做</h3>
-        <p>引导进入 Shell；FAT12 文件管理（目录/文件增删改查）；鼠标全屏文本编辑器；BAT 常用语法子集；DHCP/DNS/TCP/TLS 联网与开机自更新（只刷内核区，用户文件不动）；wget 直链流式下载；1024×768 BMP 看图；C 子集解释器 cc（开发版，含数组/指针/结构体/文件 IO/字节码编译）。</p>
-      </div>
-      <div class="feature reveal">
-        <div class="ico">⚠</div>
-        <h3>明确做不到 / 限制</h3>
-        <p>不是完整操作系统：没有多任务/进程调度、虚拟内存和图形桌面，网络协议栈只实现了更新与下载够用的子集。只在 QEMU 与 Hyper-V 第一代（BIOS/MBR）实测，真机与 UEFI（第二代 Hyper-V）不保证能启动。BAT 是 CMD 子集，不是 cmd.exe，不能运行 Windows API / Win32 程序。cc 是 C 子集解释器，<code>cc -c</code> 产物是 MiniOS 专用字节码 MOSCCBIN，<b>不是 x86 机器码或 .exe</b>，只能在 MiniOS 上运行，也不支持完整 C 标准库。镜像 16 MiB、FAT12 单分区容量有限。</p>
-      </div>
-      <div class="feature reveal">
-        <div class="ico">🧪</div>
-        <h3>质量与反馈</h3>
-        <p>每个版本都在 QEMU 里用自动化断言回归（BAT 47 项、下载 11 项、cc 示例 18 个等），但覆盖有限，仍可能有 bug。软件按“现状”提供，<b>不附带任何担保</b>；遇到问题欢迎到 GitHub Issues 反馈。作者是学生，响应可能不及时。</p>
-      </div>
-    </div>
-    <div class="note reveal" data-i18n-skip style="margin-top:18px">
-      <b>English:</b> MiniOS is a hobby / learning project, not a finished OS. Latest stable release is <b>v2.4</b>; <b>v3.0-dev</b> (a major cc interpreter upgrade) is unreleased with no download and an undecided version number. It is tested only on QEMU and Hyper-V Gen1 (BIOS/MBR); BAT is a CMD subset (not cmd.exe), and <code>cc -c</code> produces MiniOS-only bytecode (MOSCCBIN), not a native .exe. Provided as-is, with no warranty.
-    </div>
-  </div>
-</section>
+<div class="wrap">
+<div class="section-head reveal">
+<span class="section-tag">// STATUS &amp; LIMITS</span>
+<h2><span class="caret">$</span> <span class="zh">项目状态与已知限制（实话实说）</span><span class="en">Project Status &amp; Known Limits (straight talk)</span></h2>
+<p><span class="zh">这是一个业余时间开发的学习项目。把“能做什么、不能做什么”讲清楚，比只列功能更重要；本页下载区始终只指向真实存在的最新正式版。</span><span class="en">This is a project built in spare time. Being clear about what it can and cannot do matters more than listing features, and the download area here always points only to the latest release that really exists.</span></p>
+</div>
+<div class="features-grid">
+<div class="feature reveal">
+<div class="ico">🏷</div>
+<h3><span class="zh">当前版本</span><span class="en">Current version</span></h3>
+<p><span class="zh">最新正式版是</span><span class="en">The latest stable release is</span> <b style="color:var(--green-soft)">v2.4</b><span class="zh">（2026-12-13，GitHub Releases 有完整压缩包与 SHA256 校验）。</span><span class="en">(2026-12-13, with a full archive and SHA256 on GitHub Releases).</span><b style="color:var(--amber)"><span class="zh">v3.0-dev 正在开发中</span><span class="en">v3.0-dev is in development</span></b><span class="zh">：cc 解释器大升级，</span><span class="en">: a major cc upgrade,</span><b><span class="zh">尚未发布、没有正式下载包、版本号也未定</span><span class="en">not released yet, with no download package, and the version number is undecided</span></b><span class="zh">（正式版可能是 v3.0 或 v3.1）。本页不会提供不存在的 v3.0 下载链接。</span><span class="en">(it may become v3.0 or v3.1). This page will not offer a v3.0 download that does not exist.</span></p>
+</div>
+<div class="feature reveal">
+<div class="ico">✅</div>
+<h3><span class="zh">目前已经能做</span><span class="en">What it can do today</span></h3>
+<p><span class="zh">引导进入 Shell；FAT12 文件管理（目录/文件增删改查）；鼠标全屏文本编辑器；BAT 常用语法子集；DHCP/DNS/TCP/TLS 联网与开机自更新（只刷内核区，用户文件不动）；wget 直链流式下载；1024×768 BMP 看图；C 子集解释器 cc（开发版，含数组/指针/结构体/文件 IO/字节码编译）。</span><span class="en">Boots into a shell; FAT12 file management (create, read, update and delete files and directories); mouse-driven full-screen text editor; common BAT syntax subset; DHCP/DNS/TCP/TLS networking and boot-time self-update (kernel region only, user files untouched); wget direct-link streaming downloads; 1024x768 BMP viewer; C-subset interpreter cc (dev build with arrays, pointers, structs, file IO and bytecode compilation).</span></p>
+</div>
+<div class="feature reveal">
+<div class="ico">⚠</div>
+<h3><span class="zh">明确做不到 / 限制</span><span class="en">What it cannot do / limits</span></h3>
+<p><span class="zh">不是完整操作系统：没有多任务/进程调度、虚拟内存和图形桌面，网络协议栈只实现了更新与下载够用的子集。只在 QEMU 与 Hyper-V 第一代（BIOS/MBR）实测，真机与 UEFI（第二代 Hyper-V）不保证能启动。BAT 是 CMD 子集，不是 cmd.exe，不能运行 Windows API / Win32 程序。cc 是 C 子集解释器，</span><span class="en">Not a complete operating system: no multitasking or process scheduling, no virtual memory, no graphical desktop, and the network stack only implements the subset needed for updates and downloads. Tested only on QEMU and Hyper-V Gen1 (BIOS/MBR); real hardware and UEFI (Hyper-V Gen2) are not guaranteed to boot. BAT is a CMD subset, not cmd.exe, and cannot run Windows API / Win32 programs. cc is a C-subset interpreter, and its</span><code>cc -c</code> <span class="zh">产物是 MiniOS 专用字节码 MOSCCBIN，</span><span class="en">output is MiniOS-only bytecode (MOSCCBIN),</span><b><span class="zh">不是 x86 机器码或 .exe</span><span class="en">not x86 machine code and not an .exe</span></b><span class="zh">，只能在 MiniOS 上运行，也不支持完整 C 标准库。镜像 16 MiB、FAT12 单分区容量有限。</span><span class="en">, so it only runs on MiniOS and does not support the full C standard library. The image is 16 MiB and a single FAT12 partition has limited capacity.</span></p>
+</div>
+<div class="feature reveal">
+<div class="ico">🧪</div>
+<h3><span class="zh">质量与反馈</span><span class="en">Quality and feedback</span></h3>
+<p><span class="zh">每个版本都在 QEMU 里用自动化断言回归（BAT 47 项、下载 11 项、cc 示例 18 个等），但覆盖有限，仍可能有 bug。软件按“现状”提供，</span><span class="en">Every release is regression-tested with automated assertions inside QEMU (BAT 47 checks, downloads 11, cc examples 18 and more), but coverage is limited and bugs may remain. The software is provided as is,</span><b><span class="zh">不附带任何担保</span><span class="en">with no warranty of any kind</span></b><span class="zh">；遇到问题欢迎到 GitHub Issues 反馈。作者是学生，响应可能不及时。</span><span class="en">; if you hit a problem, please open a GitHub Issue. The author is a student, so replies may be slow.</span></p>
+</div>
+</div>
 
+</div>
+</section>
 <!-- ==================== 特性 ==================== -->
 <section id="features">
-  <div class="wrap">
-    <div class="section-head reveal">
-      <span class="section-tag">// FEATURES</span>
-      <h2><span class="caret">$</span> 目前已经实现的部分</h2>
-      <p data-i18n-skip>从 MBR 引导到 Shell 命令都运行在裸机上，内核不链接主机 C 标准库。下面是目前已经实现的部分；它是个人学习项目，不是完整操作系统，边界见<a href="#status">项目状态与已知限制</a>。<br><span style="color:var(--muted-2);font-size:13px;line-height:1.7">English: From MBR boot to shell commands everything runs on bare metal; the kernel does not link the host C library. Below are the features implemented so far. This is a personal learning project, not a complete OS; see <a href="#status">Status &amp; Limits</a> for the boundaries.</span></p>
-    </div>
-    <div class="features-grid">
-      <div class="feature reveal">
-        <div class="ico">🌐</div>
-        <h3>中英文双语 <span class="tag-new">v2.0</span></h3>
-        <p>输入 <code>lang zh</code> 切中文、<code>lang en</code> 切英文（别名 <code>lang cn/chinese/english</code>），选择写入 C 盘 <code>LANG.CFG</code>，下次开机自动沿用；内置 16×16 点阵中文字库，不改动任何已有文件。</p>
-      </div>
-      <div class="feature reveal">
-        <div class="ico">▣</div>
-        <h3>BIOS / MBR 引导</h3>
-        <p>MBR 位于 LBA 0，内含两个主分区表项模拟 C/D 盘，通过 INT 13h 扩展读取把内核加载到 0x10000。</p>
-      </div>
-      <div class="feature reveal">
-        <div class="ico">⚙</div>
-        <h3>保护模式与 IDT</h3>
-        <p>启用 A20、加载 GDT、切换 32 位保护模式；建立完整 256 项 IDT，异常统一进入 C 处理函数并安全重启。</p>
-      </div>
-      <div class="feature reveal">
-        <div class="ico">▤</div>
-        <h3>VGA 文本 + PS/2 键盘/鼠标</h3>
-        <p>80×25 彩色文本缓冲区输出，PS/2 键盘与鼠标均为轮询读取，支持方向键、退格、回车、组合快捷键，以及编辑器内鼠标移动与点击定位。</p>
-      </div>
-      <div class="feature reveal">
-        <div class="ico">▰</div>
-        <h3>ATA PIO + FAT12</h3>
-        <p>直接通过 ATA PIO 读写 IDE 硬盘，自研 FAT12 驱动：目录遍历、文件读写、建目录、删文件与空目录、FAT 链管理。</p>
-      </div>
-      <div class="feature reveal">
-        <div class="ico">⌨</div>
-        <h3>CMD 风格 Shell</h3>
-        <p>盘符切换、cd/dir、read/type、write、del、mkdir、rd/rmdir、echo 重定向、copy con，命令大小写不敏感。</p>
-      </div>
-      <div class="feature reveal">
-        <div class="ico">✎</div>
-        <h3>DOS 风格全屏编辑器 <span class="tag-new">v1.4 鼠标</span></h3>
-        <p>edit 命令打开全屏文本编辑器，方向键移动、Backspace 删除、Ctrl+S 保存、Ctrl+Q 退出；v1.4 起支持鼠标移动指针、左键点击定位光标后直接输入，纯静态缓冲区。</p>
-      </div>
-      <div class="feature reveal">
-        <div class="ico">▷</div>
-        <h3>BAT 批处理脚本 <span class="tag-new">v2.2</span></h3>
-        <p>v2.2 起是 Windows CMD 常用语法子集解释器：goto/标签、if exist/字符串/errorlevel、for 列表/通配//l//d//f//r、set 与 set /a、%VAR% 与 !VAR!、%~dp0、shift、call、exit /b、&/&&/|| 连接符、| 管道 + find/sort、括号多行块；也可直接输入 demo.bat。</p>
-      </div>
-      <div class="feature reveal">
-        <div class="ico">🖼</div>
-        <h3>1024×768 看图 <span class="tag-new">v2.4</span></h3>
-        <p><code>img DEMO.BMP</code> 切到 32 位真彩色线性帧缓冲显示 BMP，等比缩放居中；不调 BIOS，帧缓冲地址走 PCI BAR0，切模式走 Bochs/QEMU VBE 寄存器，按键即可回到文本模式且原屏内容不丢。</p>
-      </div>
-      <div class="feature reveal">
-        <div class="ico">◈</div>
-        <h3>零依赖 freestanding</h3>
-        <p>NASM 汇编 + freestanding C，自带字符串、内存、端口 IO 等基础函数，不链接主机 libc，镜像仅 16 MiB。</p>
-      </div>
-        <div class="feature reveal" data-i18n-skip>
-          <div class="ico">🧮</div>
-          <h3>C 子集解释器 cc <span class="tag-new">v3.0-dev</span></h3>
-          <p>支持 double、一维/多维/变长数组与初始化列表、指针与多级指针、结构体、malloc/free、typedef、枚举/共用体/位域/函数指针、do-while/switch/字符常量/unsigned/#define、字符串与内存库、FAT12 文件 IO、printf 扩展格式符；<code>cc -c</code> 可编译成 MOSCCBIN 字节码，用 <code>cc</code> 或 <code>app</code> 脱离源码运行。<b>字节码不是 x86 机器码/exe，只能在 MiniOS 上跑，且仍是开发版。</b><br><span style="color:var(--muted-2);font-size:12.5px;line-height:1.7">English: A C-subset interpreter with double, 1D/multi-dim/variable-length arrays and initializers, pointers and multi-level pointers, structs, malloc/free, typedef, enum/union/bitfields/function pointers, string/memory libs, FAT12 file I/O and extended printf. cc -c emits a MiniOS-only MOSCCBIN bytecode runnable via cc/app; it is NOT native x86 code or an .exe, and remains a dev preview.</span></p>
-        </div>
-        <div class="feature reveal" data-i18n-skip>
-          <div class="ico">🛰</div>
-          <h3>联网更新与直链下载 <span class="tag-new">v2.3</span></h3>
-          <p>内置 DEC 21140（tulip）网卡驱动与 DHCP/DNS/TCP/TLS 协议栈，开机可检查 GitHub Release 并只刷内核区（C/D 盘用户文件不动）；<code>wget</code>/<code>download</code> 可把 http/https 直链流式下载到指定盘符目录，失败自动重试，下载后校验 SHA256。<br><span style="color:var(--muted-2);font-size:12.5px;line-height:1.7">English: Built-in DEC 21140 (tulip) driver with DHCP/DNS/TCP/TLS; boot-time GitHub Release checks update only the kernel region (C/D user files untouched); wget/download streams http/https direct links into a drive folder with retries and SHA256 verification.</span></p>
-        </div>
-    </div>
-  </div>
+<div class="wrap">
+<div class="section-head reveal">
+<span class="section-tag">// FEATURES</span>
+<h2><span class="caret">$</span> <span class="zh">目前已经实现的部分</span><span class="en">What is implemented so far</span></h2>
+<p><span class="zh">从 MBR 引导到 Shell 命令都运行在裸机上，内核不链接主机 C 标准库。下面是目前已经实现的部分；它是个人学习项目，不是完整操作系统，边界见</span><span class="en">Everything from the MBR boot to a shell command runs on bare metal, and the kernel does not link the host C library. Below is what is implemented so far; this is a personal learning project, not a complete OS, and the boundaries are described in</span><a href="#status"><span class="zh">项目状态与已知限制</span><span class="en">Status &amp; Limits</span></a><span class="zh">。</span><span class="en"> </span><br/></p>
+</div>
+<div class="features-grid">
+<div class="feature reveal">
+<div class="ico">🌐</div>
+<h3><span class="zh">中英文双语</span><span class="en">Bilingual Chinese / English</span> <span class="tag-new">v2.0</span></h3>
+<p><span class="zh">输入</span><span class="en">Type </span> <code>lang zh</code> <span class="zh">切中文、</span><span class="en"> for Chinese, </span><code>lang en</code> <span class="zh">切英文（别名</span><span class="en"> for English (aliases </span> <code>lang cn/chinese/english</code><span class="zh">），选择写入 C 盘</span><span class="en">); the choice is saved to C: </span> <code>LANG.CFG</code><span class="zh">，下次开机自动沿用；内置 16×16 点阵中文字库，不改动任何已有文件。</span><span class="en">, restored on every boot. A built-in 16×16 bitmap Chinese font is used; no existing file is modified.</span></p>
+</div>
+<div class="feature reveal">
+<div class="ico">▣</div>
+<h3><span class="zh">BIOS / MBR 引导</span><span class="en">BIOS / MBR Boot</span></h3>
+<p><span class="zh">MBR 位于 LBA 0，内含两个主分区表项模拟 C/D 盘，通过 INT 13h 扩展读取把内核加载到 0x10000。</span><span class="en">The MBR at LBA 0 holds two primary partition entries emulating C: and D:, and loads the kernel to 0x10000 via INT 13h extended reads.</span></p>
+</div>
+<div class="feature reveal">
+<div class="ico">⚙</div>
+<h3><span class="zh">保护模式与 IDT</span><span class="en">Protected Mode &amp; IDT</span></h3>
+<p><span class="zh">启用 A20、加载 GDT、切换 32 位保护模式；建立完整 256 项 IDT，异常统一进入 C 处理函数并安全重启。</span><span class="en">Enables A20, loads the GDT and switches to 32-bit protected mode; a full 256-entry IDT routes exceptions to C handlers and safely reboots.</span></p>
+</div>
+<div class="feature reveal">
+<div class="ico">▤</div>
+<h3><span class="zh">VGA 文本 + PS/2 键盘/鼠标</span><span class="en">VGA Text + PS/2 Keyboard/Mouse</span></h3>
+<p><span class="zh">80×25 彩色文本缓冲区输出，PS/2 键盘与鼠标均为轮询读取，支持方向键、退格、回车、组合快捷键，以及编辑器内鼠标移动与点击定位。</span><span class="en">80×25 color text buffer; PS/2 keyboard and mouse are both polled. Supports arrow keys, Backspace, Enter, shortcuts, and in-editor mouse move/click positioning.</span></p>
+</div>
+<div class="feature reveal">
+<div class="ico">▰</div>
+<h3>ATA PIO + FAT12</h3>
+<p><span class="zh">直接通过 ATA PIO 读写 IDE 硬盘，自研 FAT12 驱动：目录遍历、文件读写、建目录、删文件与空目录、FAT 链管理。</span><span class="en">Reads/writes the IDE disk directly via ATA PIO with a custom FAT12 driver: directory traversal, file read/write, mkdir, delete files and empty dirs, and FAT-chain management.</span></p>
+</div>
+<div class="feature reveal">
+<div class="ico">⌨</div>
+<h3><span class="zh">CMD 风格 Shell</span><span class="en">CMD-style Shell</span></h3>
+<p><span class="zh">盘符切换、cd/dir、read/type、write、del、mkdir、rd/rmdir、echo 重定向、copy con，命令大小写不敏感。</span><span class="en">Drive switching, cd/dir, read/type, write, del, mkdir, rd/rmdir, echo redirection and copy con; commands are case-insensitive.</span></p>
+</div>
+<div class="feature reveal">
+<div class="ico">✎</div>
+<h3><span class="zh">DOS 风格全屏编辑器</span><span class="en">DOS-style Full-screen Editor</span> <span class="tag-new"><span class="zh">v1.4 鼠标</span><span class="en">v1.4 Mouse</span></span></h3>
+<p><span class="zh">edit 命令打开全屏文本编辑器，方向键移动、Backspace 删除、Ctrl+S 保存、Ctrl+Q 退出；v1.4 起支持鼠标移动指针、左键点击定位光标后直接输入，纯静态缓冲区。</span><span class="en">The edit command opens a full-screen text editor: arrows to move, Backspace to delete, Ctrl+S save, Ctrl+Q quit. Since v1.4 it supports a mouse pointer and left-click cursor placement for direct typing, with a pure static buffer.</span></p>
+</div>
+<div class="feature reveal">
+<div class="ico">▷</div>
+<h3><span class="zh">BAT 批处理脚本</span><span class="en">BAT Batch Scripts</span> <span class="tag-new">v2.2</span></h3>
+<p><span class="zh">v2.2 起是 Windows CMD 常用语法子集解释器：goto/标签、if exist/字符串/errorlevel、for 列表/通配//l//d//f//r、set 与 set /a、%VAR% 与 !VAR!、%~dp0、shift、call、exit /b、&amp;/&amp;&amp;/|| 连接符、| 管道 + find/sort、括号多行块；也可直接输入 demo.bat。</span><span class="en">Since v2.2 the .bat interpreter is a Windows-CMD common-subset engine: goto/labels, if exist/string/errorlevel, for list/wildcard//l//d//f//r, set and set /a, %VAR% and !VAR!, %~dp0, shift, call, exit /b, &amp;/&amp;&amp;/|| chains, | pipes with find/sort and multi-line ( ) blocks; typing demo.bat directly still works.</span></p>
+</div>
+<div class="feature reveal">
+<div class="ico">🖼</div>
+<h3><span class="zh">1024×768 看图</span><span class="en">1024x768 BMP viewer</span> <span class="tag-new">v2.4</span></h3>
+<p><code>img DEMO.BMP</code> <span class="zh">切到 32 位真彩色线性帧缓冲显示 BMP，等比缩放居中；不调 BIOS，帧缓冲地址走 PCI BAR0，切模式走 Bochs/QEMU VBE 寄存器，按键即可回到文本模式且原屏内容不丢。</span><span class="en">Switches to a 32-bit true-color linear framebuffer to show a BMP, scaled to fit and centered; no BIOS calls at all — the framebuffer address comes from PCI BAR0 and the mode is set through the Bochs/QEMU VBE registers, and any key returns to text mode with the original screen intact.</span></p>
+</div>
+<div class="feature reveal">
+<div class="ico">◈</div>
+<h3><span class="zh">零依赖 freestanding</span><span class="en">Zero-dependency Freestanding</span></h3>
+<p><span class="zh">NASM 汇编 + freestanding C，自带字符串、内存、端口 IO 等基础函数，不链接主机 libc，镜像仅 16 MiB。</span><span class="en">NASM assembly plus freestanding C with its own string, memory and port-I/O routines; no host libc is linked, and the image is only 16 MiB.</span></p>
+</div>
+<div class="feature reveal">
+<div class="ico">🧮</div>
+<h3><span class="zh">C 子集解释器 cc</span><span class="en">C-subset interpreter cc</span> <span class="tag-new">v3.0-dev</span></h3>
+<p><span class="zh">支持 double、一维/多维/变长数组与初始化列表、指针与多级指针、结构体、malloc/free、typedef、枚举/共用体/位域/函数指针、do-while/switch/字符常量/unsigned/#define、字符串与内存库、FAT12 文件 IO、printf 扩展格式符；</span><span class="en">Supports double, 1D/multi-dimensional/variable-length arrays and initializers, pointers and multi-level pointers, structs, malloc/free, typedef, enum/union/bitfields/function pointers, do-while/switch/character constants/unsigned/#define, string and memory libraries, FAT12 file IO, and extended printf specifiers;</span><code>cc -c</code> <span class="zh">可编译成 MOSCCBIN 字节码，用</span><span class="en">it can be compiled into MOSCCBIN bytecode and run with</span> <code>cc</code> <span class="zh">或</span><span class="en">or</span> <code>app</code> <span class="zh">脱离源码运行。</span><span class="en">without the source.</span><b><span class="zh">字节码不是 x86 机器码/exe，只能在 MiniOS 上跑，且仍是开发版。</span><span class="en">The bytecode is not x86 machine code or an .exe, runs only on MiniOS, and is still a development build.</span></b><br/></p>
+</div>
+<div class="feature reveal">
+<div class="ico">🛰</div>
+<h3><span class="zh">联网更新与直链下载</span><span class="en">Online update and direct downloads</span> <span class="tag-new">v2.3</span></h3>
+<p><span class="zh">内置 DEC 21140（tulip）网卡驱动与 DHCP/DNS/TCP/TLS 协议栈，开机可检查 GitHub Release 并只刷内核区（C/D 盘用户文件不动）；</span><span class="en">Built-in DEC 21140 (tulip) NIC driver with a DHCP/DNS/TCP/TLS stack; it can check GitHub Releases at boot and update only the kernel region (C/D user files untouched);</span><code>wget</code>/<code>download</code> <span class="zh">可把 http/https 直链流式下载到指定盘符目录，失败自动重试，下载后校验 SHA256。</span><span class="en">wget/download streams http/https direct links into a chosen drive and folder, retries on failure, and verifies SHA256 after download.</span><br/></p>
+</div>
+</div>
+</div>
 </section>
-
 <!-- ==================== 截图 ==================== -->
 <section id="screenshots">
-  <div class="wrap">
-    <div class="section-head reveal">
-      <span class="section-tag">// SCREENSHOTS</span>
-      <h2><span class="caret">$</span> 真实 QEMU 运行截图</h2>
-      <p data-i18n-skip>以下均为真实镜像在 QEMU 中自动化实测的原始画面，点击可放大。第一组是最新正式版 v2.4 的看图；第二组是开发版 v3.0-dev 的 cc 解释器与字节码闭环（尚未发布，仅作功能预览）；最后两张是编辑器与 BAT 的经典截图（这些功能至今保留）。<br><span style="color:var(--muted-2);font-size:13px;line-height:1.7">English: All shots are raw QEMU captures of the real image; click to enlarge. Group 1: the stable v2.4 BMP viewer. Group 2: the unreleased v3.0-dev cc interpreter and bytecode loop (preview only). The last two are classic editor/BAT shots whose features still exist.</span></p>
-    </div>
-    <div class="shots-grid">
-      <figure class="shot wide reveal">
-        <div class="shot-bar"><i></i><i></i><i></i><span>img DEMO.BMP — 1024×768×32 看图（v2.4）</span></div>
-        <div class="shot-img"><img src="assets/shot-v24.png" alt="MiniOS v2.4 执行 img DEMO.BMP 后，屏幕切到 1024×768 32 位真彩色，居中显示一张渐变圆环图" loading="lazy"></div>
-        <figcaption><b>v2.4 看图</b>输入 <code>img DEMO.BMP</code>，屏幕切到 1024×768×32 位真彩色线性帧缓冲，BMP 等比缩放居中显示；按任意键回到文本模式，原屏幕内容与光标位置原样恢复。整个过程不调用 BIOS，靠 PCI 读帧缓冲地址 + Bochs/QEMU VBE 寄存器切模式。</figcaption>
-      </figure>
-      <div style="grid-column:1/-1;margin:14px 0 -4px;padding:10px 16px;border:1px solid var(--line);border-left:3px solid var(--amber);border-radius:8px;background:rgba(255,180,84,.06);color:#e8c99a;font-size:13.5px" data-i18n-skip>🧪 开发版 v3.0-dev 实测（尚未发布，仅作功能预览；正式版以 GitHub Releases 为准）</div>
-      <figure class="shot reveal" data-i18n-skip>
-        <div class="shot-bar"><i></i><i></i><i></i><span>cc EDGE2.C — 数组/指针/字符串/格式化回归（v3.0-dev）</span></div>
-        <div class="shot-img"><img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/RBIRb9ch0o75w9xEHCmc4edlnXf" alt="cc 运行 EDGE2.C，逐项打印实际值与 want 期望值：数组参数、递归、strchr、负数宽度、%g 有效数字、memmove 重叠拷贝等全部一致" loading="lazy"></div>
-        <figcaption><b>cc 语言与标准库回归</b>EDGE2.C 覆盖数组参数、递归、strchr/puts、负数宽度对齐、%.3s 精度、%g 有效数字语义、unsigned 比较、数组名退化与 memmove 重叠拷贝、switch、宏、字符常量；每行都打印实际值与 want 期望值，全部一致。</figcaption>
-      </figure>
-      <figure class="shot reveal" data-i18n-skip>
-        <div class="shot-bar"><i></i><i></i><i></i><span>cc EDGE5.C — 多维数组/结构体/指针/malloc/%p（v3.0-dev）</span></div>
-        <div class="shot-img"><img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/UKiwberyQorUPRxl2oHc3Inknwh" alt="cc 运行 EDGE5.C：多维数组、指针运算、多级指针、malloc、结构体与箭头、%p 地址、%.0g、INT_MIN 安全，最后 EDGE5 DONE" loading="lazy"></div>
-        <figcaption><b>高级特性与整数安全</b>多维数组、指针加减与多级指针、malloc、嵌套结构体与 -&gt;、%p 地址、%.0g 有效数字，以及 INT_MIN 取负/除法溢出保护；最后打印 EDGE5 DONE，shell 仍存活。</figcaption>
-      </figure>
-      <figure class="shot reveal" data-i18n-skip>
-        <div class="shot-bar"><i></i><i></i><i></i><span>cc EDGE3.C — FAT12 文件 IO 与跨扇区追加（v3.0-dev）</span></div>
-        <div class="shot-img"><img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/UXkKbkXHlo62tuxy36mcpr4Enug" alt="cc 运行 EDGE3.C：fopen/fputs/fread/fgets/ftell/fseek/feof 与追加模式，跨 512 字节扇区读写和追加全部正确，EDGE3 DONE" loading="lazy"></div>
-        <figcaption><b>文件 IO 与追加修复</b>fopen/fputs/fread/fgets/ftell/fseek/feof 与追加模式；重点验证追加不会清空旧内容，以及 512 字节跨扇区读写、跨扇区追加（cross1/2/3）全部正确。</figcaption>
-      </figure>
-      <figure class="shot reveal" data-i18n-skip>
-        <div class="shot-bar"><i></i><i></i><i></i><span>cc -c → cc / app 运行字节码闭环（v3.0-dev）</span></div>
-        <div class="shot-img"><img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/B9T1bMNXkoxovsxFsG5cRQZznNc" alt="cc -c 编译 BINDEMO.C 为 4104 字节 BINDEMO.BIN，随后 cc 与 app 都能运行该字节码并输出 BINDEMO OK" loading="lazy"></div>
-        <figcaption><b>编译成字节码 bin</b><code>cc -c BINDEMO.C BINDEMO.BIN</code> 生成 4104 字节 MOSCCBIN 容器；<code>cc BINDEMO.BIN</code> 与 <code>app BINDEMO.BIN</code> 都能脱离源码运行并输出 BINDEMO OK。它是 MiniOS 专用字节码，不是 .exe。</figcaption>
-      </figure>
-      <div style="grid-column:1/-1;margin:14px 0 -4px;padding:10px 16px;border:1px solid var(--line);border-left:3px solid #5fd08a;border-radius:8px;background:rgba(95,208,138,.06);color:#9fe6bd;font-size:13.5px" data-i18n-skip>🖱 经典截图（编辑器鼠标与 BAT 完整流程，这些功能至今保留） / Classic shots (editor mouse &amp; full BAT flow; still supported)</div>
-      <figure class="shot reveal">
-        <div class="shot-bar"><i></i><i></i><i></i><span>edit — 鼠标移动与坐标</span></div>
-        <div class="shot-img"><img src="assets/shot-mouse-move.png" alt="编辑器内鼠标指针移动到 M:10,02，压在字符 K 上反色高亮" loading="lazy"></div>
-        <figcaption><b>鼠标移动 + 反色指针</b>编辑器内移动鼠标，指针为反色字符块，压在文字上时高亮原字符而不遮挡；右下角实时显示坐标 M:列,行。</figcaption>
-      </figure>
-      
-      
-      
-      <figure class="shot wide reveal">
-        <div class="shot-bar"><i></i><i></i><i></i><span>demo.bat 完整流程 + ver v1.3</span></div>
-        <div class="shot-img"><img src="assets/shot-flow.png" alt="demo.bat 完整执行：删文件、删目录、建删空目录、最终 dir 与 ver v1.3" loading="lazy"></div>
-        <figcaption><b>完整闭环</b>删掉目录内文件后 rd 成功删除，空目录可正常创建与删除；最终根目录只剩预置文件，ver 显示 v1.3。</figcaption>
-      </figure>
-      
-      
-    </div>
-  </div>
+<div class="wrap">
+<div class="section-head reveal">
+<span class="section-tag">// SCREENSHOTS</span>
+<h2><span class="caret">$</span> <span class="zh">真实 QEMU 运行截图</span><span class="en">Real QEMU Screenshots</span></h2>
+<p><span class="zh">以下均为真实镜像在 QEMU 中自动化实测的原始画面，点击可放大。第一组是最新正式版 v2.4 的看图；第二组是开发版 v3.0-dev 的 cc 解释器与字节码闭环（尚未发布，仅作功能预览）；最后两张是编辑器与 BAT 的经典截图（这些功能至今保留）。</span><span class="en">All shots are raw automated QEMU captures of the real image; click to enlarge. Group 1 is the BMP viewer in the stable v2.4. Group 2 is the cc interpreter and bytecode loop in the v3.0-dev development build (not released, feature preview only). The last two are the classic editor and BAT shots, and those features are still supported today.</span><br/></p>
+</div>
+<div class="shots-grid">
+<figure class="shot wide reveal">
+<div class="shot-bar"><i></i><i></i><i></i><span><span class="zh">img DEMO.BMP — 1024×768×32 看图（v2.4）</span><span class="en">img DEMO.BMP — 1024x768x32 viewer (v2.4)</span></span></div>
+<div class="shot-img"><img alt="MiniOS v2.4 执行 img DEMO.BMP 后，屏幕切到 1024×768 32 位真彩色，居中显示一张渐变圆环图" loading="lazy" src="assets/shot-v24.png"/></div>
+<figcaption><b><span class="zh">v2.4 看图</span><span class="en">v2.4 BMP viewer</span></b><span class="zh">输入</span><span class="en">Type </span> <code>img DEMO.BMP</code><span class="zh">，屏幕切到 1024×768×32 位真彩色线性帧缓冲，BMP 等比缩放居中显示；按任意键回到文本模式，原屏幕内容与光标位置原样恢复。整个过程不调用 BIOS，靠 PCI 读帧缓冲地址 + Bochs/QEMU VBE 寄存器切模式。</span><span class="en">, the screen switches to a 1024x768x32 true-color linear framebuffer and the BMP is scaled to fit and centered; any key returns to text mode with the original screen content and cursor restored. No BIOS call is involved: the framebuffer address is read over PCI and the mode is set through the Bochs/QEMU VBE registers.</span></figcaption>
+</figure>
+<div style="grid-column:1/-1;margin:14px 0 -4px;padding:10px 16px;border:1px solid var(--line);border-left:3px solid var(--amber);border-radius:8px;background:rgba(255,180,84,.06);color:#e8c99a;font-size:13.5px"><span class="zh">🧪 开发版 v3.0-dev 实测（尚未发布，仅作功能预览；正式版以 GitHub Releases 为准）</span><span class="en">🧪 v3.0-dev development build, measured (not released, feature preview only; the formal release is whatever GitHub Releases says)</span></div>
+<figure class="shot reveal">
+<div class="shot-bar"><i></i><i></i><i></i><span><span class="zh">cc EDGE2.C — 数组/指针/字符串/格式化回归（v3.0-dev）</span><span class="en">cc EDGE2.C — arrays/pointers/strings/formatting regression (v3.0-dev)</span></span></div>
+<div class="shot-img"><img alt="cc 运行 EDGE2.C，逐项打印实际值与 want 期望值：数组参数、递归、strchr、负数宽度、%g 有效数字、memmove 重叠拷贝等全部一致" data-en-alt="MiniOS v2.4 running img DEMO.BMP: the screen switches to 1024x768 32-bit true color and shows a centered gradient ring" data-zh-alt="cc 运行 EDGE2.C，逐项打印实际值与 want 期望值：数组参数、递归、strchr、负数宽度、%g 有效数字、memmove 重叠拷贝等全部一致" loading="lazy" src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/RBIRb9ch0o75w9xEHCmc4edlnXf"/></div>
+<figcaption><b><span class="zh">cc 语言与标准库回归</span><span class="en">cc language and standard library regression</span></b><span class="zh">EDGE2.C 覆盖数组参数、递归、strchr/puts、负数宽度对齐、%.3s 精度、%g 有效数字语义、unsigned 比较、数组名退化与 memmove 重叠拷贝、switch、宏、字符常量；每行都打印实际值与 want 期望值，全部一致。</span><span class="en">EDGE2.C covers array parameters, recursion, strchr/puts, negative field widths, %.3s precision, %g significant-digit semantics, unsigned comparison, array-name decay and overlapping memmove, switch, macros and character constants; every line prints the actual value next to the expected one, and all of them match.</span></figcaption>
+</figure>
+<figure class="shot reveal">
+<div class="shot-bar"><i></i><i></i><i></i><span><span class="zh">cc EDGE5.C — 多维数组/结构体/指针/malloc/%p（v3.0-dev）</span><span class="en">cc EDGE5.C — multi-dimensional arrays/structs/pointers/malloc/%p (v3.0-dev)</span></span></div>
+<div class="shot-img"><img alt="cc 运行 EDGE5.C：多维数组、指针运算、多级指针、malloc、结构体与箭头、%p 地址、%.0g、INT_MIN 安全，最后 EDGE5 DONE" data-en-alt="cc running EDGE2.C, printing actual vs expected values: array parameters, recursion, strchr, negative field widths, %g significant digits, memmove" data-zh-alt="cc 运行 EDGE5.C：多维数组、指针运算、多级指针、malloc、结构体与箭头、%p 地址、%.0g、INT_MIN 安全，最后 EDGE5 DONE" loading="lazy" src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/UKiwberyQorUPRxl2oHc3Inknwh"/></div>
+<figcaption><b><span class="zh">高级特性与整数安全</span><span class="en">Advanced features and integer safety</span></b><span class="zh">多维数组、指针加减与多级指针、malloc、嵌套结构体与 -&gt;、%p 地址、%.0g 有效数字，以及 INT_MIN 取负/除法溢出保护；最后打印 EDGE5 DONE，shell 仍存活。</span><span class="en">Multi-dimensional arrays, pointer arithmetic and multi-level pointers, malloc, nested structs with -&gt;, %p addresses, %.0g significant digits, plus protection against INT_MIN negation and division overflow; it ends with EDGE5 DONE and the shell is still alive.</span></figcaption>
+</figure>
+<figure class="shot reveal">
+<div class="shot-bar"><i></i><i></i><i></i><span><span class="zh">cc EDGE3.C — FAT12 文件 IO 与跨扇区追加（v3.0-dev）</span><span class="en">cc EDGE3.C — FAT12 file IO and cross-sector appends (v3.0-dev)</span></span></div>
+<div class="shot-img"><img alt="cc 运行 EDGE3.C：fopen/fputs/fread/fgets/ftell/fseek/feof 与追加模式，跨 512 字节扇区读写和追加全部正确，EDGE3 DONE" data-en-alt="cc running EDGE5.C: multi-dimensional arrays, pointer arithmetic, multi-level pointers, malloc, structs with arrow, %p addresses, %.0g, INT_MIN safety" data-zh-alt="cc 运行 EDGE3.C：fopen/fputs/fread/fgets/ftell/fseek/feof 与追加模式，跨 512 字节扇区读写和追加全部正确，EDGE3 DONE" loading="lazy" src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/UXkKbkXHlo62tuxy36mcpr4Enug"/></div>
+<figcaption><b><span class="zh">文件 IO 与追加修复</span><span class="en">File IO and the append fix</span></b><span class="zh">fopen/fputs/fread/fgets/ftell/fseek/feof 与追加模式；重点验证追加不会清空旧内容，以及 512 字节跨扇区读写、跨扇区追加（cross1/2/3）全部正确。</span><span class="en">fopen/fputs/fread/fgets/ftell/fseek/feof and append mode; the key checks are that appending never wipes the old content, and that 512-byte cross-sector reads, writes and appends (cross1/2/3) are all correct.</span></figcaption>
+</figure>
+<figure class="shot reveal">
+<div class="shot-bar"><i></i><i></i><i></i><span><span class="zh">cc -c → cc / app 运行字节码闭环（v3.0-dev）</span><span class="en">cc -c → cc / app bytecode loop (v3.0-dev)</span></span></div>
+<div class="shot-img"><img alt="cc -c 编译 BINDEMO.C 为 4104 字节 BINDEMO.BIN，随后 cc 与 app 都能运行该字节码并输出 BINDEMO OK" data-en-alt="cc running EDGE3.C: fopen/fputs/fread/fgets/ftell/fseek/feof and append mode, 512-byte cross-sector IO" data-zh-alt="cc -c 编译 BINDEMO.C 为 4104 字节 BINDEMO.BIN，随后 cc 与 app 都能运行该字节码并输出 BINDEMO OK" loading="lazy" src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/B9T1bMNXkoxovsxFsG5cRQZznNc"/></div>
+<figcaption><b><span class="zh">编译成字节码 bin</span><span class="en">Compiling to a bytecode bin</span></b><code>cc -c BINDEMO.C BINDEMO.BIN</code> <span class="zh">生成 4104 字节 MOSCCBIN 容器；</span><span class="en">produces a 4104-byte MOSCCBIN container;</span><code>cc BINDEMO.BIN</code> <span class="zh">与</span><span class="en"> and </span> <code>app BINDEMO.BIN</code> <span class="zh">都能脱离源码运行并输出 BINDEMO OK。它是 MiniOS 专用字节码，不是 .exe。</span><span class="en">both run it without the source and print BINDEMO OK. It is MiniOS-only bytecode, not an .exe.</span></figcaption>
+</figure>
+<div style="grid-column:1/-1;margin:14px 0 -4px;padding:10px 16px;border:1px solid var(--line);border-left:3px solid #5fd08a;border-radius:8px;background:rgba(95,208,138,.06);color:#9fe6bd;font-size:13.5px"><span class="zh">🖱 经典截图（编辑器鼠标与 BAT 完整流程，这些功能至今保留） / Classic shots (editor mouse &amp; full BAT flow; still supported)</span><span class="en">🖱 Classic shots (editor mouse and the full BAT flow; these features are still supported)</span></div>
+<figure class="shot reveal">
+<div class="shot-bar"><i></i><i></i><i></i><span><span class="zh">edit — 鼠标移动与坐标</span><span class="en">edit — mouse move &amp; coordinates</span></span></div>
+<div class="shot-img"><img alt="编辑器内鼠标指针移动到 M:10,02，压在字符 K 上反色高亮" data-en-alt="Editor mouse pointer moved to M:10,02, inverse-highlighting the character K" data-zh-alt="编辑器内鼠标指针移动到 M:10,02，压在字符 K 上反色高亮" loading="lazy" src="assets/shot-mouse-move.png"/></div>
+<figcaption><b><span class="zh">鼠标移动 + 反色指针</span><span class="en">Mouse move + inverse pointer</span></b><span class="zh">编辑器内移动鼠标，指针为反色字符块，压在文字上时高亮原字符而不遮挡；右下角实时显示坐标 M:列,行。</span><span class="en">Move the mouse in the editor: the pointer is an inverse character block that highlights the character under it without hiding it; coordinates M:col,row show live at the bottom-right.</span></figcaption>
+</figure>
+<figure class="shot wide reveal">
+<div class="shot-bar"><i></i><i></i><i></i><span><span class="zh">demo.bat 完整流程 + ver v1.3</span><span class="en">demo.bat full flow + ver v1.3</span></span></div>
+<div class="shot-img"><img alt="demo.bat 完整执行：删文件、删目录、建删空目录、最终 dir 与 ver v1.3" data-en-alt="Full demo.bat run: delete files, remove dirs, create/remove empty dirs, final dir and ver v1.3" data-zh-alt="demo.bat 完整执行：删文件、删目录、建删空目录、最终 dir 与 ver v1.3" loading="lazy" src="assets/shot-flow.png"/></div>
+<figcaption><b><span class="zh">完整闭环</span><span class="en">Full loop</span></b><span class="zh">删掉目录内文件后 rd 成功删除，空目录可正常创建与删除；最终根目录只剩预置文件，ver 显示 v1.3。</span><span class="en">After deleting the files inside, rd removes the directory; empty dirs can be created and removed normally. The root ends with only the preset files and ver shows v1.3.</span></figcaption>
+</figure>
+</div>
+</div>
 </section>
-
 <!-- ==================== 命令参考 ==================== -->
 <section id="commands">
-  <div class="wrap">
-    <div class="section-head reveal">
-      <span class="section-tag">// COMMANDS</span>
-      <h2><span class="caret">$</span> Shell 命令参考</h2>
-      <p>命令与文件名均大小写不敏感（FAT12 8.3 短文件名）。输入 help 可在系统内查看。</p>
-    </div>
-    <div class="table-wrap reveal">
-      <table>
-        <thead><tr><th style="width:34%">命令</th><th>作用</th></tr></thead>
-        <tbody>
-          <tr><td class="cmd"><code>C:</code> / <code>D:</code></td><td class="desc">切换到 C 盘或 D 盘</td></tr>
-          <tr><td class="cmd"><code>dir</code></td><td class="desc">列出当前目录的文件与子目录</td></tr>
-          <tr><td class="cmd"><code>cd &lt;目录&gt;</code> / <code>cd ..</code></td><td class="desc">进入子目录 / 返回上一级目录</td></tr>
-          <tr><td class="cmd"><code>read</code> / <code>type &lt;文件&gt;</code></td><td class="desc">在屏幕上显示文本文件内容</td></tr>
-          <tr><td class="cmd"><code>write &lt;文件&gt; &lt;内容&gt;</code></td><td class="desc">新建或覆盖写入一个文本文件</td></tr>
-          <tr><td class="cmd"><code>del</code> / <code>erase &lt;文件&gt;</code></td><td class="desc">删除文件（不删除目录）</td></tr>
-          <tr><td class="cmd"><code>mkdir</code> / <code>md &lt;目录&gt;</code></td><td class="desc">新建目录</td></tr>
-          <tr><td class="cmd"><code>rd</code> / <code>rmdir &lt;目录&gt;</code><span class="new-pill">v1.3</span></td><td class="desc">删除<b>空目录</b>；非空、是文件或为当前目录时拒绝并提示</td></tr>
-          <tr><td class="cmd"><code>echo &lt;文本&gt;</code> / <code>echo.</code></td><td class="desc">输出文本 / 输出空行；<code>&gt;</code> 覆盖写入文件、<code>&gt;&gt;</code> 追加</td></tr>
-          <tr><td class="cmd"><code>copy con &lt;文件&gt;</code></td><td class="desc">逐行输入文本，在新行按 Ctrl+Z 结束并保存</td></tr>
-          <tr><td class="cmd"><code>edit &lt;文件&gt;</code><span class="new-pill">v1.4 鼠标</span></td><td class="desc">DOS 风格全屏编辑器：方向键移动、Backspace 删除、Ctrl+S 保存、Ctrl+Q 退出；v1.4 支持鼠标移动与左键点击定位</td></tr>
-          <tr><td class="cmd"><code>run</code> / <code>batch</code> / <code>exec</code> / <code>call &lt;脚本.bat&gt;</code><span class="new-pill">v1.3</span></td><td class="desc">执行 BAT 脚本；v2.2 起支持 &amp;&amp;/||/管道/括号块/for /f 等 CMD 子集语法</td></tr>
-          <tr><td class="cmd"><code>demo.bat</code><span class="new-pill">v1.3</span></td><td class="desc">直接输入脚本名即可运行当前目录下的 .bat</td></tr>
-          <tr><td class="cmd"><code>pause</code><span class="new-pill">v1.3</span></td><td class="desc">暂停并等待回车，常用于批处理脚本</td></tr>
-          <tr><td class="cmd"><code>cls</code></td><td class="desc">清屏</td></tr>
-          <tr><td class="cmd"><code>ver</code></td><td class="desc">显示 Shell 版本（当前 v2.4）</td></tr>
-          <tr><td class="cmd"><code>img</code> / <code>view &lt;文件.bmp&gt;</code><span class="new-pill">v2.4</span></td><td class="desc">切到 1024×768×32 位真彩色显示未压缩 24/32 位 BMP，按任意键回到文本模式</td></tr>
-          <tr><td class="cmd"><code>wget</code> / <code>download &lt;链接&gt; [保存位置]</code><span class="new-pill">v2.3</span></td><td class="desc">下载 http/https 文件到当前目录或指定盘符与子目录，失败自动重试</td></tr>
-          <tr data-i18n-skip><td class="cmd"><code>cc &lt;文件.C&gt;</code><span class="new-pill">v1.8</span></td><td class="desc">解释运行 C 子集源码；v3.0-dev 起支持数组/指针/结构体/文件 IO 等</td></tr>
-          <tr data-i18n-skip><td class="cmd"><code>cc -c &lt;文件.C&gt; [输出.BIN]</code><span class="new-pill">v3.0-dev</span></td><td class="desc">编译成 MOSCCBIN 字节码容器（非 x86 机器码/exe，只能在 MiniOS 运行）</td></tr>
-          <tr data-i18n-skip><td class="cmd"><code>cc &lt;文件.BIN&gt;</code> / <code>app &lt;文件.BIN&gt;</code><span class="new-pill">v3.0-dev</span></td><td class="desc">运行编译好的字节码，可脱离源码</td></tr>
-          <tr><td class="cmd"><code>trap</code></td><td class="desc">触发 int 0x80 异常，验证 IDT 与自动重启流程</td></tr>
-          <tr><td class="cmd"><code>exit</code></td><td class="desc">通过 ACPI S5 关机：扫描 RSDP/FADT/DSDT 解析 _S5 并写 PM1a_CNT（v2.1.2 起；QEMU 与 Hyper-V 第一代均可断电）</td></tr>
-          <tr><td class="cmd"><code>help</code></td><td class="desc">显示帮助信息</td></tr>
-        </tbody>
-      </table>
-    </div>
-    <div class="note reveal" data-i18n-skip><b>关于 BAT（v2.2 起）：</b>这里的 <code>.bat</code> 是 <b>Windows CMD 常用语法子集解释器</b>。v2.2 起已支持管道 <code>|</code>、<code>&amp;</code> / <code>&amp;&amp;</code> / <code>||</code> 连接符、括号多行块、<code>for /f</code> 与 <code>for /r</code>、<code>set /a</code>、<code>set /p</code>、延迟扩展 <code>!VAR!</code>、<code>%~dp0</code>、<code>call</code> 嵌套等。它运行在裸机 MiniOS 上，<b>仍不是完整 cmd.exe</b>：不能调用 Windows API / Win32 程序，也不支持部分高级特性（完整的 for 变量修饰符、外部 exe、注册表等）。<br><span style="color:var(--muted-2)">English: Since v2.2, <code>.bat</code> is a Windows-CMD common-subset interpreter with pipes, &amp;/&amp;&amp;/|| chains, multi-line ( ) blocks, for /f and for /r, set /a, set /p, delayed expansion !VAR!, %~dp0 and nested call. It runs on bare-metal MiniOS and is NOT full cmd.exe: no Windows API/Win32 programs and some advanced features (full for-variable modifiers, external exes, registry) are unsupported.</span></div>
-  </div>
+<div class="wrap">
+<div class="section-head reveal">
+<span class="section-tag">// COMMANDS</span>
+<h2><span class="caret">$</span> <span class="zh">Shell 命令参考</span><span class="en">Shell Command Reference</span></h2>
+<p><span class="zh">命令与文件名均大小写不敏感（FAT12 8.3 短文件名）。输入 help 可在系统内查看。</span><span class="en">Commands and filenames are case-insensitive (FAT12 8.3 short names). Type help inside the system.</span></p>
+</div>
+<div class="table-wrap reveal">
+<table>
+<thead><tr><th style="width:34%"><span class="zh">命令</span><span class="en">Command</span></th><th><span class="zh">作用</span><span class="en">Description</span></th></tr></thead>
+<tbody>
+<tr><td class="cmd"><code>C:</code> / <code>D:</code></td><td class="desc"><span class="zh">切换到 C 盘或 D 盘</span><span class="en">Switch to C: or D: drive</span></td></tr>
+<tr><td class="cmd"><code>dir</code></td><td class="desc"><span class="zh">列出当前目录的文件与子目录</span><span class="en">List files and subdirectories in the current directory</span></td></tr>
+<tr><td class="cmd"><code><span class="zh">cd &lt;目录&gt;</span><span class="en">cd &lt;dir&gt;</span></code> / <code>cd ..</code></td><td class="desc"><span class="zh">进入子目录 / 返回上一级目录</span><span class="en">Enter a subdirectory / return to parent</span></td></tr>
+<tr><td class="cmd"><code>read</code> / <code><span class="zh">type &lt;文件&gt;</span><span class="en">type &lt;file&gt;</span></code></td><td class="desc"><span class="zh">在屏幕上显示文本文件内容</span><span class="en">Display a text file on screen</span></td></tr>
+<tr><td class="cmd"><code><span class="zh">write &lt;文件&gt; &lt;内容&gt;</span><span class="en">write &lt;file&gt; &lt;text&gt;</span></code></td><td class="desc"><span class="zh">新建或覆盖写入一个文本文件</span><span class="en">Create or overwrite a text file</span></td></tr>
+<tr><td class="cmd"><code>del</code> / <code><span class="zh">erase &lt;文件&gt;</span><span class="en">erase &lt;file&gt;</span></code></td><td class="desc"><span class="zh">删除文件（不删除目录）</span><span class="en">Delete a file (not directories)</span></td></tr>
+<tr><td class="cmd"><code>mkdir</code> / <code><span class="zh">md &lt;目录&gt;</span><span class="en">md &lt;dir&gt;</span></code></td><td class="desc"><span class="zh">新建目录</span><span class="en">Create a directory</span></td></tr>
+<tr><td class="cmd"><code>rd</code> / <code><span class="zh">rmdir &lt;目录&gt;</span><span class="en">rmdir &lt;dir&gt;</span></code><span class="new-pill">v1.3</span></td><td class="desc"><span class="zh">删除</span><span class="en">Delete </span><b><span class="zh">空目录</span><span class="en">empty directories</span></b><span class="zh">；非空、是文件或为当前目录时拒绝并提示</span><span class="en">; refuses non-empty dirs, files, or the current directory</span></td></tr>
+<tr><td class="cmd"><code><span class="zh">echo &lt;文本&gt;</span><span class="en">echo &lt;text&gt;</span></code> / <code>echo.</code></td><td class="desc"><span class="zh">输出文本 / 输出空行；</span><span class="en">Print text / print a blank line; </span><code>&gt;</code> <span class="zh">覆盖写入文件、</span><span class="en"> overwrite a file, </span><code>&gt;&gt;</code> <span class="zh">追加</span><span class="en"> append</span></td></tr>
+<tr><td class="cmd"><code><span class="zh">copy con &lt;文件&gt;</span><span class="en">copy con &lt;file&gt;</span></code></td><td class="desc"><span class="zh">逐行输入文本，在新行按 Ctrl+Z 结束并保存</span><span class="en">Type text line by line; press Ctrl+Z on a new line to finish and save</span></td></tr>
+<tr><td class="cmd"><code><span class="zh">edit &lt;文件&gt;</span><span class="en">edit &lt;file&gt;</span></code><span class="new-pill"><span class="zh">v1.4 鼠标</span><span class="en">v1.4 Mouse</span></span></td><td class="desc"><span class="zh">DOS 风格全屏编辑器：方向键移动、Backspace 删除、Ctrl+S 保存、Ctrl+Q 退出；v1.4 支持鼠标移动与左键点击定位</span><span class="en">DOS-style full-screen editor: arrows move, Backspace deletes, Ctrl+S saves, Ctrl+Q quits; v1.4 adds mouse move and left-click placement</span></td></tr>
+<tr><td class="cmd"><code>run</code> / <code>batch</code> / <code>exec</code> / <code><span class="zh">call &lt;脚本.bat&gt;</span><span class="en">call &lt;script.bat&gt;</span></code><span class="new-pill">v1.3</span></td><td class="desc"><span class="zh">执行 BAT 脚本；v2.2 起支持 &amp;&amp;/||/管道/括号块/for /f 等 CMD 子集语法</span><span class="en">Run a BAT script; since v2.2 it supports CMD-subset syntax such as &amp;&amp;/||/pipes/( ) blocks/for /f</span></td></tr>
+<tr><td class="cmd"><code>demo.bat</code><span class="new-pill">v1.3</span></td><td class="desc"><span class="zh">直接输入脚本名即可运行当前目录下的 .bat</span><span class="en">Type the script name directly to run a .bat in the current directory</span></td></tr>
+<tr><td class="cmd"><code>pause</code><span class="new-pill">v1.3</span></td><td class="desc"><span class="zh">暂停并等待回车，常用于批处理脚本</span><span class="en">Pause and wait for Enter; often used in batch scripts</span></td></tr>
+<tr><td class="cmd"><code>cls</code></td><td class="desc"><span class="zh">清屏</span><span class="en">Clear the screen</span></td></tr>
+<tr><td class="cmd"><code>ver</code></td><td class="desc"><span class="zh">显示 Shell 版本（当前 v2.4）</span><span class="en">Show shell version (currently v2.4)</span></td></tr>
+<tr><td class="cmd"><code>img</code> / <code><span class="zh">view &lt;文件.bmp&gt;</span><span class="en">view &lt;file.bmp&gt;</span></code><span class="new-pill">v2.4</span></td><td class="desc"><span class="zh">切到 1024×768×32 位真彩色显示未压缩 24/32 位 BMP，按任意键回到文本模式</span><span class="en">Switch to a 1024x768x32 true-color mode and show an uncompressed 24/32-bit BMP; any key returns to text mode</span></td></tr>
+<tr><td class="cmd"><code>wget</code> / <code><span class="zh">download &lt;链接&gt; [保存位置]</span><span class="en">download &lt;url&gt; [dest]</span></code><span class="new-pill">v2.3</span></td><td class="desc"><span class="zh">下载 http/https 文件到当前目录或指定盘符与子目录，失败自动重试</span><span class="en">Download an http/https file into the current directory or a chosen drive and folder, retrying on failure</span></td></tr>
+<tr><td class="cmd"><code><span class="zh">cc &lt;文件.C&gt;</span><span class="en">cc &lt;file.C&gt;</span></code><span class="new-pill">v1.8</span></td><td class="desc"><span class="zh">解释运行 C 子集源码；v3.0-dev 起支持数组/指针/结构体/文件 IO 等</span><span class="en">Interpret and run C-subset source; since v3.0-dev it supports arrays, pointers, structs, file IO and more</span></td></tr>
+<tr><td class="cmd"><code><span class="zh">cc -c &lt;文件.C&gt; [输出.BIN]</span><span class="en">cc -c &lt;file.C&gt; [out.BIN]</span></code><span class="new-pill">v3.0-dev</span></td><td class="desc"><span class="zh">编译成 MOSCCBIN 字节码容器（非 x86 机器码/exe，只能在 MiniOS 运行）</span><span class="en">Compile into a MOSCCBIN bytecode container (not x86 machine code or an .exe; runs only on MiniOS)</span></td></tr>
+<tr><td class="cmd"><code><span class="zh">cc &lt;文件.BIN&gt;</span><span class="en">cc &lt;file.BIN&gt;</span></code> / <code><span class="zh">app &lt;文件.BIN&gt;</span><span class="en">app &lt;file.BIN&gt;</span></code><span class="new-pill">v3.0-dev</span></td><td class="desc"><span class="zh">运行编译好的字节码，可脱离源码</span><span class="en">Run compiled bytecode without the source</span></td></tr>
+<tr><td class="cmd"><code>trap</code></td><td class="desc"><span class="zh">触发 int 0x80 异常，验证 IDT 与自动重启流程</span><span class="en">Trigger int 0x80 to verify the IDT and auto-reboot flow</span></td></tr>
+<tr><td class="cmd"><code>exit</code></td><td class="desc"><span class="zh">通过 ACPI S5 关机：扫描 RSDP/FADT/DSDT 解析 _S5 并写 PM1a_CNT（v2.1.2 起；QEMU 与 Hyper-V 第一代均可断电）</span><span class="en">Power off via ACPI S5: scan RSDP/FADT/DSDT for _S5 and write PM1a_CNT (since v2.1.2; powers off on QEMU and Hyper-V Gen1)</span></td></tr>
+<tr><td class="cmd"><code>help</code></td><td class="desc"><span class="zh">显示帮助信息</span><span class="en">Show help</span></td></tr>
+</tbody>
+</table>
+</div>
+<div class="note reveal"><b><span class="zh">关于 BAT（v2.2 起）：</span><span class="en">About BAT (since v2.2):</span></b><span class="zh">这里的</span><span class="en">Here the</span> <code>.bat</code> <span class="zh">是</span><span class="en"> is </span> <b><span class="zh">Windows CMD 常用语法子集解释器</span><span class="en">Windows-CMD common-syntax subset interpreter</span></b><span class="zh">。v2.2 起已支持管道</span><span class="en">. Since v2.2 it supports pipes</span> <code>|</code><span class="zh">、</span><span class="en"> </span><code>&amp;</code> / <code>&amp;&amp;</code> / <code>||</code> <span class="zh">连接符、括号多行块、</span><span class="en">chains, multi-line blocks,</span><code>for /f</code> <span class="zh">与</span><span class="en"> and </span> <code>for /r</code><span class="zh">、</span><span class="en"> </span><code>set /a</code><span class="zh">、</span><span class="en"> </span><code>set /p</code><span class="zh">、延迟扩展</span><span class="en">, no delayed expansion</span> <code>!VAR!</code><span class="zh">、</span><span class="en"> </span><code>%~dp0</code><span class="zh">、</span><span class="en"> </span><code>call</code> <span class="zh">嵌套等。它运行在裸机 MiniOS 上，</span><span class="en">and nesting. It runs on bare-metal MiniOS</span><b><span class="zh">仍不是完整 cmd.exe</span><span class="en">and is still not full cmd.exe</span></b><span class="zh">：不能调用 Windows API / Win32 程序，也不支持部分高级特性（完整的 for 变量修饰符、外部 exe、注册表等）。</span><span class="en">: it cannot call Windows API / Win32 programs, and some advanced features are unsupported (full for-variable modifiers, external exes, the registry and so on).</span><br/></div>
+</div>
 </section>
-
 <!-- ==================== 快速开始 ==================== -->
 <section id="quickstart">
-  <div class="wrap">
-    <div class="section-head reveal">
-      <span class="section-tag">// QUICK START</span>
-      <h2><span class="caret">$</span> 三分钟跑起来</h2>
-      <p>下载压缩包后，QEMU 用户直接用 raw 镜像；Hyper-V 用户用固定大小 VHDX。</p>
-    </div>
-    <div class="qs-grid">
-      <div class="panel reveal">
-        <h3><span class="n">1</span>QEMU 启动（推荐）</h3>
-        <p style="color:var(--muted);font-size:13.5px;margin-bottom:6px">安装 QEMU for Windows 后，在解压目录执行：</p>
-        <div class="codeblock">
-          <button class="copy-btn" data-copy="cmd-qemu">复制</button>
-          <pre><code id="cmd-qemu">qemu-system-i386 -m 64M -drive format=raw,file=build/mini-os.raw,if=ide,index=0</code></pre>
-        </div>
-        <p style="color:var(--muted);font-size:13.5px">Linux / WSL 下也可以 <code>make run</code>；Windows 可直接双击 <code>run-qemu.bat</code>。进入后输入 <code>run demo.bat</code> 即可观看完整演示。</p>
-
-        <h3 style="margin-top:26px"><span class="n">2</span>从源码构建</h3>
-        <p style="color:var(--muted);font-size:13.5px;margin-bottom:6px">Linux / WSL（需 nasm、gcc-multilib、binutils、python3、qemu-utils）：</p>
-        <div class="codeblock">
-          <button class="copy-btn" data-copy="cmd-build-linux">复制</button>
-          <pre><code id="cmd-build-linux">sudo apt install nasm gcc-multilib binutils python3 qemu-utils
+<div class="wrap">
+<div class="section-head reveal">
+<span class="section-tag">// QUICK START</span>
+<h2><span class="caret">$</span> <span class="zh">三分钟跑起来</span><span class="en">Up and running in 3 minutes</span></h2>
+<p><span class="zh">下载压缩包后，QEMU 用户直接用 raw 镜像；Hyper-V 用户用固定大小 VHDX。</span><span class="en">After downloading the archive, QEMU users use the raw image directly; Hyper-V users use the fixed-size VHDX.</span></p>
+</div>
+<div class="qs-grid">
+<div class="panel reveal">
+<h3><span class="n">1</span><span class="zh">QEMU 启动（推荐）</span><span class="en">QEMU boot (recommended)</span></h3>
+<p style="color:var(--muted);font-size:13.5px;margin-bottom:6px"><span class="zh">安装 QEMU for Windows 后，在解压目录执行：</span><span class="en">After installing QEMU for Windows, run this in the extracted folder:</span></p>
+<div class="codeblock">
+<button class="copy-btn" data-copy="cmd-qemu"><span class="zh">复制</span><span class="en">Copy</span></button>
+<pre><code id="cmd-qemu">qemu-system-i386 -m 64M -drive format=raw,file=build/mini-os.raw,if=ide,index=0</code></pre>
+</div>
+<p style="color:var(--muted);font-size:13.5px"><span class="zh">Linux / WSL 下也可以</span><span class="en">On Linux / WSL you can also </span> <code>make run</code><span class="zh">；Windows 可直接双击</span><span class="en">; on Windows just double-click </span> <code>run-qemu.bat</code><span class="zh">。进入后输入</span><span class="en">Once inside, type </span> <code>run demo.bat</code> <span class="zh">即可观看完整演示。</span><span class="en"> to watch the full demo.</span></p>
+<h3 style="margin-top:26px"><span class="n">2</span><span class="zh">从源码构建</span><span class="en">Build from source</span></h3>
+<p style="color:var(--muted);font-size:13.5px;margin-bottom:6px"><span class="zh">Linux / WSL（需 nasm、gcc-multilib、binutils、python3、qemu-utils）：</span><span class="en">Linux / WSL (needs nasm, gcc-multilib, binutils, python3, qemu-utils):</span></p>
+<div class="codeblock">
+<button class="copy-btn" data-copy="cmd-build-linux"><span class="zh">复制</span><span class="en">Copy</span></button>
+<pre><code id="cmd-build-linux">sudo apt install nasm gcc-multilib binutils python3 qemu-utils
 make</code></pre>
-        </div>
-        <p style="color:var(--muted);font-size:13.5px">Windows 安装 NASM、支持 <code>-m32</code> 的 GCC、Python 3 与 QEMU 后运行 <code>build.bat</code>，产物为 <code>build/mini-os.raw</code> 与 <code>build/mini-os.vhdx</code>。</p>
-      </div>
-
-      <div class="panel reveal">
-        <h3><span class="n">3</span>Hyper-V 第一代虚拟机</h3>
-        <ol class="steps">
-          <li>打开 Hyper-V 管理器，选择「新建 → 虚拟机」，名称随意。</li>
-          <li>代数选择 <b>第一代（Generation 1）</b>——本项目使用 BIOS/MBR，不能用第二代 UEFI。</li>
-          <li>内存建议 <b>64 MB 或更高</b>，网络可选择「未连接」。</li>
-          <li>连接虚拟硬盘时选择「使用现有虚拟硬盘」，浏览并选择 <code>build/mini-os.vhdx</code>。</li>
-          <li>在虚拟机设置中确认 IDE 控制器挂载该 VHDX，并设为<b>第一启动设备</b>，然后启动。</li>
-        </ol>
-        <div class="note"><b>磁盘布局：</b>16 MiB raw 镜像中，C: 为 6 MiB FAT12 主分区（LBA 2048），D: 为 6 MiB（LBA 14336），其余为未使用空间。VHDX 内部仍是 MBR + FAT12，无需再转换为 VHD。</div>
-      </div>
-    </div>
-  </div>
+</div>
+<p style="color:var(--muted);font-size:13.5px"><span class="zh">Windows 安装 NASM、支持</span><span class="en">On Windows install NASM, a GCC supporting </span> <code>-m32</code> <span class="zh">的 GCC、Python 3 与 QEMU 后运行</span><span class="en"> and Python 3 and QEMU, then run </span> <code>build.bat</code><span class="zh">，产物为</span><span class="en">; outputs are </span> <code>build/mini-os.raw</code> <span class="zh">与</span><span class="en"> and </span> <code>build/mini-os.vhdx</code><span class="zh">。</span><span class="en"> </span></p>
+</div>
+<div class="panel reveal">
+<h3><span class="n">3</span><span class="zh">Hyper-V 第一代虚拟机</span><span class="en">Hyper-V Generation 1 VM</span></h3>
+<ol class="steps">
+<li><span class="zh">打开 Hyper-V 管理器，选择「新建 → 虚拟机」，名称随意。</span><span class="en">Open Hyper-V Manager, choose New → Virtual Machine; any name works.</span></li>
+<li><span class="zh">代数选择</span><span class="en">For generation choose </span> <b><span class="zh">第一代（Generation 1）</span><span class="en">Generation 1</span></b><span class="zh">——本项目使用 BIOS/MBR，不能用第二代 UEFI。</span><span class="en"> — this project uses BIOS/MBR, not Gen2 UEFI.</span></li>
+<li><span class="zh">内存建议</span><span class="en">Recommended RAM: </span> <b><span class="zh">64 MB 或更高</span><span class="en">64 MB or more</span></b><span class="zh">，网络可选择「未连接」。</span><span class="en">; the network may be left Not connected.</span></li>
+<li><span class="zh">连接虚拟硬盘时选择「使用现有虚拟硬盘」，浏览并选择</span><span class="en">When connecting the virtual disk, choose Use an existing virtual hard disk and browse to </span> <code>build/mini-os.vhdx</code><span class="zh">。</span><span class="en"> </span></li>
+<li><span class="zh">在虚拟机设置中确认 IDE 控制器挂载该 VHDX，并设为</span><span class="en">In VM settings confirm the IDE controller mounts this VHDX and set it as </span><b><span class="zh">第一启动设备</span><span class="en">the first boot device</span></b><span class="zh">，然后启动。</span><span class="en">, then start.</span></li>
+</ol>
+<div class="note"><b><span class="zh">磁盘布局：</span><span class="en">Disk layout: </span></b><span class="zh">16 MiB raw 镜像中，C: 为 6 MiB FAT12 主分区（LBA 2048），D: 为 6 MiB（LBA 14336），其余为未使用空间。VHDX 内部仍是 MBR + FAT12，无需再转换为 VHD。</span><span class="en">In the 16 MiB raw image, C: is a 6 MiB FAT12 primary partition (LBA 2048), D: is 6 MiB (LBA 14336), and the rest is unused. The VHDX is still MBR + FAT12 internally; no VHD conversion is needed.</span></div>
+</div>
+</div>
+</div>
 </section>
-
 <!-- ==================== 下载 / 更新 ==================== -->
 <section id="download">
-  <div class="wrap">
-    <div class="section-head reveal">
-      <span class="section-tag">// DOWNLOAD</span>
-      <h2><span class="caret">$</span> 下载与自动更新</h2>
-      <p>更新包托管在 GitHub Releases；版本清单随官网同源分发（并提供 jsDelivr / raw 备用源与 6 秒超时），国内网络也能较快检查更新。</p>
-    </div>
+<div class="wrap">
+<div class="section-head reveal">
+<span class="section-tag">// DOWNLOAD</span>
+<h2><span class="caret">$</span> <span class="zh">下载与自动更新</span><span class="en">Download &amp; Auto-update</span></h2>
+<p><span class="zh">更新包托管在 GitHub Releases；版本清单随官网同源分发（并提供 jsDelivr / raw 备用源与 6 秒超时），国内网络也能较快检查更新。</span><span class="en">Packages are hosted on GitHub Releases; the manifest is served same-origin with jsDelivr/raw fallbacks and a 6s timeout, so update checks stay fast even on slow networks.</span></p>
+</div>
+<div class="dl-hero reveal">
+<div class="dl-top">
+<span class="dl-ver">v2.4</span>
+<span class="dl-date"><span class="zh">发布于 2026-12-13 · 最新稳定版</span><span class="en">Released 2026-12-13 · latest stable</span></span>
+</div>
+<div class="dl-meta">
+<span><span class="zh">文件大小</span><span class="en">Size </span> <b data-dyn=""><span class="zh">201,668 字节（197.0 KB）</span><span class="en">201,668 bytes (197.0 KB)</span></b></span>
+<span><span class="zh">包含</span><span class="en">Includes </span> <b>vhdx + kernel.bin + README + update.txt</b></span>
+<span><span class="zh">协议</span><span class="en">Channel </span> <b>GitHub Releases</b></span>
+</div>
+<div class="sha-row">
+<span class="lab">SHA256</span>
+<code id="shaText">e5dbbb0388afc4c5c8a2f02b22e6c0ac83ebb5762b30f5474ecf296f3ffbe617</code>
+<button class="copy-btn" data-copy="shaText" style="position:static"><span class="zh">复制</span><span class="en">Copy</span></button>
+</div>
+<div class="dl-actions">
+<a class="btn btn-primary" href="https://github.com/ceshidarui/MiniOS-Update/releases/download/v2.4/mini-os-v2.4.zip" rel="noopener" target="_blank"><span data-dyn=""><span class="zh">↓ 下载 mini-os-v2.4.zip</span><span class="en">↓ Download mini-os-v2.4.zip</span></span></a>
+<a class="btn btn-ghost" href="https://github.com/ceshidarui/MiniOS-Update/releases/tag/v2.4" rel="noopener" target="_blank"><span><span class="zh">Release 页面 / 更新说明</span><span class="en">Release page / Notes</span></span></a>
+<a class="btn btn-ghost" data-mirror="ghfast" href="https://ghfast.top/https://github.com/ceshidarui/MiniOS-Update/releases/download/v2.4/mini-os-v2.4.zip" rel="noopener" target="_blank"><span data-dyn=""><span class="zh">↓ 镜像下载（github.com 打不开时用这个）</span><span class="en">↓ Mirror download (use this if github.com will not open)</span></span></a>
+<a class="btn btn-ghost" data-mirror="pages" href="./mini-os-v2.4.zip"><span data-dyn=""><span class="zh">↓ 本站下载</span><span class="en">↓ Download from this site</span></span></a>
+</div>
+</div>
+<div class="panel reveal" style="margin-top:22px;border-left:3px solid var(--amber)">
+<h3><span class="zh">🧪 开发版 v3.0-dev（尚未发布）</span><span class="en">🧪 v3.0-dev development build (not released)</span></h3>
+<p style="color:var(--muted);font-size:13.5px;margin:0"><span class="zh">cc 解释器大升级（数组 / 指针 / 结构体 / malloc / 文件 IO / 字节码编译）正在开发中，目前</span><span class="en">The cc upgrade (arrays / pointers / structs / malloc / file IO / bytecode compilation) is in development and currently</span><b style="color:var(--amber)"><span class="zh">没有正式 Release、没有下载包，版本号也未定</span><span class="en">has no formal Release, no download package, and an undecided version number</span></b><span class="zh">（正式版可能是 v3.0 或 v3.1）。本页下载区只提供真实存在的最新正式版</span><span class="en">(it may become v3.0 or v3.1). The download area here only offers the latest stable release that really exists,</span> <b style="color:var(--green-soft)">v2.4</b><span class="zh">；开发版的真实运行截图见上方“截图”区，功能细节见更新日志顶部的 v3.0-dev 条目。</span><span class="en">; real dev-build screenshots are in the Screenshots section above, and details are in the v3.0-dev entry at the top of the changelog.</span></p>
 
-    <div class="dl-hero reveal">
-      <div class="dl-top">
-        <span class="dl-ver">v2.4</span>
-        <span class="dl-date">发布于 2026-12-13 · 最新稳定版</span>
-      </div>
-      <div class="dl-meta">
-        <span>文件大小 <b data-dyn>201,668 字节（197.0 KB）</b></span>
-        <span>包含 <b>vhdx + kernel.bin + README + update.txt</b></span>
-        <span>协议 <b>GitHub Releases</b></span>
-      </div>
-      <div class="sha-row">
-        <span class="lab">SHA256</span>
-        <code id="shaText">e5dbbb0388afc4c5c8a2f02b22e6c0ac83ebb5762b30f5474ecf296f3ffbe617</code>
-        <button class="copy-btn" data-copy="shaText" style="position:static">复制</button>
-      </div>
-      <div class="dl-actions">
-        <a class="btn btn-primary" href="https://github.com/ceshidarui/MiniOS-Update/releases/download/v2.4/mini-os-v2.4.zip" target="_blank" rel="noopener"><span data-dyn>↓ 下载 mini-os-v2.4.zip</span></a>
-        <a class="btn btn-ghost" href="https://github.com/ceshidarui/MiniOS-Update/releases/tag/v2.4" target="_blank" rel="noopener"><span>Release 页面 / 更新说明</span></a>
-        <a class="btn btn-ghost" data-mirror="ghfast" href="https://ghfast.top/https://github.com/ceshidarui/MiniOS-Update/releases/download/v2.4/mini-os-v2.4.zip" target="_blank" rel="noopener"><span data-dyn>↓ 镜像下载（github.com 打不开时用这个）</span></a>
-        <a class="btn btn-ghost" data-mirror="pages" href="./mini-os-v2.4.zip"><span data-dyn>↓ 本站下载</span></a>
-      </div>
-    </div>
-
-    <div class="panel reveal" data-i18n-skip style="margin-top:22px;border-left:3px solid var(--amber)">
-      <h3>🧪 开发版 v3.0-dev（尚未发布）</h3>
-      <p style="color:var(--muted);font-size:13.5px;margin:0">cc 解释器大升级（数组 / 指针 / 结构体 / malloc / 文件 IO / 字节码编译）正在开发中，目前<b style="color:var(--amber)">没有正式 Release、没有下载包，版本号也未定</b>（正式版可能是 v3.0 或 v3.1）。本页下载区只提供真实存在的最新正式版 <b style="color:var(--green-soft)">v2.4</b>；开发版的真实运行截图见上方“截图”区，功能细节见更新日志顶部的 v3.0-dev 条目。</p>
-      <p style="color:var(--muted-2);font-size:12.5px;margin:8px 0 0;line-height:1.7">English: The cc upgrade (arrays / pointers / structs / malloc / file I/O / bytecode compilation) is in development. There is NO formal Release or download yet, and the version number is undecided (it may become v3.0 or v3.1). This area only offers the real latest stable v2.4; dev screenshots are in Screenshots and details are in the top v3.0-dev changelog entry.</p>
-    </div>
-
-    <div class="dl-grid">
-      <div class="panel update-card reveal">
-        <h3>🔄 客户端自动检查更新</h3>
-        <p>仓库附带纯 PowerShell 脚本 <code>check-update.ps1</code>，无需 Python、无需登录 GitHub：</p>
-        <ul>
-          <li>清单依次尝试 <code>jsDelivr CDN → raw.githubusercontent → ghproxy</code>，多源回退。</li>
-          <li>下载后校验 SHA256，不一致不会更新本地版本记录。</li>
-          <li><code>-Download</code> 检查并下载；<code>-Auto</code> 用于开机静默检查，有新版弹窗询问。</li>
-        </ul>
-        <div class="codeblock">
-          <button class="copy-btn" data-copy="cmd-check">复制</button>
-          <pre><code id="cmd-check"># 只检查是否有新版本
+</div>
+<div class="dl-grid">
+<div class="panel update-card reveal">
+<h3><span class="zh">🔄 客户端自动检查更新</span><span class="en">🔄 Client auto-update check</span></h3>
+<p><span class="zh">仓库附带纯 PowerShell 脚本</span><span class="en">The repo ships a pure PowerShell script </span> <code>check-update.ps1</code><span class="zh">，无需 Python、无需登录 GitHub：</span><span class="en">; no Python and no GitHub login needed:</span></p>
+<ul>
+<li><span class="zh">清单依次尝试</span><span class="en">The manifest tries in order </span> <code>jsDelivr CDN → raw.githubusercontent → ghproxy</code><span class="zh">，多源回退。</span><span class="en"> with multi-source fallback.</span></li>
+<li><span class="zh">下载后校验 SHA256，不一致不会更新本地版本记录。</span><span class="en">SHA256 is verified after download; a mismatch never updates the local version record.</span></li>
+<li><code>-Download</code> <span class="zh">检查并下载；</span><span class="en"> checks and downloads; </span><code>-Auto</code> <span class="zh">用于开机静默检查，有新版弹窗询问。</span><span class="en"> is for silent boot checks; a popup asks when a new version exists.</span></li>
+</ul>
+<div class="codeblock">
+<button class="copy-btn" data-copy="cmd-check"><span class="zh">复制</span><span class="en">Copy</span></button>
+<pre><code id="cmd-check"><span class="zh"># 只检查是否有新版本
 powershell -ExecutionPolicy Bypass -File .\check-update.ps1
 # 检查并下载
 powershell -ExecutionPolicy Bypass -File .\check-update.ps1 -Download
 # 开机静默：有新版弹窗，无新版不打扰
-powershell -ExecutionPolicy Bypass -File .\check-update.ps1 -Auto</code></pre>
-        </div>
-      </div>
-      <div class="panel update-card reveal">
-        <h3>📦 包内容说明</h3>
-        <ul>
-          <li><code>src/</code>：全部 NASM 汇编与 freestanding C 源码、链接脚本。</li>
-          <li><code>tools/</code>：FAT12 镜像生成、镜像组装与 QEMU 自动化冒烟测试脚本。</li>
-          <li><code>build/mini-os.raw</code>：16 MiB 原始硬盘镜像，QEMU 直接使用。</li>
-          <li><code>build/mini-os.vhdx</code>：固定大小 VHDX，供 Hyper-V 第一代导入。</li>
-          <li><code>README.md</code>：完整构建、运行与磁盘布局文档。</li>
-        </ul>
-        <div class="old-rel">历史版本（均为 GitHub Releases 中真实存在的 tag）：
-          <a href="https://github.com/ceshidarui/MiniOS-Update/releases/tag/v2.4" target="_blank" rel="noopener">v2.4</a>
-          <a href="https://github.com/ceshidarui/MiniOS-Update/releases/tag/v2.3" target="_blank" rel="noopener">v2.3</a>
-          <a href="https://github.com/ceshidarui/MiniOS-Update/releases/tag/v2.2" target="_blank" rel="noopener">v2.2</a>
-          <a href="https://github.com/ceshidarui/MiniOS-Update/releases/tag/v2.1.2" target="_blank" rel="noopener">v2.1.2</a>
-          <a href="https://github.com/ceshidarui/MiniOS-Update/releases/tag/v2.1.1" target="_blank" rel="noopener">v2.1.1</a>
-          <a href="https://github.com/ceshidarui/MiniOS-Update/releases/tag/v2.0.1" target="_blank" rel="noopener">v2.0.1</a>
-          <a href="https://github.com/ceshidarui/MiniOS-Update/releases/tag/v2.0" target="_blank" rel="noopener">v2.0</a>
-          <a href="https://github.com/ceshidarui/MiniOS-Update/releases/tag/v1.9.2" target="_blank" rel="noopener">v1.9.2</a>
-          <a href="https://github.com/ceshidarui/MiniOS-Update/releases/tag/v1.9.1" target="_blank" rel="noopener">v1.9.1</a>
-          <a href="https://github.com/ceshidarui/MiniOS-Update/releases/tag/v1.9" target="_blank" rel="noopener">v1.9</a>
-          <a href="https://github.com/ceshidarui/MiniOS-Update/releases/tag/v1.8" target="_blank" rel="noopener">v1.8</a>
-          <a href="https://github.com/ceshidarui/MiniOS-Update/releases/tag/v1.7" target="_blank" rel="noopener">v1.7</a>
-          <a href="https://github.com/ceshidarui/MiniOS-Update/releases/tag/v1.6" target="_blank" rel="noopener">v1.6</a>
-          <a href="https://github.com/ceshidarui/MiniOS-Update/releases/tag/v1.4" target="_blank" rel="noopener">v1.4</a>
-          <a href="https://github.com/ceshidarui/MiniOS-Update/releases/tag/v1.3" target="_blank" rel="noopener">v1.3</a>
-          <a href="https://github.com/ceshidarui/MiniOS-Update/releases/tag/v1.2" target="_blank" rel="noopener">v1.2</a>
-        </div>
-      </div>
-    </div>
-  </div>
+powershell -ExecutionPolicy Bypass -File .\check-update.ps1 -Auto</span><span class="en"># check for a new version only
+powershell -ExecutionPolicy Bypass -File .\check-update.ps1
+# check and download
+powershell -ExecutionPolicy Bypass -File .\check-update.ps1 -Download
+# silent at boot: prompt only when a new build exists
+powershell -ExecutionPolicy Bypass -File .\check-update.ps1 -Auto</span></code></pre>
+</div>
+</div>
+<div class="panel update-card reveal">
+<h3><span class="zh">📦 包内容说明</span><span class="en">📦 Package contents</span></h3>
+<ul>
+<li><code>src/</code><span class="zh">：全部 NASM 汇编与 freestanding C 源码、链接脚本。</span><span class="en">: all NASM assembly and freestanding C sources plus linker scripts.</span></li>
+<li><code>tools/</code><span class="zh">：FAT12 镜像生成、镜像组装与 QEMU 自动化冒烟测试脚本。</span><span class="en">: FAT12 image generation, image assembly and automated QEMU smoke-test scripts.</span></li>
+<li><code>build/mini-os.raw</code><span class="zh">：16 MiB 原始硬盘镜像，QEMU 直接使用。</span><span class="en">: 16 MiB raw disk image, used directly by QEMU.</span></li>
+<li><code>build/mini-os.vhdx</code><span class="zh">：固定大小 VHDX，供 Hyper-V 第一代导入。</span><span class="en">: fixed-size VHDX for Hyper-V Generation 1 import.</span></li>
+<li><code>README.md</code><span class="zh">：完整构建、运行与磁盘布局文档。</span><span class="en">: full build, run and disk-layout documentation.</span></li>
+</ul>
+<div class="old-rel"><span class="zh">历史版本（均为 GitHub Releases 中真实存在的 tag）：</span><span class="en">Older releases (all real tags on GitHub Releases):</span>
+          <a href="https://github.com/ceshidarui/MiniOS-Update/releases/tag/v2.4" rel="noopener" target="_blank">v2.4</a>
+<a href="https://github.com/ceshidarui/MiniOS-Update/releases/tag/v2.3" rel="noopener" target="_blank">v2.3</a>
+<a href="https://github.com/ceshidarui/MiniOS-Update/releases/tag/v2.2" rel="noopener" target="_blank">v2.2</a>
+<a href="https://github.com/ceshidarui/MiniOS-Update/releases/tag/v2.1.2" rel="noopener" target="_blank">v2.1.2</a>
+<a href="https://github.com/ceshidarui/MiniOS-Update/releases/tag/v2.1.1" rel="noopener" target="_blank">v2.1.1</a>
+<a href="https://github.com/ceshidarui/MiniOS-Update/releases/tag/v2.0.1" rel="noopener" target="_blank">v2.0.1</a>
+<a href="https://github.com/ceshidarui/MiniOS-Update/releases/tag/v2.0" rel="noopener" target="_blank">v2.0</a>
+<a href="https://github.com/ceshidarui/MiniOS-Update/releases/tag/v1.9.2" rel="noopener" target="_blank">v1.9.2</a>
+<a href="https://github.com/ceshidarui/MiniOS-Update/releases/tag/v1.9.1" rel="noopener" target="_blank">v1.9.1</a>
+<a href="https://github.com/ceshidarui/MiniOS-Update/releases/tag/v1.9" rel="noopener" target="_blank">v1.9</a>
+<a href="https://github.com/ceshidarui/MiniOS-Update/releases/tag/v1.8" rel="noopener" target="_blank">v1.8</a>
+<a href="https://github.com/ceshidarui/MiniOS-Update/releases/tag/v1.7" rel="noopener" target="_blank">v1.7</a>
+<a href="https://github.com/ceshidarui/MiniOS-Update/releases/tag/v1.6" rel="noopener" target="_blank">v1.6</a>
+<a href="https://github.com/ceshidarui/MiniOS-Update/releases/tag/v1.4" rel="noopener" target="_blank">v1.4</a>
+<a href="https://github.com/ceshidarui/MiniOS-Update/releases/tag/v1.3" rel="noopener" target="_blank">v1.3</a>
+<a href="https://github.com/ceshidarui/MiniOS-Update/releases/tag/v1.2" rel="noopener" target="_blank">v1.2</a>
+</div>
+</div>
+</div>
+</div>
 </section>
-
 <!-- ==================== 更新日志 ==================== -->
 <section id="changelog">
-  <div class="wrap">
-    <div class="section-head reveal">
-      <span class="section-tag">// CHANGELOG</span>
-      <h2><span class="caret">$</span> 更新日志</h2>
-    </div>
-    <p style="color:var(--muted-2);font-size:12.5px;margin:-14px 0 22px">v2.0 起提供中英文双语说明；更早的历史更新日志暂仅中文。 / Bilingual notes from v2.0; older entries are Chinese-only for now.</p>
-    <div class="timeline">
-      <div class="tl-item reveal" data-i18n-skip>
-        <div class="tl-head"><span class="tl-ver" style="color:var(--amber)">v3.0-dev</span><span class="tl-date">开发中 · 尚未发布 · 无下载包 · 版本号未定（可能为 v3.0 或 v3.1）/ unreleased dev preview</span></div>
-        <ul>
-          <li><b>这是什么</b>：在 v2.4 基础上集中升级 <code>cc</code> C 子集解释器与外部应用加载器，并把内核搬到 1 MB 以上（链接 0x100000，应用装载区 0x340000），给后续功能留出空间。</li>
-          <li><b>cc 语言能力</b>：double 与 int 统一值模型；一维 / 多维 / 变长数组与初始化列表；指针、多级指针、数组名退化；嵌套结构体、<code>-&gt;</code>、结构体传参/返回；malloc/free/calloc/realloc；typedef、enum、union、位域、函数指针；do-while、switch、字符常量、unsigned、对象式 #define；字符串/内存/转换/随机/格式化库；FAT12 文件 IO（fopen/fread/fwrite/fseek 等）；printf 扩展 <code>%u %o %e %g %ld %p</code> 与真正的 1 字节 char 模型；内置 stdio/string/stdlib 等兜底头文件。</li>
-          <li><b>编译成字节码</b>：<code>cc -c X.C X.BIN</code> 生成 <code>MOSCCBIN</code> 魔数开头的 MiniOS 专用字节码容器，之后用 <code>cc X.BIN</code> 或 <code>app X.BIN</code> 脱离源码运行。<b>它不是 x86 机器码、不是 Windows .exe，不能在 MiniOS 以外运行</b>；原生机器码后端不在本版范围。</li>
-          <li><b>本轮找茬修复（14 项，均先在 QEMU 复现再修再回归）</b>：数组名未退化为指针导致按 4 字节跳步、memmove 重叠拷贝算错；<code>fopen("a")</code> 追加模式误清空旧文件；<code>INT_MIN/-1</code>、<code>INT_MIN%-1</code> 触发 idiv 溢出导致裸机重启；负数宽度对齐、<code>%.3s</code> 精度、<code>%g</code> 有效数字语义、<code>%.0g</code>、<code>%f</code> 零精度多余小数点、INT_MIN 取负 UB；strchr/puts 不认字面量与 char 数组；字符串表满检查；扩容后快照超过 112 KB 缓冲导致字节码闭环失效（改为只序列化实际表项的动态长度，快照版本升到 2）。18 个预置示例全量回归 bad=0。</li>
-          <li><b>已知限制（节选）</b>：字面量按 32 位有符号整数解析、不支持 u/U 后缀；函数指针不记录返回类型；位域仅支持 int；结构体字段按 4 字节对齐；<code>%-</code> 左对齐暂未生效；写模式下 fseek 不支持随机定位；旧版 v1 字节码会被拒绝，需用当前版本重新 <code>cc -c</code>。完整清单见仓库 <code>mini-os/docs/release-notes-3.0-dev.md</code>（若该文件随源码发布）。</li>
-          <li style="color:var(--green-soft);margin-top:6px"><b>English:</b> v3.0-dev is an unreleased development preview (no download, version number TBD). It moves the kernel above 1 MB, adds an external app loader, and greatly expands the cc C-subset interpreter (double, arrays, pointers, structs, malloc, multi-dim arrays, initializers, typedef/enum/union/bitfields/function pointers, string/memory libs, FAT12 file I/O, more printf specifiers, 1-byte char). <code>cc -c</code> emits a MiniOS-only MOSCCBIN bytecode container runnable via <code>cc</code>/<code>app</code> — it is NOT native x86 code or a .exe. Fourteen real bugs found by boundary testing were fixed and 18 sample programs regress clean. See the status section for limits.</li>
-        </ul>
-      </div>
+<div class="wrap">
+<div class="section-head reveal">
+<span class="section-tag">// CHANGELOG</span>
+<h2><span class="caret">$</span> <span class="zh">更新日志</span><span class="en">Changelog</span></h2>
+</div>
+<p style="color:var(--muted-2);font-size:12.5px;margin:-14px 0 22px"><span class="zh">v2.0 起提供中英文双语说明；更早的历史更新日志暂仅中文。</span><span class="en">Bilingual notes from v2.0 onward; older changelog entries are Chinese-only for now.</span></p>
+<div class="timeline">
+<div class="tl-item reveal">
+<div class="tl-head"><span class="tl-ver" style="color:var(--amber)">v3.0-dev</span><span class="tl-date"><span class="zh">开发中 · 尚未发布 · 无下载包 · 版本号未定（可能为 v3.0 或 v3.1）/ unreleased dev preview</span><span class="en">In development · not released · no download package · version number undecided (may be v3.0 or v3.1)</span></span></div>
+<ul>
+<li><b><span class="zh">这是什么</span><span class="en">What this is</span></b><span class="zh">：在 v2.4 基础上集中升级</span><span class="en">: a focused upgrade over v2.4 of the</span> <code>cc</code> <span class="zh">C 子集解释器与外部应用加载器，并把内核搬到 1 MB 以上（链接 0x100000，应用装载区 0x340000），给后续功能留出空间。</span><span class="en">C-subset interpreter and the external app loader, with the kernel moved above 1 MB (linked at 0x100000, app load area at 0x340000) to leave room for later work.</span></li>
+<li><b><span class="zh">cc 语言能力</span><span class="en">cc language capabilities</span></b><span class="zh">：double 与 int 统一值模型；一维 / 多维 / 变长数组与初始化列表；指针、多级指针、数组名退化；嵌套结构体、</span><span class="en">: a unified double/int value model; 1D / multi-dimensional / variable-length arrays and initializers; pointers, multi-level pointers and array-name decay; nested structs,</span><code>-&gt;</code><span class="zh">、结构体传参/返回；malloc/free/calloc/realloc；typedef、enum、union、位域、函数指针；do-while、switch、字符常量、unsigned、对象式 #define；字符串/内存/转换/随机/格式化库；FAT12 文件 IO（fopen/fread/fwrite/fseek 等）；printf 扩展</span><span class="en">, struct arguments and returns; malloc/free/calloc/realloc; typedef, enum, union, bitfields and function pointers; do-while, switch, character constants, unsigned and object-like #define; string/memory/conversion/random/format libraries; FAT12 file IO (fopen/fread/fwrite/fseek and more); extended printf</span> <code>%u %o %e %g %ld %p</code> <span class="zh">与真正的 1 字节 char 模型；内置 stdio/string/stdlib 等兜底头文件。</span><span class="en">and a real 1-byte char model; built-in fallback headers such as stdio/string/stdlib.</span></li>
+<li><b><span class="zh">编译成字节码</span><span class="en">Compiling to bytecode</span></b><span class="zh">：</span><span class="en"> </span><code>cc -c X.C X.BIN</code> <span class="zh">生成</span><span class="en">produces</span> <code>MOSCCBIN</code> <span class="zh">魔数开头的 MiniOS 专用字节码容器，之后用</span><span class="en">a MiniOS-only bytecode container starting with the magic number, later run with</span> <code>cc X.BIN</code> <span class="zh">或</span><span class="en">or</span> <code>app X.BIN</code> <span class="zh">脱离源码运行。</span><span class="en">without the source.</span><b><span class="zh">它不是 x86 机器码、不是 Windows .exe，不能在 MiniOS 以外运行</span><span class="en">It is not x86 machine code and not a Windows .exe, and cannot run outside MiniOS</span></b><span class="zh">；原生机器码后端不在本版范围。</span><span class="en">; a native machine-code backend is out of scope for this version.</span></li>
+<li><b><span class="zh">本轮找茬修复（14 项，均先在 QEMU 复现再修再回归）</span><span class="en">Bugs found and fixed this round (14, each reproduced in QEMU first, then fixed, then regressed)</span></b><span class="zh">：数组名未退化为指针导致按 4 字节跳步、memmove 重叠拷贝算错；</span><span class="en">: array names that failed to decay to pointers stepped by 4 bytes, and overlapping memmove was miscomputed;</span><code>fopen("a")</code> <span class="zh">追加模式误清空旧文件；</span><span class="en">append mode wiped the existing file;</span><code>INT_MIN/-1</code><span class="zh">、</span><span class="en"> </span><code>INT_MIN%-1</code> <span class="zh">触发 idiv 溢出导致裸机重启；负数宽度对齐、</span><span class="en">triggered an idiv overflow that rebooted the bare machine; negative field widths,</span><code>%.3s</code> <span class="zh">精度、</span><span class="en">precision,</span><code>%g</code> <span class="zh">有效数字语义、</span><span class="en">significant-digit semantics,</span><code>%.0g</code><span class="zh">、</span><span class="en"> </span><code>%f</code> <span class="zh">零精度多余小数点、INT_MIN 取负 UB；strchr/puts 不认字面量与 char 数组；字符串表满检查；扩容后快照超过 112 KB 缓冲导致字节码闭环失效（改为只序列化实际表项的动态长度，快照版本升到 2）。18 个预置示例全量回归 bad=0。</span><span class="en">a stray decimal point at zero precision, and INT_MIN negation UB; strchr/puts did not accept literals or char arrays; the string table lacked a full check; and after growth a snapshot over the 112 KB buffer broke the bytecode loop (it now serializes only live table entries, snapshot version 2). All 18 bundled samples regress with bad=0.</span></li>
+<li><b><span class="zh">已知限制（节选）</span><span class="en">Known limits (excerpt)</span></b><span class="zh">：字面量按 32 位有符号整数解析、不支持 u/U 后缀；函数指针不记录返回类型；位域仅支持 int；结构体字段按 4 字节对齐；</span><span class="en">: literals parse as 32-bit signed integers with no u/U suffix; function pointers do not record the return type; bitfields support int only; struct fields are 4-byte aligned;</span><code>%-</code> <span class="zh">左对齐暂未生效；写模式下 fseek 不支持随机定位；旧版 v1 字节码会被拒绝，需用当前版本重新</span><span class="en">left alignment has no effect yet; fseek cannot seek randomly in write mode; v1 bytecode is rejected and must be recompiled with the current</span> <code>cc -c</code><span class="zh">。完整清单见仓库</span><span class="en">. The full list is in the repository at</span> <code>mini-os/docs/release-notes-3.0-dev.md</code><span class="zh">（若该文件随源码发布）。</span><span class="en">(if that file ships with the source).</span></li>
 
-      <div class="tl-item reveal" data-i18n-skip>
-        <div class="tl-head"><span class="tl-ver">v2.4</span><span class="tl-date">2026-12-13 · 看图 img：1024×768 真彩色 / image viewer on a linear framebuffer</span></div>
-        <ul>
-          <li><b>新增 <code>img</code> / <code>view &lt;文件.bmp&gt;</code></b>：屏幕切到 1024×768×32 位真彩色线性帧缓冲，BMP 等比缩放居中显示，按任意键回到文本模式。</li>
-          <li><b>不调用 BIOS</b>：先用 PCI 配置空间找到 VGA 设备、读出 BAR0 当帧缓冲地址，再用 Bochs/QEMU 的 VBE 寄存器（I/O 端口 0x1CE/0x1CF）写分辨率与色深，切模式就是几条 out 指令，32 位内核一次实模式往返都不做。</li>
-          <li><b>BMP 解析</b>：只认未压缩 24/32 位，自底向上与负高度（自顶向下）都支持，行按 4 字节对齐；文件按 4 KB 滑动窗口流式读取，不会整张读进内存。</li>
-          <li><b>回文本模式是真的恢复</b>：重新编程 80×25 文本模式的寄存器组，再把备份的 4 KB 文本缓冲区写回 0xB8000，光标位置也一并还原，不用清屏重画。</li>
-          <li><b>验证</b>：QEMU <code>-vga std</code> 下切到 1024×768、四象限颜色全部正确、按键后回到 720×400 文本模式；BAT 47 项与 20 项、下载 11 项回归全 PASS。</li>
-          <li><b>限制</b>：这套接口是 Bochs/QEMU 的扩展，没有它的模拟显卡（部分虚拟化平台自带显卡）上 <code>img</code> 会明确提示不支持。</li>
-          <li style="color:var(--green-soft);margin-top:6px"><b>English:</b> <code>img FILE.BMP</code> switches to a 1024×768×32 linear framebuffer, scales the bitmap to fit and waits for a key. No BIOS call at all: the framebuffer address comes from the VGA device's PCI BAR0 and the mode is set through the Bochs/QEMU VBE registers (ports 0x1CE/0x1CF). Uncompressed 24/32 bpp BMP is supported, including top-down ones, read through a 4 KB sliding window. Going back reprogrammes the 80×25 text register set and restores the saved text buffer and cursor.</li>
-        </ul>
-      </div>
+</ul>
+</div>
+<div class="tl-item reveal">
+<div class="tl-head"><span class="tl-ver">v2.4</span><span class="tl-date"><span class="zh">2026-12-13 · 看图 img：1024×768 真彩色 / image viewer on a linear framebuffer</span><span class="en">2026-12-13 · Image viewer img: 1024x768 true color</span></span></div>
+<ul>
+<li><b><span class="zh">新增</span><span class="en">Added </span> <code>img</code> / <code><span class="zh">view &lt;文件.bmp&gt;</span><span class="en">view &lt;file.bmp&gt;</span></code></b><span class="zh">：屏幕切到 1024×768×32 位真彩色线性帧缓冲，BMP 等比缩放居中显示，按任意键回到文本模式。</span><span class="en">: the screen switches to a 1024x768x32 true-color linear framebuffer, the BMP is scaled to fit and centered, and any key returns to text mode.</span></li>
+<li><b><span class="zh">不调用 BIOS</span><span class="en">No BIOS calls</span></b><span class="zh">：先用 PCI 配置空间找到 VGA 设备、读出 BAR0 当帧缓冲地址，再用 Bochs/QEMU 的 VBE 寄存器（I/O 端口 0x1CE/0x1CF）写分辨率与色深，切模式就是几条 out 指令，32 位内核一次实模式往返都不做。</span><span class="en">: the VGA device is found through PCI configuration space, its BAR0 is read as the framebuffer address, and the Bochs/QEMU VBE registers (I/O ports 0x1CE/0x1CF) set resolution and color depth, so switching modes is a few out instructions with no real-mode round trip from the 32-bit kernel.</span></li>
+<li><b><span class="zh">BMP 解析</span><span class="en">BMP parsing</span></b><span class="zh">：只认未压缩 24/32 位，自底向上与负高度（自顶向下）都支持，行按 4 字节对齐；文件按 4 KB 滑动窗口流式读取，不会整张读进内存。</span><span class="en">: only uncompressed 24/32-bit is accepted, both bottom-up and negative-height (top-down) layouts are supported, rows are 4-byte aligned, and the file is streamed through a 4 KB sliding window so it never has to be read fully into memory.</span></li>
+<li><b><span class="zh">回文本模式是真的恢复</span><span class="en">Returning to text mode is a real restore</span></b><span class="zh">：重新编程 80×25 文本模式的寄存器组，再把备份的 4 KB 文本缓冲区写回 0xB8000，光标位置也一并还原，不用清屏重画。</span><span class="en">: the 80x25 text-mode register set is reprogrammed, then the saved 4 KB text buffer is written back to 0xB8000 together with the cursor position, with no clear-and-redraw.</span></li>
+<li><b><span class="zh">验证</span><span class="en">Verified</span></b><span class="zh">：QEMU</span><span class="en">: QEMU</span> <code>-vga std</code> <span class="zh">下切到 1024×768、四象限颜色全部正确、按键后回到 720×400 文本模式；BAT 47 项与 20 项、下载 11 项回归全 PASS。</span><span class="en">switched to 1024x768, all four quadrant colors came out correct, and a key press returned to 720x400 text mode; the BAT 47 and 20 checks and the 11 download checks all PASS.</span></li>
+<li><b><span class="zh">限制</span><span class="en">Limits</span></b><span class="zh">：这套接口是 Bochs/QEMU 的扩展，没有它的模拟显卡（部分虚拟化平台自带显卡）上</span><span class="en">: this interface is a Bochs/QEMU extension, so on hardware without that emulated display adapter (some virtualization platforms ship their own)</span> <code>img</code> <span class="zh">会明确提示不支持。</span><span class="en">explicitly reports that it is unsupported.</span></li>
 
-      <div class="tl-item reveal" data-i18n-skip>
-        <div class="tl-head"><span class="tl-ver">v2.3</span><span class="tl-date">2026-12-13 · 直链下载 wget / direct-link downloader + TCP window fix</span></div>
-        <ul>
-          <li><b>新增 wget / download</b>：<code>wget &lt;链接&gt; [保存位置]</code> 支持 http 与 https，边下边写盘（512 字节一段直接落盘），不占内存。</li>
-          <li><b>兼容性</b>：3xx 跳转（http 跳 https 也认）、<code>Content-Length</code> 与 chunked 传输都处理；保存位置可带盘符与子目录，不写就用链接最后一段当文件名。</li>
-          <li><b>失败处理</b>：出错会删掉半截文件（404 不留残留），最多从头重试 3 次。</li>
-          <li><b>顺手修了 TCP 的老 bug</b>：接收缓冲写满后从不补发窗口通告，对端收到零窗口就再也不发数据，表现为“下到 8 KB 左右卡住、20 秒后超时”；现在每读走一段立刻 ACK 新窗口。</li>
-          <li><b>验证</b>：GitHub raw 的 128 字节与 10 KB 文件、子目录、D: 盘、404、301 跳转共 11 项断言全 PASS。</li>
-          <li style="color:var(--green-soft);margin-top:6px"><b>English:</b> <code>wget URL [DEST]</code> streams http/https downloads straight to disk in 512-byte chunks, follows 3xx redirects, handles Content-Length and chunked bodies, deletes partial files and retries up to three times. The old TCP bug where a full receive buffer never re-advertised its window (downloads stalling around 8 KB) is fixed.</li>
-        </ul>
-      </div>
+</ul>
+</div>
+<div class="tl-item reveal">
+<div class="tl-head"><span class="tl-ver">v2.3</span><span class="tl-date"><span class="zh">2026-12-13 · 直链下载 wget / direct-link downloader + TCP window fix</span><span class="en">2026-12-13 · Direct-link download wget / direct-link downloader + TCP window fix</span></span></div>
+<ul>
+<li><b><span class="zh">新增 wget / download</span><span class="en">Added wget / download</span></b><span class="zh">：</span><span class="en"> </span><code><span class="zh">wget &lt;链接&gt; [保存位置]</span><span class="en">wget &lt;url&gt; [dest]</span></code> <span class="zh">支持 http 与 https，边下边写盘（512 字节一段直接落盘），不占内存。</span><span class="en">supports http and https, writes to disk as it downloads (512-byte chunks straight to disk) and uses no extra memory.</span></li>
+<li><b><span class="zh">兼容性</span><span class="en">Compatibility</span></b><span class="zh">：3xx 跳转（http 跳 https 也认）、</span><span class="en">: 3xx redirects (including http to https),</span><code>Content-Length</code> <span class="zh">与 chunked 传输都处理；保存位置可带盘符与子目录，不写就用链接最后一段当文件名。</span><span class="en">and chunked transfer are all handled; the destination may include a drive and subdirectory, and without one the last path segment becomes the filename.</span></li>
+<li><b><span class="zh">失败处理</span><span class="en">Failure handling</span></b><span class="zh">：出错会删掉半截文件（404 不留残留），最多从头重试 3 次。</span><span class="en">: on error the partial file is deleted (no leftovers after a 404), and it retries from the start up to 3 times.</span></li>
+<li><b><span class="zh">顺手修了 TCP 的老 bug</span><span class="en">Also fixed an old TCP bug</span></b><span class="zh">：接收缓冲写满后从不补发窗口通告，对端收到零窗口就再也不发数据，表现为“下到 8 KB 左右卡住、20 秒后超时”；现在每读走一段立刻 ACK 新窗口。</span><span class="en">: once the receive buffer filled, the window was never re-advertised, so the peer saw a zero window and stopped sending, which showed up as stalling around 8 KB and timing out after 20 seconds; now every consumed chunk immediately ACKs a new window.</span></li>
+<li><b><span class="zh">验证</span><span class="en">Verified</span></b><span class="zh">：GitHub raw 的 128 字节与 10 KB 文件、子目录、D: 盘、404、301 跳转共 11 项断言全 PASS。</span><span class="en">: 128-byte and 10 KB files from GitHub raw, a subdirectory, the D: drive, a 404 and a 301 redirect, 11 assertions all PASS.</span></li>
 
-      <div class="tl-item reveal" data-i18n-skip>
-        <div class="tl-head"><span class="tl-ver">v2.2</span><span class="tl-date">2026-12-13 · BAT 补齐管道/连接符/括号块/for /f / full CMD-style chains, pipes &amp; blocks</span></div>
-        <ul>
-          <li><b>补齐“整句”语法</b>：以前一行只能是一条命令，现在 <code>&amp;</code>（都执行）、<code>&amp;&amp;</code>（左成功才执行）、<code>||</code>（左失败才执行）严格从左到右求值，所以 <code>A &amp;&amp; B || C</code> 在 A 失败时会正确走到 C。</li>
-          <li><b>管道 + 内置过滤器</b>：新增输出捕获层，先把左边命令的屏幕输出截进内存（8 KB），再喂给右边。<code>find</code>（<code>/i /v /c /n</code>）、<code>findstr</code>、<code>sort</code>（<code>/r</code>）、<code>more</code> 都是内核自带命令，不调任何外部 exe，既能接管道也能直接读文件。</li>
-          <li><b>括号多行块与 else</b>：<code>if ... ( ... ) else ( ... )</code>、<code>for ... do ( ... )</code> 可以真正换行写，块内每一行按顺序执行（换行现在是语句分隔符）。</li>
-          <li><b>for /f 与 for /r</b>：<code>for /f</code> 支持 <code>delims=</code>/<code>tokens=</code>（多变量）/<code>skip=</code>/<code>eol=</code>/<code>usebackq</code>，来源可以是 <code>'命令'</code>、反引号命令、<code>"文本"</code> 或文件名；<code>for /r</code> 递归遍历目录（3 层深、最多 48 项）。</li>
-          <li><b>set /a、set /p、延迟扩展</b>：<code>set /a</code> 有递归下降求值器（<code>+ - * / %</code>、括号、<code>0x</code> 十六进制、变量名、逗号连续赋值）；<code>set /p</code> 读一行输入；<code>setlocal EnableDelayedExpansion</code> 之后 <code>!VAR!</code> 在执行时取值，能写 <code>set /a N=!N!+1</code>。</li>
-          <li><b>退出状态接线</b>：<code>type</code>/<code>del</code>/<code>ren</code>/<code>rd</code>/<code>md</code>/<code>copy</code>/<code>cc</code>/<code>run</code>/<code>ping</code> 等失败都会置 errorlevel，<code>A &amp;&amp; B || C</code> 和 <code>if errorlevel</code> 按真实结果走；<code>exit /b N</code> 的 N 交给调用方，成功命令不再抹掉上一次的状态。</li>
-          <li><b>验证</b>：原有 BAT 回归 47 项断言全 PASS；新增 <code>tools/qemu_bat22_test.py</code> 再断言 20 项（含提示符下直接敲管道和连接符）；<code>exit</code> 在 QEMU 上仍然正常断电。自更新依旧只写内核区，用户文件逐字节不动。</li>
-          <li style="color:var(--green-soft);margin-top:6px"><b>English:</b> one line is no longer limited to one command. <code>&amp;</code>/<code>&amp;&amp;</code>/<code>||</code> evaluate strictly left to right, so <code>A &amp;&amp; B || C</code> still reaches C when A fails. A new capture layer buffers a command's screen output in RAM so <code>|</code> can feed built-in <code>find</code>/<code>findstr</code>/<code>sort</code>/<code>more</code> filters (no external exe). Multi-line <code>( )</code> blocks and <code>if ... else</code> work, <code>for /f</code> handles <code>delims</code>/<code>tokens</code>/<code>skip</code>/<code>eol</code>/<code>usebackq</code> with command, string or file sources, <code>for /r</code> recurses, and <code>set /a</code>, <code>set /p</code> and <code>!VAR!</code> delayed expansion are in. Exit statuses are wired through, so <code>&amp;&amp;</code>, <code>||</code> and <code>if errorlevel</code> behave. 47 existing BAT assertions still pass, plus 20 new ones, and <code>exit</code> still powers the machine off.</li>
-        </ul>
-      </div>
+</ul>
+</div>
+<div class="tl-item reveal">
+<div class="tl-head"><span class="tl-ver">v2.2</span><span class="tl-date"><span class="zh">2026-12-13 · BAT 补齐管道/连接符/括号块/for /f / full CMD-style chains, pipes &amp; blocks</span><span class="en">2026-12-13 · BAT pipelines/chains/blocks/for /f</span></span></div>
+<ul>
+<li><b><span class="zh">补齐“整句”语法</span><span class="en">Full single-line syntax</span></b><span class="zh">：以前一行只能是一条命令，现在</span><span class="en">: previously one line could hold only one command; now</span> <code>&amp;</code><span class="zh">（都执行）、</span><span class="en">(run both),</span><code>&amp;&amp;</code><span class="zh">（左成功才执行）、</span><span class="en">(run right only if left succeeded) and</span><code>||</code><span class="zh">（左失败才执行）严格从左到右求值，所以</span><span class="en">(run right only if left failed) evaluate strictly left to right, so</span> <code>A &amp;&amp; B || C</code> <span class="zh">在 A 失败时会正确走到 C。</span><span class="en">correctly reaches C when A fails.</span></li>
+<li><b><span class="zh">管道 + 内置过滤器</span><span class="en">Pipes + built-in filters</span></b><span class="zh">：新增输出捕获层，先把左边命令的屏幕输出截进内存（8 KB），再喂给右边。</span><span class="en">: a new output-capture layer buffers the left command screen output in memory (8 KB) and feeds it to the right side.</span><code>find</code><span class="zh">（</span><span class="en"> </span><code>/i /v /c /n</code><span class="zh">）、</span><span class="en"> </span><code>findstr</code><span class="zh">、</span><span class="en"> </span><code>sort</code><span class="zh">（</span><span class="en"> </span><code>/r</code><span class="zh">）、</span><span class="en"> </span><code>more</code> <span class="zh">都是内核自带命令，不调任何外部 exe，既能接管道也能直接读文件。</span><span class="en">are all built-in kernel commands that need no external exe, and they can both take a pipe and read a file directly.</span></li>
+<li><b><span class="zh">括号多行块与 else</span><span class="en">Multi-line blocks and else</span></b><span class="zh">：</span><span class="en"> </span><code>if ... ( ... ) else ( ... )</code><span class="zh">、</span><span class="en"> </span><code>for ... do ( ... )</code> <span class="zh">可以真正换行写，块内每一行按顺序执行（换行现在是语句分隔符）。</span><span class="en">can really span lines, and each line inside the block runs in order (a newline is now a statement separator).</span></li>
+<li><b><span class="zh">for /f 与 for /r</span><span class="en">for /f and for /r</span></b><span class="zh">：</span><span class="en"> </span><code>for /f</code> <span class="zh">支持</span><span class="en">Supports</span> <code>delims=</code>/<code>tokens=</code><span class="zh">（多变量）/</span><span class="en">(multiple variables) /</span><code>skip=</code>/<code>eol=</code>/<code>usebackq</code><span class="zh">，来源可以是</span><span class="en">, and the source can be</span> <code><span class="zh">'命令'</span><span class="en">'command'</span></code><span class="zh">、反引号命令、</span><span class="en">, a backtick command,</span><code><span class="zh">"文本"</span><span class="en">"text"</span></code> <span class="zh">或文件名；</span><span class="en">or a filename;</span><code>for /r</code> <span class="zh">递归遍历目录（3 层深、最多 48 项）。</span><span class="en">recurses into directories (3 levels deep, up to 48 entries).</span></li>
+<li><b><span class="zh">set /a、set /p、延迟扩展</span><span class="en">set /a, set /p, delayed expansion</span></b><span class="zh">：</span><span class="en"> </span><code>set /a</code> <span class="zh">有递归下降求值器（</span><span class="en">has a recursive-descent evaluator (</span><code>+ - * / %</code><span class="zh">、括号、</span><span class="en">, parentheses,</span><code>0x</code> <span class="zh">十六进制、变量名、逗号连续赋值）；</span><span class="en">hex, variable names and comma-chained assignment);</span><code>set /p</code> <span class="zh">读一行输入；</span><span class="en">reads one line of input;</span><code>setlocal EnableDelayedExpansion</code> <span class="zh">之后</span><span class="en">after</span> <code>!VAR!</code> <span class="zh">在执行时取值，能写</span><span class="en">is evaluated at execution time, so you can write</span> <code>set /a N=!N!+1</code><span class="zh">。</span><span class="en"> </span></li>
+<li><b><span class="zh">退出状态接线</span><span class="en">Exit-status wiring</span></b><span class="zh">：</span><span class="en"> </span><code>type</code>/<code>del</code>/<code>ren</code>/<code>rd</code>/<code>md</code>/<code>copy</code>/<code>cc</code>/<code>run</code>/<code>ping</code> <span class="zh">等失败都会置 errorlevel，</span><span class="en">all set errorlevel on failure, and</span><code>A &amp;&amp; B || C</code> <span class="zh">和</span><span class="en">and</span> <code>if errorlevel</code> <span class="zh">按真实结果走；</span><span class="en">follow the real result;</span><code>exit /b N</code> <span class="zh">的 N 交给调用方，成功命令不再抹掉上一次的状态。</span><span class="en">passes its N to the caller, and successful commands no longer erase the previous status.</span></li>
+<li><b><span class="zh">验证</span><span class="en">Verified</span></b><span class="zh">：原有 BAT 回归 47 项断言全 PASS；新增</span><span class="en">: the existing 47 BAT assertions all PASS; the new</span> <code>tools/qemu_bat22_test.py</code> <span class="zh">再断言 20 项（含提示符下直接敲管道和连接符）；</span><span class="en">adds 20 more (including typing pipes and chains straight at the prompt);</span><code>exit</code> <span class="zh">在 QEMU 上仍然正常断电。自更新依旧只写内核区，用户文件逐字节不动。</span><span class="en">still powers off normally on QEMU. Self-update still writes only the kernel region, leaving user files byte-for-byte intact.</span></li>
 
-      <div class="tl-item reveal" data-i18n-skip>
-        <div class="tl-head"><span class="tl-ver">v2.1.2</span><span class="tl-date">2026-12-13 · 修好 exit 关机（ACPI S5）/ exit now really powers off</span></div>
-        <ul>
-          <li><b>老 bug 找到根因了</b>：以前 <code>exit</code> 是把 ACPI 的 S5 值硬写进 I/O 端口 <code>0x604</code>。那个端口只是 QEMU 的老习惯，Hyper-V 第一代和绝大多数真机的 <code>PM1a_CNT</code> 根本不在那儿，所以命令跑完机器只是挂起、风扇照转，Hyper-V 里状态还写着“正在运行”。</li>
-          <li><b>改成真正的 ACPI 路径</b>：扫 EBDA 与 <code>0xE0000–0x100000</code> 找 <code>RSD PTR </code> 表（验 20 字节校验和）→ 按 revision 选 XSDT/RSDT → 遍历表项找 <code>FACP</code>（FADT）→ 取 <code>PM1a_CNT_BLK</code>(0x40)、<code>PM1b_CNT_BLK</code>(0x44)、<code>DSDT</code>(0x28)。</li>
-          <li><b>从 DSDT 里读 SLP_TYP</b>：在 AML 中找 <code>Name(_S5_, Package{...})</code>，按 Byte/Word/DWord/常量前缀解析，写 <code>(SLP_TYP &lt;&lt; 10) | SLP_EN</code>；PM1b 非 0 时同样写一份。不再假定 SLP_TYP 一定是 5。</li>
-          <li><b>不会默默卡住</b>：固件给的 SLP_TYP 没断电就依次退回 5、0 再试，最后退回旧端口并打印“固件没有执行关机”。屏幕上会打一行 <code>PM1a_CNT = 0x…. , SLP_TYP = n</code> 方便判断。（Hyper-V 上这行应该不是 0x604。）</li>
-          <li><b>顺手把更新器的两个隐患也堵了</b>：镜像里除了真正的 <code>MiniOS-ver:2.1.2</code> 戳，还躺着一条 <code>"MiniOS-ver:"</code> 字面量（更新器比对用的前缀）。旧逻辑扫到第一条命中就比对，先撞上字面量就会误判成“版本不符、拒绝安装”。现在版本戳单独放进 <code>.rodata.stamp</code> 并排在字符串表最前，比对也要求版本号以数字开头——所以 <b>v2.1.1 的老盘能正常自更新到本版</b>。</li>
-          <li>验证：QEMU i440fx 上 <code>exit</code> 后进程 rc=0 正常退出；AML 解析 5 条单测全 PASS；BAT 47 项断言全 PASS；发布用 vhdx 冷启动即为 2.1.2、<code>exit</code> 正常断电。自更新仍只写内核区，用户文件逐字节不动。</li>
-          <li style="color:var(--green-soft);margin-top:6px"><b>English:</b> the old <code>exit</code> poked ACPI's S5 value into I/O port <code>0x604</code> — a QEMU-only habit. Hyper-V Gen1 and most real firmware keep <code>PM1a_CNT</code> elsewhere, so the machine just hung. v2.1.2 walks RSDP → XSDT/RSDT → FADT for <code>PM1a_CNT_BLK</code>, parses <code>\_S5</code> from the DSDT AML, writes <code>(SLP_TYP&lt;&lt;10)|SLP_EN</code>, and falls back to 5 / 0 / legacy port instead of hanging.</li>
-        </ul>
-      </div>
+</ul>
+</div>
+<div class="tl-item reveal">
+<div class="tl-head"><span class="tl-ver">v2.1.2</span><span class="tl-date"><span class="zh">2026-12-13 · 修好 exit 关机（ACPI S5）/ exit now really powers off</span><span class="en">2026-12-13 · exit now really powers off (ACPI S5)</span></span></div>
+<ul>
+<li><b><span class="zh">老 bug 找到根因了</span><span class="en">Found the root cause of the old bug</span></b><span class="zh">：以前</span><span class="en">: previously</span> <code>exit</code> <span class="zh">是把 ACPI 的 S5 值硬写进 I/O 端口</span><span class="en">hard-wrote ACPI S5 value into I/O port</span> <code>0x604</code><span class="zh">。那个端口只是 QEMU 的老习惯，Hyper-V 第一代和绝大多数真机的</span><span class="en">. That port is only a QEMU habit; Hyper-V Gen1 and most real firmware keep</span> <code>PM1a_CNT</code> <span class="zh">根本不在那儿，所以命令跑完机器只是挂起、风扇照转，Hyper-V 里状态还写着“正在运行”。</span><span class="en">somewhere else, so when the command finished the machine just hung with the fans still spinning, and Hyper-V kept reporting Running.</span></li>
+<li><b><span class="zh">改成真正的 ACPI 路径</span><span class="en">Switched to the real ACPI path</span></b><span class="zh">：扫 EBDA 与</span><span class="en">: scan the EBDA and</span> <code>0xE0000–0x100000</code> <span class="zh">找</span><span class="en">for the</span> <code>RSD PTR </code> <span class="zh">表（验 20 字节校验和）→ 按 revision 选 XSDT/RSDT → 遍历表项找</span><span class="en">table (validating the 20-byte checksum) → pick XSDT/RSDT by revision → walk the entries for</span> <code>FACP</code><span class="zh">（FADT）→ 取</span><span class="en">(FADT) → read</span> <code>PM1a_CNT_BLK</code><span class="zh">(0x40)、</span><span class="en">(0x40), </span><code>PM1b_CNT_BLK</code><span class="zh">(0x44)、</span><span class="en">(0x44), </span><code>DSDT</code><span class="zh">(0x28)。</span><span class="en">(0x28). </span></li>
+<li><b><span class="zh">从 DSDT 里读 SLP_TYP</span><span class="en">Read SLP_TYP from the DSDT</span></b><span class="zh">：在 AML 中找</span><span class="en">: find</span> <code>Name(_S5_, Package{...})</code><span class="zh">，按 Byte/Word/DWord/常量前缀解析，写</span><span class="en">in the AML, parse it by Byte/Word/DWord/constant prefix, and write</span> <code>(SLP_TYP &lt;&lt; 10) | SLP_EN</code><span class="zh">；PM1b 非 0 时同样写一份。不再假定 SLP_TYP 一定是 5。</span><span class="en">; when PM1b is non-zero, write the same value there too. SLP_TYP is no longer assumed to be 5.</span></li>
+<li><b><span class="zh">不会默默卡住</span><span class="en">Never hangs silently</span></b><span class="zh">：固件给的 SLP_TYP 没断电就依次退回 5、0 再试，最后退回旧端口并打印“固件没有执行关机”。屏幕上会打一行</span><span class="en">: if the firmware SLP_TYP does not power off, it retries 5, then 0, and finally falls back to the legacy port and prints that the firmware did not power off. The screen also prints one line</span> <code><span class="zh">PM1a_CNT = 0x…. , SLP_TYP = n</span><span class="en">PM1a_CNT = 0x.... , SLP_TYP = n</span></code> <span class="zh">方便判断。（Hyper-V 上这行应该不是 0x604。）</span><span class="en">to help diagnose it. (On Hyper-V this line should not be 0x604.)</span></li>
+<li><b><span class="zh">顺手把更新器的两个隐患也堵了</span><span class="en">Also plugged two updater traps</span></b><span class="zh">：镜像里除了真正的</span><span class="en">: besides the real</span> <code>MiniOS-ver:2.1.2</code> <span class="zh">戳，还躺着一条</span><span class="en">stamp, the image carried a</span> <code>"MiniOS-ver:"</code> <span class="zh">字面量（更新器比对用的前缀）。旧逻辑扫到第一条命中就比对，先撞上字面量就会误判成“版本不符、拒绝安装”。现在版本戳单独放进</span><span class="en">literal (the prefix the updater compares against). The old logic compared the first match, so hitting the literal first produced a false version-mismatch refusal. The stamp now lives in its own</span> <code>.rodata.stamp</code> <span class="zh">并排在字符串表最前，比对也要求版本号以数字开头——所以</span><span class="en">at the front of the string table, and comparison requires the version to start with a digit, so</span> <b><span class="zh">v2.1.1 的老盘能正常自更新到本版</span><span class="en">an old v2.1.1 disk can self-update to this version normally</span></b><span class="zh">。</span><span class="en"> </span></li>
+<li><span class="zh">验证：QEMU i440fx 上</span><span class="en">Verified: on QEMU i440fx,</span> <code>exit</code> <span class="zh">后进程 rc=0 正常退出；AML 解析 5 条单测全 PASS；BAT 47 项断言全 PASS；发布用 vhdx 冷启动即为 2.1.2、</span><span class="en">exited with rc=0; all 5 AML parsing unit tests PASS; all 47 BAT assertions PASS; the release VHDX cold-boots as 2.1.2 and</span><code>exit</code> <span class="zh">正常断电。自更新仍只写内核区，用户文件逐字节不动。</span><span class="en">powers off normally. Self-update still writes only the kernel region, leaving user files byte-for-byte intact.</span></li>
 
-      <div class="tl-item reveal" data-i18n-skip>
-        <div class="tl-head"><span class="tl-ver">v2.1.1</span><span class="tl-date">2026-12-13 · 修复开机更新无限循环 / Fix endless boot-update loop</span></div>
-        <ul>
-          <li><b>修掉 v2.1 的“每次开机都提示更新、刷完还是老版本”的无限循环</b>：v2.1 那颗 <code>kernel.bin</code> 里编进去的版本字符串其实是 <code>"2.0.1"</code>。磁盘确实换成了新内核（SHA256 对得上），但新内核自报 2.0.1，于是每次都判定 <code>2.0.1 &lt; 2.1</code>，刷同一颗内核、重启再提示，永远更不完。</li>
-          <li><b>根因是构建残留</b>：<code>Makefile</code> 没有头文件依赖跟踪，<code>MINIOS_VERSION</code> 定义在 <code>src/update.h</code>，改了头文件 <code>update.o</code> 也不会重编，链接时复用了昨天的旧对象。现已加 <code>-MMD -MP</code> 并 <code>-include</code> 生成的 <code>.d</code>。</li>
-          <li><b>内核自带版本戳</b>：镜像里多了 <code>MiniOS-ver:&lt;版本&gt;</code>（本次 <code>MiniOS-ver:2.1.1</code>）。更新器下载后先校验这个戳，与清单 <code>latest</code> 不符<b>直接拒绝刷写</b>——以后即使再出现构建错配，最坏也只是“不更新”，不可能再循环。</li>
-          <li><b>每次开机只问一次</b>：<code>[Y/N]</code> 询问原先在每个镜像源的尝试函数里，下载失败换源就会再问一遍。现在先把清单拿到、只询问一次，之后各镜像静默轮换，全失败只打印一行“没能安装新内核，磁盘未改动”。</li>
-          <li>QEMU 端到端实测（v2.0.1 盘 + tulip 网卡）：提示一次 → Y → 135238 字节 → SHA256 通过 → 写 265 扇区 → 重启 → <code>local v2.1.1</code> → <code>already up to date</code> → 进 Shell；BAT 47 项断言仍全部 PASS。</li>
-          <li style="color:var(--green-soft);margin-top:6px"><b>English:</b> the v2.1 kernel was built with the literal version <code>"2.0.1"</code> (stale object: the Makefile had no header deps), so every boot saw 2.1 &gt; 2.0.1 and re-flashed the same image forever. Fixed with <code>-MMD -MP</code> header tracking, a <code>MiniOS-ver:&lt;version&gt;</code> stamp that the updater verifies before flashing (mismatch = refuse, never loop), and a single <code>[Y/N]</code> per boot with silent mirror rotation. Verified end-to-end on QEMU from a v2.0.1 disk.</li>
-        </ul>
-      </div>
-      <div class="tl-item reveal" data-i18n-skip>
-        <div class="tl-head"><span class="tl-ver">v2.1</span><span class="tl-date">2026-12-13 · Windows CMD 风格批处理 / CMD-style batch interpreter</span></div>
-        <ul>
-          <li><b>重写 BAT 解释器为 Windows CMD 常用语法子集</b>：旧版只是把每行丢给 MiniOS shell 分发器（仅 REM/@echo/pause/一层 call）；v2.1 在 <code>src/shell.c</code> 内用帧栈 + 标签表 + 变量表 + 参数表 + 行偏移表整体重写。</li>
-          <li>支持 <code>goto</code>/<code>:label</code>/<code>goto :eof</code>、<code>if exist</code> / 字符串相等 / <code>if errorlevel N</code>、<code>for</code> 列表 / 通配 / <code>/l</code>（含负步长）/ <code>/d</code>、<code>set</code> 与 <code>set /p</code>、<code>%VAR%</code>/<code>%CD%</code>/<code>%RANDOM%</code>/<code>%ERRORLEVEL%</code>、<code>%0..%9</code>/<code>%*</code>/<code>shift</code>、<code>call</code> 嵌套子程序（参数与变量保存恢复）、<code>exit /b N</code>，以及 <code>@echo off</code>/<code>echo.</code>/重定向/<code>REM</code>/<code>::</code>/<code>pause</code>。</li>
-          <li>C 盘根目录预置 <code>WINBAT.BAT</code>、<code>WINSUB.BAT</code>、<code>EOFTEST.BAT</code> 三个自测脚本，开机即可运行。</li>
-          <li><b>QEMU 无头自动化 47 项断言全部 PASS、0 FAIL</b>（含 5 项“不应打印”反向断言），串口实测 goto 跳过、if 七类判断、for 列表/通配/正负步长、for /d、call 嵌套参数恢复、shift、exit /b、errorlevel 均正确。</li>
-          <li><b>诚实边界</b>：这是常用子集而非完整 cmd.exe——不支持管道 <code>|</code>、<code>&amp;&amp;</code>/<code>||</code>、<code>for /f</code>/<code>for /r</code>、<code>set /a</code>、延迟扩展 <code>!VAR!</code>、<code>%~dp0</code> 修饰符与 Win32 程序；脚本仍运行在裸机 MiniOS 上。</li>
-          <li>内核 134246 字节 / 263 扇区，SHA-256 <code>36a3b0a8…dccfc</code>；自更新仍只写 MBR 计数与 LBA1 起内核区，C:/D: 用户文件逐字节保留。</li>
-          <li style="color:var(--green-soft);margin-top:6px"><b>English:</b> rewrote the .bat runner as a Windows-CMD common-subset interpreter (goto/labels, if exist/string/errorlevel, for list/wildcard//l//d, set/%VAR%/%CD%, shift, nested call with saved args, exit /b); three self-test scripts ship on C:; 47 headless QEMU assertions pass. It is a subset, not full cmd.exe (no pipes, &amp;&amp;, for /f, set /a, delayed expansion or Win32). Kernel 134246 bytes / 263 sectors, SHA-256 36a3b0a8…dccfc.</li>
-        </ul>
-      </div>
-      <div class="tl-item reveal" data-i18n-skip>
-        <div class="tl-head"><span class="tl-ver">v2.0.1</span><span class="tl-date">2026-12-13 · 联网更新修复 / Network update fix</span></div>
-        <ul>
-          <li><b>修复开机自动更新在真实网络下失败</b>：接收等待原来按“空转循环次数”计时，在较快的 CPU 上零点几秒就超时，公网回包（尤其镜像回源）稍慢就被误判成 <code>connection closed during handshake</code> 或 HTTP <code>-1</code>（4294967295）。现已全部改为 PIT 真实毫秒计时：TCP 接收 20 秒、DNS 每次 4 秒×3、DHCP 每次 5 秒，ARP/ping 同步放宽。</li>
-          <li><b>A/B 对照实测</b>：用故意延迟 5 秒才回包的本地代理，旧 v2.0 连续 3 次 <code>HTTP status 4294967295</code> 后放弃；v2.0.1 等满延迟后成功解析清单并判定 <code>already up to date</code>，真实 GitHub 镜像开机检查一次成功。</li>
-          <li>TLS 握手失败现在会带出服务器 alert 码（如 <code>server alert code 40</code>），方便区分超时、连接被重置与协议告警。</li>
-          <li>镜像源更新为 <code>raw.githubusercontent.com → ghfast.top → gh-proxy.com → ghproxy.net → cdn.jsdelivr.net</code>（替换本机 DNS 解析失败的 raw.gitmirror.com），五个源均实测可拉取清单与内核。</li>
-          <li>更新询问流程实测：发现新版本先询问，按 <code>N</code> 取消则不下载、不刷盘；自更新只写 MBR + LBA1 起内核区（内核 123302 字节 / 241 扇区，SHA-256 <code>0d7efe4c…7160</code>），C:/D: 用户文件逐字节保留。</li>
-          <li style="color:var(--green-soft);margin-top:6px"><b>English:</b> fixed boot update failing on real networks — receive waits now use real PIT milliseconds instead of busy-loop counts (TCP recv 20s, DNS 4s×3, DHCP 5s); proven A/B under a 5s delayed proxy; TLS alert codes surfaced; mirrors refreshed; kernel 123302 bytes / 241 sectors.</li>
-        </ul>
-      </div>
-      <div class="tl-item reveal" data-i18n-skip>
-        <div class="tl-head"><span class="tl-ver">v2.0</span><span class="tl-date">2026-12-12 · 中英文双语 / Bilingual</span></div>
-        <ul>
-          <li><b>新增中英文切换</b>：<code>lang zh</code> 切中文、<code>lang en</code> 切英文（别名 <code>lang cn/chinese/english</code>），选择保存到 <code>C:\LANG.CFG</code>，开机自动沿用，<b>不改动任何已有文件</b>。</li>
-          <li>内置 16×16 点阵中文字库（双字体页 + AC 属性位映射修复），英文沿用原 VGA 文本字体；切换后立即清屏重绘。</li>
-          <li>内核 <code>kernel.bin</code> 122790 字节 / 240 扇区，SHA-256 <code>5ab2c4843f962b8b2b0a088c4aaa50461041ff7ba64312e7743c0fbc2cadd218</code>；QEMU 与 Hyper-V 第一代实测中文渲染、切换、重启持久化、<code>exit</code> 干净关机均通过。</li>
-          <li style="color:var(--green-soft);margin-top:6px"><b>English:</b> bilingual UI via <code>lang zh</code> / <code>lang en</code> (aliases <code>lang cn/chinese/english</code>), persisted to <code>C:\LANG.CFG</code>; built-in 16×16 bitmap Chinese font; kernel 122790 bytes / 240 sectors, verified on QEMU and Hyper-V Gen1 with a clean <code>exit</code> shutdown.</li>
-        </ul>
-      </div>
-      <div class="tl-item reveal">
-        <div class="tl-head"><span class="tl-ver">v1.9.2</span><span class="tl-date">2026-12-12</span></div>
-        <ul>
-          <li><b>开机检查更新支持多镜像回退</b>：raw 被掐（<code>connection closed during handshake</code>）时自动换 jsDelivr → ghfast.top → gh-proxy.com → gitmirror，哪个答上来就用哪个，<code>kernel.bin</code> 也走同一个源。</li>
-          <li>每次失败自动重试 3 次，全过程打印；全挂时给出 <code>update: no mirror answered.</code>。</li>
-          <li>实机 Hyper-V 现场：raw 三次握手被打断，切到 jsDelivr 后握手成功并正确判定版本。</li>
-        </ul>
-      </div>
-      <div class="tl-item reveal">
-        <div class="tl-head"><span class="tl-ver">v1.9.1</span><span class="tl-date">2026-12-12</span></div>
-        <ul>
-          <li><b>修复 Hyper-V 上 DHCP 拿不到地址</b>：21140 的 CSR6 补上 SF（存储转发，bit21）、FD（全双工，bit9）、HBD（关心跳检测，bit0）。QEMU 的 tulip 模型不实现发送阈值，所以模拟器里一直看不出来。</li>
-          <li>实机实测（Hyper-V 第一代 + 旧版网络适配器）：<code>DHCP OFFER 192.168.1.205</code> → <code>DHCP ACK</code> → DNS → TLS 握手 → <code>already up to date</code>。</li>
-          <li>开机那行直接打印 MAC；DHCP 失败时打印 <code>nic: rx frames / tx frames / tx timeouts / csr5</code>，卡在哪一眼看得出。</li>
-          <li>更新请求失败自动重试最多 3 次（<code>update: retrying...</code>）。</li>
-        </ul>
-      </div>
-      <div class="tl-item reveal">
-        <div class="tl-head"><span class="tl-ver">v1.9</span><span class="tl-date">2026-12-12</span></div>
-        <ul>
-          <li>新增 <b>DEC 21140（tulip）驱动</b>：Hyper-V 第一代的“旧版网络适配器”终于能联网。合成网卡走 VMBus，裸机内核看不见，这张才是模拟真硬件的那张。</li>
-          <li>CSR 按 <code>csr &lt;&lt; 3</code> 访问，I/O BAR 与内存 BAR 都支持；6 个接收描述符、2 个发送描述符，纯轮询。</li>
-          <li>MAC 通过 93C46 串行 EEPROM 读取，失败时退回固定 MAC 并告警；启动发 192 字节 setup frame 设过滤器 + 开混杂模式。</li>
-          <li>找不到受支持网卡时不再静默跳过开机检查，明确打印“已跳过”与 <code>netinfo</code> 提示。</li>
-          <li>新增 <code>ren</code>（改文件名 / 只改后缀）与内置 <code>cc</code> C 解释器（词法 + 递归下降 + 树遍历，支持函数与递归）。</li>
-        </ul>
-      </div>
-      <div class="tl-item old reveal">
-        <div class="tl-head"><span class="tl-ver">v1.4</span><span class="tl-date">2026-12-11</span></div>
-        <ul>
-          <li>新增 PS/2 鼠标驱动（轮询，与键盘共用 8042 控制器，不使用中断），启动提示 <code>PS/2 mouse ready</code>。</li>
-          <li>全屏编辑器支持鼠标：移动指针、左键点击定位光标，点击后可直接输入；指针反色高亮原字符，不遮挡内容。</li>
-          <li>编辑器状态栏右下角实时显示鼠标坐标 <code>M:列,行</code>；退出编辑器后指针自动消失。</li>
-          <li>修复编辑器标题栏 Ctrl+S Save 与 Ctrl+Q Quit 提示文字粘连的问题；Shell 版本号升级到 v1.4。</li>
-        </ul>
-      </div>
-      <div class="tl-item old reveal">
-        <div class="tl-head"><span class="tl-ver">v1.3</span><span class="tl-date">2026-12-09</span></div>
-        <ul>
-          <li>新增 <code>rd</code> / <code>rmdir</code> 删除空目录；非空、文件或当前目录会被拒绝并给出明确提示。</li>
-          <li>新增 BAT 批处理执行器：<code>run/batch/exec/call</code> 与直接输入脚本名均可运行，支持 REM/:: 注释、@echo off、echo.、pause 与一层嵌套。</li>
-          <li>修复 <code>cd ..</code> 无法返回上一级目录的问题（. / .. 名称规范化错误）。</li>
-          <li>修复 <code>echo.</code> 空行被命令前缀匹配误判为未知命令的问题。</li>
-          <li>C 盘根目录预置 <code>DEMO.BAT</code> 演示脚本，Shell 版本号升级到 v1.3。</li>
-        </ul>
-      </div>
-      <div class="tl-item old reveal">
-        <div class="tl-head"><span class="tl-ver">v1.2</span><span class="tl-date">2026-12-09</span></div>
-        <ul>
-          <li>新增 <code>del</code> / <code>erase</code> 删除文件。</li>
-          <li>新增 <code>mkdir</code> / <code>md</code> 新建文件夹。</li>
-          <li>FAT12 驱动支持创建目录与删除文件（释放 FAT 链并标记目录项 0xE5）。</li>
-          <li>Shell 版本号升级到 v1.2。</li>
-        </ul>
-      </div>
-    </div>
-  </div>
+</ul>
+</div>
+<div class="tl-item reveal">
+<div class="tl-head"><span class="tl-ver">v2.1.1</span><span class="tl-date"><span class="zh">2026-12-13 · 修复开机更新无限循环 / Fix endless boot-update loop</span><span class="en">2026-12-13 · Fix endless boot-update loop</span></span></div>
+<ul>
+<li><b><span class="zh">修掉 v2.1 的“每次开机都提示更新、刷完还是老版本”的无限循环</span><span class="en">Fixed the v2.1 endless loop of prompting on every boot and still being old after flashing</span></b><span class="zh">：v2.1 那颗</span><span class="en">: the version string compiled into the v2.1</span> <code>kernel.bin</code> <span class="zh">里编进去的版本字符串其实是</span><span class="en">was actually</span> <code>"2.0.1"</code><span class="zh">。磁盘确实换成了新内核（SHA256 对得上），但新内核自报 2.0.1，于是每次都判定</span><span class="en">. The disk really did get the new kernel (SHA256 matched), but the new kernel reported 2.0.1, so every boot judged</span> <code>2.0.1 &lt; 2.1</code><span class="zh">，刷同一颗内核、重启再提示，永远更不完。</span><span class="en">, reflashed the same kernel, prompted again after reboot, and never finished.</span></li>
+<li><b><span class="zh">根因是构建残留</span><span class="en">The root cause was a stale build</span></b><span class="zh">：</span><span class="en"> </span><code>Makefile</code> <span class="zh">没有头文件依赖跟踪，</span><span class="en">had no header dependency tracking, and</span><code>MINIOS_VERSION</code> <span class="zh">定义在</span><span class="en">is defined in</span> <code>src/update.h</code><span class="zh">，改了头文件</span><span class="en">, so changing the header did not rebuild</span> <code>update.o</code> <span class="zh">也不会重编，链接时复用了昨天的旧对象。现已加</span><span class="en">and the link reused yesterday object. Now</span> <code>-MMD -MP</code> <span class="zh">并</span><span class="en">and</span> <code>-include</code> <span class="zh">生成的</span><span class="en">generated</span> <code>.d</code><span class="zh">。</span><span class="en"> </span></li>
+<li><b><span class="zh">内核自带版本戳</span><span class="en">The kernel carries its own version stamp</span></b><span class="zh">：镜像里多了</span><span class="en">: the image now contains</span> <code><span class="zh">MiniOS-ver:&lt;版本&gt;</span><span class="en">MiniOS-ver:&lt;version&gt;</span></code><span class="zh">（本次</span><span class="en">(this build</span> <code>MiniOS-ver:2.1.1</code><span class="zh">）。更新器下载后先校验这个戳，与清单</span><span class="en">). The updater verifies this stamp after download, and a mismatch with the manifest</span> <code>latest</code> <span class="zh">不符</span><span class="en">does not match</span><b><span class="zh">直接拒绝刷写</span><span class="en">refuses to flash</span></b><span class="zh">——以后即使再出现构建错配，最坏也只是“不更新”，不可能再循环。</span><span class="en">, so even a future build mismatch can at worst mean no update, never a loop.</span></li>
+<li><b><span class="zh">每次开机只问一次</span><span class="en">One prompt per boot</span></b><span class="zh">：</span><span class="en"> </span><code>[Y/N]</code> <span class="zh">询问原先在每个镜像源的尝试函数里，下载失败换源就会再问一遍。现在先把清单拿到、只询问一次，之后各镜像静默轮换，全失败只打印一行“没能安装新内核，磁盘未改动”。</span><span class="en">used to sit inside each mirror attempt function, so a failed download and mirror switch asked again. Now the manifest is fetched first and the question is asked once; mirrors then rotate silently, and total failure prints one line saying the new kernel could not be installed and the disk is unchanged.</span></li>
+<li><span class="zh">QEMU 端到端实测（v2.0.1 盘 + tulip 网卡）：提示一次 → Y → 135238 字节 → SHA256 通过 → 写 265 扇区 → 重启 →</span><span class="en">QEMU end-to-end test (v2.0.1 disk + tulip NIC): prompt once → Y → 135238 bytes → SHA256 OK → write 265 sectors → reboot →</span> <code>local v2.1.1</code> → <code>already up to date</code> <span class="zh">→ 进 Shell；BAT 47 项断言仍全部 PASS。</span><span class="en">→ into the shell; all 47 BAT assertions still PASS.</span></li>
+
+</ul>
+</div>
+<div class="tl-item reveal">
+<div class="tl-head"><span class="tl-ver">v2.1</span><span class="tl-date"><span class="zh">2026-12-13 · Windows CMD 风格批处理 / CMD-style batch interpreter</span><span class="en">2026-12-13 · CMD-style batch interpreter</span></span></div>
+<ul>
+<li><b><span class="zh">重写 BAT 解释器为 Windows CMD 常用语法子集</span><span class="en">Rewrote the BAT interpreter as a Windows-CMD common-syntax subset</span></b><span class="zh">：旧版只是把每行丢给 MiniOS shell 分发器（仅 REM/@echo/pause/一层 call）；v2.1 在</span><span class="en">: the old one just handed each line to the MiniOS shell dispatcher (REM/@echo/pause and one level of call); v2.1 rewrote it inside</span> <code>src/shell.c</code> <span class="zh">内用帧栈 + 标签表 + 变量表 + 参数表 + 行偏移表整体重写。</span><span class="en">with a frame stack, label table, variable table, argument table and line-offset table.</span></li>
+<li><span class="zh">支持</span><span class="en">Supports</span> <code>goto</code>/<code>:label</code>/<code>goto :eof</code><span class="zh">、</span><span class="en"> </span><code>if exist</code> <span class="zh">/ 字符串相等 /</span><span class="en">/ string equality /</span> <code>if errorlevel N</code><span class="zh">、</span><span class="en"> </span><code>for</code> <span class="zh">列表 / 通配 /</span><span class="en">lists / wildcards /</span> <code>/l</code><span class="zh">（含负步长）/</span><span class="en">(including a negative step) /</span> <code>/d</code><span class="zh">、</span><span class="en"> </span><code>set</code> <span class="zh">与</span><span class="en"> and </span> <code>set /p</code><span class="zh">、</span><span class="en"> </span><code>%VAR%</code>/<code>%CD%</code>/<code>%RANDOM%</code>/<code>%ERRORLEVEL%</code><span class="zh">、</span><span class="en"> </span><code>%0..%9</code>/<code>%*</code>/<code>shift</code><span class="zh">、</span><span class="en"> </span><code>call</code> <span class="zh">嵌套子程序（参数与变量保存恢复）、</span><span class="en">nested subroutines (arguments and variables saved and restored),</span><code>exit /b N</code><span class="zh">，以及</span><span class="en">, plus</span> <code>@echo off</code>/<code>echo.</code><span class="zh">/重定向/</span><span class="en">/ redirection /</span><code>REM</code>/<code>::</code>/<code>pause</code><span class="zh">。</span><span class="en"> </span></li>
+<li><span class="zh">C 盘根目录预置</span><span class="en">The C: root ships with the </span> <code>WINBAT.BAT</code><span class="zh">、</span><span class="en"> </span><code>WINSUB.BAT</code><span class="zh">、</span><span class="en"> </span><code>EOFTEST.BAT</code> <span class="zh">三个自测脚本，开机即可运行。</span><span class="en">three self-test scripts that run right at boot.</span></li>
+<li><b><span class="zh">QEMU 无头自动化 47 项断言全部 PASS、0 FAIL</span><span class="en">47 headless QEMU assertions all PASS, 0 FAIL</span></b><span class="zh">（含 5 项“不应打印”反向断言），串口实测 goto 跳过、if 七类判断、for 列表/通配/正负步长、for /d、call 嵌套参数恢复、shift、exit /b、errorlevel 均正确。</span><span class="en">(including 5 negative assertions that must not print); serial output confirms goto skipping, all seven if forms, for lists/wildcards/positive and negative steps, for /d, call nested-argument restore, shift, exit /b and errorlevel.</span></li>
+<li><b><span class="zh">诚实边界</span><span class="en">Honest boundaries</span></b><span class="zh">：这是常用子集而非完整 cmd.exe——不支持管道</span><span class="en">: this is a common subset, not full cmd.exe — no pipes</span> <code>|</code><span class="zh">、</span><span class="en"> </span><code>&amp;&amp;</code>/<code>||</code><span class="zh">、</span><span class="en"> </span><code>for /f</code>/<code>for /r</code><span class="zh">、</span><span class="en"> </span><code>set /a</code><span class="zh">、延迟扩展</span><span class="en">, no delayed expansion</span> <code>!VAR!</code><span class="zh">、</span><span class="en"> </span><code>%~dp0</code> <span class="zh">修饰符与 Win32 程序；脚本仍运行在裸机 MiniOS 上。</span><span class="en">, no full modifiers and no Win32 programs; scripts still run on bare-metal MiniOS.</span></li>
+<li><span class="zh">内核 134246 字节 / 263 扇区，SHA-256</span><span class="en">Kernel 134246 bytes / 263 sectors, SHA-256</span> <code><span class="zh">36a3b0a8…dccfc</span><span class="en">36a3b0a8...dccfc</span></code><span class="zh">；自更新仍只写 MBR 计数与 LBA1 起内核区，C:/D: 用户文件逐字节保留。</span><span class="en">; self-update still writes only the MBR counter and the kernel region from LBA1, preserving C:/D: user files byte for byte.</span></li>
+
+</ul>
+</div>
+<div class="tl-item reveal">
+<div class="tl-head"><span class="tl-ver">v2.0.1</span><span class="tl-date"><span class="zh">2026-12-13 · 联网更新修复 / Network update fix</span><span class="en">2026-12-13 · Network update fix</span></span></div>
+<ul>
+<li><b><span class="zh">修复开机自动更新在真实网络下失败</span><span class="en">Fixed boot auto-update failing on real networks</span></b><span class="zh">：接收等待原来按“空转循环次数”计时，在较快的 CPU 上零点几秒就超时，公网回包（尤其镜像回源）稍慢就被误判成</span><span class="en">: receive waits were timed by busy-loop counts, which time out within a fraction of a second on a fast CPU, so a slightly slow public response (especially a mirror fetch) was misjudged as</span> <code>connection closed during handshake</code> <span class="zh">或 HTTP</span><span class="en">or HTTP</span> <code>-1</code><span class="zh">（4294967295）。现已全部改为 PIT 真实毫秒计时：TCP 接收 20 秒、DNS 每次 4 秒×3、DHCP 每次 5 秒，ARP/ping 同步放宽。</span><span class="en">(4294967295). All waits now use real PIT milliseconds: TCP receive 20 s, DNS 4 s x3 per query, DHCP 5 s, with ARP/ping relaxed as well.</span></li>
+<li><b><span class="zh">A/B 对照实测</span><span class="en">A/B comparison</span></b><span class="zh">：用故意延迟 5 秒才回包的本地代理，旧 v2.0 连续 3 次</span><span class="en">: with a local proxy deliberately delaying replies by 5 seconds, old v2.0 gave up after three consecutive</span> <code>HTTP status 4294967295</code> <span class="zh">后放弃；v2.0.1 等满延迟后成功解析清单并判定</span><span class="en">; v2.0.1 waited out the delay, parsed the manifest and reported</span> <code>already up to date</code><span class="zh">，真实 GitHub 镜像开机检查一次成功。</span><span class="en">, and a real GitHub mirror boot check succeeded on the first try.</span></li>
+<li><span class="zh">TLS 握手失败现在会带出服务器 alert 码（如</span><span class="en">TLS handshake failures now surface the server alert code (for example</span> <code>server alert code 40</code><span class="zh">），方便区分超时、连接被重置与协议告警。</span><span class="en">), making it easier to tell timeouts, resets and protocol alerts apart.</span></li>
+<li><span class="zh">镜像源更新为</span><span class="en">Mirrors updated to</span> <code>raw.githubusercontent.com → ghfast.top → gh-proxy.com → ghproxy.net → cdn.jsdelivr.net</code><span class="zh">（替换本机 DNS 解析失败的 raw.gitmirror.com），五个源均实测可拉取清单与内核。</span><span class="en">(replacing raw.gitmirror.com, which failed local DNS resolution); all five were verified to fetch both the manifest and the kernel.</span></li>
+<li><span class="zh">更新询问流程实测：发现新版本先询问，按</span><span class="en">Update prompt flow, measured: a new version prompts first, and pressing</span> <code>N</code> <span class="zh">取消则不下载、不刷盘；自更新只写 MBR + LBA1 起内核区（内核 123302 字节 / 241 扇区，SHA-256</span><span class="en">cancels with no download and no write; self-update writes only the MBR and the kernel region from LBA1 (kernel 123302 bytes / 241 sectors, SHA-256</span> <code><span class="zh">0d7efe4c…7160</span><span class="en">0d7efe4c...7160</span></code><span class="zh">），C:/D: 用户文件逐字节保留。</span><span class="en">), preserving C:/D: user files byte for byte.</span></li>
+
+</ul>
+</div>
+<div class="tl-item reveal">
+<div class="tl-head"><span class="tl-ver">v2.0</span><span class="tl-date"><span class="zh">2026-12-12 · 中英文双语 / Bilingual</span><span class="en">2026-12-12 · Bilingual</span></span></div>
+<ul>
+<li><b><span class="zh">新增中英文切换</span><span class="en">Added Chinese/English switching</span></b><span class="zh">：</span><span class="en"> </span><code>lang zh</code> <span class="zh">切中文、</span><span class="en"> for Chinese, </span><code>lang en</code> <span class="zh">切英文（别名</span><span class="en"> for English (aliases </span> <code>lang cn/chinese/english</code><span class="zh">），选择保存到</span><span class="en">), saved to</span> <code>C:\LANG.CFG</code><span class="zh">，开机自动沿用，</span><span class="en">, restored automatically on boot, and</span><b><span class="zh">不改动任何已有文件</span><span class="en">no existing file is modified</span></b><span class="zh">。</span><span class="en"> </span></li>
+<li><span class="zh">内置 16×16 点阵中文字库（双字体页 + AC 属性位映射修复），英文沿用原 VGA 文本字体；切换后立即清屏重绘。</span><span class="en">Built-in 16x16 bitmap Chinese font (dual font pages plus an AC attribute-bit mapping fix); English reuses the original VGA text font; switching clears and redraws immediately.</span></li>
+<li><span class="zh">内核</span><span class="en">The</span> <code>kernel.bin</code> <span class="zh">122790 字节 / 240 扇区，SHA-256</span><span class="en">122790 bytes / 240 sectors, SHA-256</span> <code>5ab2c4843f962b8b2b0a088c4aaa50461041ff7ba64312e7743c0fbc2cadd218</code><span class="zh">；QEMU 与 Hyper-V 第一代实测中文渲染、切换、重启持久化、</span><span class="en">; Chinese rendering, switching, persistence across reboot and</span><code>exit</code> <span class="zh">干净关机均通过。</span><span class="en">clean shutdown were all verified on QEMU and Hyper-V Gen1.</span></li>
+
+</ul>
+</div>
+<div class="tl-item reveal">
+<div class="tl-head"><span class="tl-ver">v1.9.2</span><span class="tl-date">2026-12-12</span></div>
+<ul>
+<li><b><span class="zh">开机检查更新支持多镜像回退</span><span class="en">Boot update check supports multi-mirror fallback</span></b><span class="zh">：raw 被掐（</span><span class="en">: when raw is cut off (</span><code>connection closed during handshake</code><span class="zh">）时自动换 jsDelivr → ghfast.top → gh-proxy.com → gitmirror，哪个答上来就用哪个，</span><span class="en">) it automatically switches to jsDelivr → ghfast.top → gh-proxy.com → gitmirror, using whichever answers,</span><code>kernel.bin</code> <span class="zh">也走同一个源。</span><span class="en"> also uses the same source.</span></li>
+<li><span class="zh">每次失败自动重试 3 次，全过程打印；全挂时给出</span><span class="en">Each failure auto-retries 3 times with full logging; if all fail it prints</span> <code>update: no mirror answered.</code><span class="zh">。</span><span class="en"> </span></li>
+<li><span class="zh">实机 Hyper-V 现场：raw 三次握手被打断，切到 jsDelivr 后握手成功并正确判定版本。</span><span class="en">On real Hyper-V the raw three-way handshake was interrupted; after switching to jsDelivr the handshake succeeded and the version was judged correctly.</span></li>
+</ul>
+</div>
+<div class="tl-item reveal">
+<div class="tl-head"><span class="tl-ver">v1.9.1</span><span class="tl-date">2026-12-12</span></div>
+<ul>
+<li><b><span class="zh">修复 Hyper-V 上 DHCP 拿不到地址</span><span class="en">Fix DHCP failing to get an address on Hyper-V</span></b><span class="zh">：21140 的 CSR6 补上 SF（存储转发，bit21）、FD（全双工，bit9）、HBD（关心跳检测，bit0）。QEMU 的 tulip 模型不实现发送阈值，所以模拟器里一直看不出来。</span><span class="en">: CSR6 of the 21140 now sets SF (store-and-forward, bit21), FD (full-duplex, bit9) and HBD (heartbeat detect, bit0). QEMU's tulip model does not implement the transmit threshold, so it was invisible in the emulator.</span></li>
+<li><span class="zh">实机实测（Hyper-V 第一代 + 旧版网络适配器）：</span><span class="en">Real-machine test (Hyper-V Gen1 + legacy network adapter):</span><code>DHCP OFFER 192.168.1.205</code> → <code>DHCP ACK</code> <span class="zh">→ DNS → TLS 握手 →</span><span class="en">→ DNS → TLS handshake →</span> <code>already up to date</code><span class="zh">。</span><span class="en"> </span></li>
+<li><span class="zh">开机那行直接打印 MAC；DHCP 失败时打印</span><span class="en">The boot line prints the MAC directly; on DHCP failure it prints</span> <code>nic: rx frames / tx frames / tx timeouts / csr5</code><span class="zh">，卡在哪一眼看得出。</span><span class="en">, so you can see at a glance where it is stuck.</span></li>
+<li><span class="zh">更新请求失败自动重试最多 3 次（</span><span class="en">Failed update requests auto-retry up to 3 times (</span><code>update: retrying...</code><span class="zh">）。</span><span class="en"> </span></li>
+</ul>
+</div>
+<div class="tl-item reveal">
+<div class="tl-head"><span class="tl-ver">v1.9</span><span class="tl-date">2026-12-12</span></div>
+<ul>
+<li><span class="zh">新增</span><span class="en">Added </span> <b><span class="zh">DEC 21140（tulip）驱动</span><span class="en">DEC 21140 (tulip) driver</span></b><span class="zh">：Hyper-V 第一代的“旧版网络适配器”终于能联网。合成网卡走 VMBus，裸机内核看不见，这张才是模拟真硬件的那张。</span><span class="en">: the legacy network adapter of Hyper-V Gen1 can finally connect. The synthetic NIC uses VMBus and is invisible to the bare-metal kernel; this one emulates real hardware.</span></li>
+<li><span class="zh">CSR 按</span><span class="en">CSRs are accessed via</span> <code>csr &lt;&lt; 3</code> <span class="zh">访问，I/O BAR 与内存 BAR 都支持；6 个接收描述符、2 个发送描述符，纯轮询。</span><span class="en">; both I/O BAR and memory BAR are supported; 6 RX descriptors and 2 TX descriptors, pure polling.</span></li>
+<li><span class="zh">MAC 通过 93C46 串行 EEPROM 读取，失败时退回固定 MAC 并告警；启动发 192 字节 setup frame 设过滤器 + 开混杂模式。</span><span class="en">The MAC is read from a 93C46 serial EEPROM; on failure it falls back to a fixed MAC and warns. At boot it sends a 192-byte setup frame to set the filter and enable promiscuous mode.</span></li>
+<li><span class="zh">找不到受支持网卡时不再静默跳过开机检查，明确打印“已跳过”与</span><span class="en">When no supported NIC is found, the boot check is no longer silently skipped; it clearly prints 'skipped' and a</span> <code>netinfo</code> <span class="zh">提示。</span><span class="en"> hint.</span></li>
+<li><span class="zh">新增</span><span class="en">Added </span> <code>ren</code><span class="zh">（改文件名 / 只改后缀）与内置</span><span class="en"> (rename file / change extension only) and the built-in</span> <code>cc</code> <span class="zh">C 解释器（词法 + 递归下降 + 树遍历，支持函数与递归）。</span><span class="en"> C interpreter (lexer + recursive descent + tree walk, supports functions and recursion).</span></li>
+</ul>
+</div>
+<div class="tl-item old reveal">
+<div class="tl-head"><span class="tl-ver">v1.4</span><span class="tl-date">2026-12-11</span></div>
+<ul>
+<li><span class="zh">新增 PS/2 鼠标驱动（轮询，与键盘共用 8042 控制器，不使用中断），启动提示</span><span class="en">Added a PS/2 mouse driver (polled, shares the 8042 controller with the keyboard, no interrupts); at boot it prints</span> <code>PS/2 mouse ready</code><span class="zh">。</span><span class="en"> </span></li>
+<li><span class="zh">全屏编辑器支持鼠标：移动指针、左键点击定位光标，点击后可直接输入；指针反色高亮原字符，不遮挡内容。</span><span class="en">The full-screen editor supports the mouse: move the pointer, left-click to place the cursor, then type directly; the pointer inverse-highlights the character without hiding content.</span></li>
+<li><span class="zh">编辑器状态栏右下角实时显示鼠标坐标</span><span class="en">The editor status bar shows live mouse coordinates at the bottom-right</span> <code><span class="zh">M:列,行</span><span class="en">M:col,row</span></code><span class="zh">；退出编辑器后指针自动消失。</span><span class="en">; the pointer disappears automatically after exiting the editor.</span></li>
+<li><span class="zh">修复编辑器标题栏 Ctrl+S Save 与 Ctrl+Q Quit 提示文字粘连的问题；Shell 版本号升级到 v1.4。</span><span class="en">Fixed the editor title-bar overlap between the Ctrl+S Save and Ctrl+Q Quit hints; shell version bumped to v1.4.</span></li>
+</ul>
+</div>
+<div class="tl-item old reveal">
+<div class="tl-head"><span class="tl-ver">v1.3</span><span class="tl-date">2026-12-09</span></div>
+<ul>
+<li><span class="zh">新增</span><span class="en">Added </span> <code>rd</code> / <code>rmdir</code> <span class="zh">删除空目录；非空、文件或当前目录会被拒绝并给出明确提示。</span><span class="en"> delete empty directories; non-empty dirs, files and the current directory are refused with a clear message.</span></li>
+<li><span class="zh">新增 BAT 批处理执行器：</span><span class="en">Added a BAT batch executor: </span><code>run/batch/exec/call</code> <span class="zh">与直接输入脚本名均可运行，支持 REM/:: 注释、@echo off、echo.、pause 与一层嵌套。</span><span class="en"> and typing the script name directly both run it; supports REM/:: comments, @echo off, echo., pause and one level of nesting.</span></li>
+<li><span class="zh">修复</span><span class="en">Fixed </span> <code>cd ..</code> <span class="zh">无法返回上一级目录的问题（. / .. 名称规范化错误）。</span><span class="en"> failing to return to the parent directory (a . / .. name normalization bug).</span></li>
+<li><span class="zh">修复</span><span class="en">Fixed </span> <code>echo.</code> <span class="zh">空行被命令前缀匹配误判为未知命令的问题。</span><span class="en"> blank lines being misclassified as unknown commands by prefix matching.</span></li>
+<li><span class="zh">C 盘根目录预置</span><span class="en">The C: root ships with the </span> <code>DEMO.BAT</code> <span class="zh">演示脚本，Shell 版本号升级到 v1.3。</span><span class="en"> demo script; shell version bumped to v1.3.</span></li>
+</ul>
+</div>
+<div class="tl-item old reveal">
+<div class="tl-head"><span class="tl-ver">v1.2</span><span class="tl-date">2026-12-09</span></div>
+<ul>
+<li><span class="zh">新增</span><span class="en">Added </span> <code>del</code> / <code>erase</code> <span class="zh">删除文件。</span><span class="en"> delete files.</span></li>
+<li><span class="zh">新增</span><span class="en">Added </span> <code>mkdir</code> / <code>md</code> <span class="zh">新建文件夹。</span><span class="en"> create directories.</span></li>
+<li><span class="zh">FAT12 驱动支持创建目录与删除文件（释放 FAT 链并标记目录项 0xE5）。</span><span class="en">The FAT12 driver supports creating directories and deleting files (freeing FAT chains and marking directory entries 0xE5).</span></li>
+<li><span class="zh">Shell 版本号升级到 v1.2。</span><span class="en">Shell version bumped to v1.2.</span></li>
+</ul>
+</div>
+</div>
+</div>
 </section>
-
 <!-- ==================== 页脚 ==================== -->
 <footer>
-  <div class="wrap">
-    <div class="foot-grid">
-      <div class="foot-brand">
-        <a class="brand" href="#top"><span class="logo">&gt;_</span><span>MiniOS</span></a>
-        <p>一个用 NASM 汇编与 freestanding C 从零写起的 32 位裸机 FAT12 操作系统。仅供学习与交流，不附带任何担保。</p>
-      </div>
-      <div class="foot-links">
-        <a href="https://github.com/ceshidarui/MiniOS-Update" target="_blank" rel="noopener">GitHub 仓库</a>
-        <a href="https://github.com/ceshidarui/MiniOS-Update/releases" target="_blank" rel="noopener">全部 Releases</a>
-        <a href="https://github.com/ceshidarui/MiniOS-Update/releases/tag/v2.4" target="_blank" rel="noopener">v2.4 发布页</a>
-        <a href="#quickstart">快速开始</a>
-        <a href="#commands">命令参考</a>
-      </div>
-    </div>
-    <div class="foot-bottom">
-      <span>MiniOS · Bare-metal FAT12 Hobby OS</span>
-      <span>Built with NASM &amp; freestanding C · QEMU / Hyper-V Gen1</span>
-    </div>
-  </div>
-</footer>
-
-<button id="toTop" aria-label="回到顶部">↑</button>
-
-<!-- 截图灯箱 -->
-<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="截图放大查看">
-  <button class="lb-close" id="lbClose" aria-label="关闭">×</button>
-  <img id="lbImg" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="">
-  <div class="lb-cap" id="lbCap"></div>
+<div class="wrap">
+<div class="foot-grid">
+<div class="foot-brand">
+<a class="brand" href="#top"><span class="logo">&gt;_</span><span>MiniOS</span></a>
+<p><span class="zh">一个用 NASM 汇编与 freestanding C 从零写起的 32 位裸机 FAT12 操作系统。仅供学习与交流，不附带任何担保。</span><span class="en">A 32-bit bare-metal FAT12 OS written from scratch in NASM assembly and freestanding C. For learning and exchange only, with no warranty.</span></p>
 </div>
-
-
+<div class="foot-links">
+<a href="https://github.com/ceshidarui/MiniOS-Update" rel="noopener" target="_blank"><span class="zh">GitHub 仓库</span><span class="en">GitHub Repo</span></a>
+<a href="https://github.com/ceshidarui/MiniOS-Update/releases" rel="noopener" target="_blank"><span class="zh">全部 Releases</span><span class="en">All Releases</span></a>
+<a href="https://github.com/ceshidarui/MiniOS-Update/releases/tag/v2.4" rel="noopener" target="_blank"><span class="zh">v2.4 发布页</span><span class="en">v2.4 Release</span></a>
+<a href="#quickstart"><span class="zh">快速开始</span><span class="en">Quick Start</span></a>
+<a href="#commands"><span class="zh">命令参考</span><span class="en">Command Reference</span></a>
+</div>
+</div>
+<div class="foot-bottom">
+<span><span class="zh">MiniOS · Bare-metal FAT12 Hobby OS</span><span class="en">MiniOS  ·  Bare-metal FAT12 Hobby OS</span></span>
+<span><span class="zh">Built with NASM &amp; freestanding C · QEMU / Hyper-V Gen1</span><span class="en">Built with NASM &amp; freestanding C  ·  QEMU / Hyper-V Gen1</span></span>
+</div>
+</div>
+</footer>
+<button aria-label="回到顶部" data-en-aria="Back to top" data-zh-aria="回到顶部" id="toTop">↑</button>
+<!-- 截图灯箱 -->
+<div aria-label="截图放大查看" aria-modal="true" class="lightbox" data-en-aria="Enlarge screenshot" data-zh-aria="截图放大查看" id="lightbox" role="dialog">
+<button aria-label="关闭" class="lb-close" data-en-aria="Close" data-zh-aria="关闭" id="lbClose">×</button>
+<img alt="" id="lbImg" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"/>
+<div class="lb-cap" id="lbCap"></div>
+</div>
 <script src="assets/site.js"></script>
-
-
-
-
-
-
 </body>
 </html>

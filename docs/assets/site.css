@@ -348,3 +348,9 @@ footer{border-top:1px solid var(--line-soft);padding:44px 0 34px;background:rgba
 .zh,.en{display:inline!important}
 html[data-lang="zh"] .en{display:none!important}
 html[data-lang="en"] .zh{display:none!important}
+
+/* 窄屏：更新日志里的长命令/长链允许折行，避免整页横向滚动 */
+@media (max-width:760px){
+  .tl-item li,.panel li{overflow-wrap:anywhere}
+  .tl-item li code,.panel li code{word-break:break-word}
+}

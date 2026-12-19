@@ -1,8 +1,28 @@
 {
   "product": "MiniOS",
-  "latest_version": "2.4",
-  "updated_at": "2026-12-13T20:50:00+08:00",
+  "latest_version": "3.0",
+  "updated_at": "2026-12-19T12:30:00+08:00",
   "releases": [
+    {
+      "version": "3.0",
+      "released_at": "2026-12-19T12:30:00+08:00",
+      "file": "https://github.com/ceshidarui/MiniOS-Update/releases/download/v3.0/mini-os-v3.0.zip",
+      "size": 4004814,
+      "sha256": "d5122d42405e64bcf30df12cc2c20b4f440db2f979dad0f3d379d23c2ae82e4e",
+      "notes": [
+        "内核搬到 1 MB 以上（链接 0x100000，应用装载区 0x340000），为后续功能留出空间。",
+        "cc C 子集解释器大升级：double 与统一值模型、一维/多维/变长数组与初始化列表、指针与多级指针、嵌套结构体、malloc/free/calloc/realloc、typedef/enum/union/位域/函数指针、do-while/switch/字符常量/unsigned/对象式 #define、数组参数与函数指针数组。",
+        "cc 标准库补齐：字符串/内存/转换/随机/格式化库、内置 stdio/string/stdlib 等兜底头、FAT12 文件 IO（fopen/fread/fwrite/fseek 等）、printf 扩展 %u %o %e %g %ld %p。",
+        "cc -c 把源码编译成 MOSCCBIN 字节码容器，可用 cc x.bin 或 app x.bin 脱离源码运行；它不是 x86 机器码、不是 Windows .exe。",
+        "移植 MicroPython 1.30.0 为外部应用 PY.BIN：可交互 REPL、可 import、任意目录读写文件，支持 double 浮点与 % 格式化。",
+        "新增局域网文字聊天 chat（UDP 51515），并发布跨端客户端 MiniOS Chat v1.0（Windows exe / Android APK，见 chat-v1.0 Release）。",
+        "磁盘升级为 1 GB 镜像（FAT16 C: / D:）；修复 Hyper-V 真机上 tulip 网卡驱动 TX 偶发卡死。",
+        "桌面与更新设置：开始菜单去掉 Win98 风格竖条，新增“开机自动检查更新”开关与“立即检查更新”；更新提示与聊天设置全中文化。",
+        "修复编辑器在拼音中文输入下按一次退格只删 1 字节、导致相邻字符被吞的严重 bug：退格/删除/左右键按 UTF-8 码点整字处理，光标与鼠标点击按显示格换算。"
+      ],
+      "kernel_sha256": "f76877161af4cfd8a88b294dfb50bf0b86fb22ca402a389c37e835b78212df7e",
+      "kernel_size": 331900
+    },
     {
       "version": "2.4",
       "released_at": "2026-12-13T20:50:00+08:00",

@@ -521,3 +521,11 @@ view DEMO.BMP        (同一条命令)
 - 回文本模式时重新编程 80×25 文本模式的寄存器组，再把备份的 4 KB 文本缓冲区写回 0xB8000，光标位置一并恢复。
 - 已验证：QEMU `-vga std` 下切 1024×768、四象限颜色正确、按键后回到 720×400 文本模式；会给一张 1024×768 的截图。
 - 注意：这个接口是 Bochs/QEMU 的扩展。没有它的机器（例如某些虚拟化平台自带的模拟显卡）上 `img` 会提示不支持。
+
+## 18. MiniOS 3.0 正式版与源码发布（2026-12-19）
+
+- 正式版发布：`v3.0`（GitHub Releases 附带 `mini-os-v3.0.zip`，4004814 字节，SHA256 `d5122d42405e64bcf30df12cc2c20b4f440db2f979dad0f3d379d23c2ae82e4e`）。
+- 内核 `kernel.bin` 已更新为 3.0（331900 字节，SHA256 `f76877161af4cfd8a88b294dfb50bf0b86fb22ca402a389c37e835b78212df7e`），`update.txt` 的 `latest` 同步为 `3.0`。
+- 源码目录：`source/mini-os/`（内核 NASM/freestanding C 源码、Makefile、tools 打包/测试脚本、docs 发布说明）与 `source/chat-portable/`（Windows / Android / Linux / common 聊天客户端源码及 README）。
+- 跨端聊天客户端：`chat-v1.0` Release 附带 `MiniOS-Chat-Windows-v1.0.exe` 与 `MiniOS-Chat-Android-v1.0.apk`，仓库根目录同样保留这两份产物。
+- 完整更新说明见 `docs/release-notes-3.0.md`。

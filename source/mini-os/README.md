@@ -1,6 +1,6 @@
 # MiniOS — x86 32 位裸机 FAT12 操作系统
 
-MiniOS 是一个面向 BIOS/MBR 与传统 PC 虚拟机的 32 位裸机实验系统。它使用 NASM 汇编和 freestanding C 编写，不依赖主机 libc，包含 MBR、保护模式切换、256 项 IDT、VGA 文本输出、PS/2 键盘轮询、ATA PIO 磁盘驱动、FAT12 驱动和简易 Shell。
+MiniOS 是一个面向 BIOS/MBR 与传统 PC 虚拟机的 32 位裸机实验系统，同时附带 64 位 UEFI 引导加载器 `BOOTX64.EFI`（BIOS 与 UEFI 共用同一个 32 位内核）。它使用 NASM 汇编和 freestanding C 编写，不依赖主机 libc，包含 MBR、保护模式切换、256 项 IDT、VGA 文本输出、PS/2 键盘轮询、ATA PIO 磁盘驱动、FAT12 驱动和简易 Shell。
 
 交付目录中已经包含编译好的：
 
@@ -9,7 +9,7 @@ MiniOS 是一个面向 BIOS/MBR 与传统 PC 虚拟机的 32 位裸机实验系�
 
 ## 1. 功能清单
 
-- BIOS 引导，MBR 位于 LBA 0。
+- BIOS 引导，MBR 位于 LBA 0；UEFI 引导时由 FAT16 C: 盘内的 `\EFI\BOOT\BOOTX64.EFI` 加载同一份 32 位内核。
 - MBR 内含两个主分区表项，分别模拟 C 盘和 D 盘。
 - MBR 通过 INT 13h 扩展读取把内核从 LBA 1 加载到 `0x10000`。
 - 启用 A20、加载 GDT、切换到 32 位保护模式。
@@ -196,7 +196,7 @@ edit EDIT.TXT
 1. 打开 Hyper-V 管理器。
 2. 选择“新建 → 虚拟机”。
 3. 名称随意，例如 `MiniOS-Gen1`。
-4. 代数选择 **第一代（Generation 1）**。本项目使用 BIOS/MBR，不能使用第二代 UEFI 虚拟机。
+4. 代数选择 **第一代（Generation 1）**。项目仍保留 BIOS/MBR 启动，第一代可直接启动；如要尝试第二代（UEFI），请关闭 Secure Boot，镜像中已内置 `\EFI\BOOT\BOOTX64.EFI`（第二代未在真实 Hyper-V 上实测，详见文末 UEFI 一节）。
 5. 内存建议 64 MB 或更高。
 6. 网络可选择“未连接”，本系统不依赖网络。
 7. 连接虚拟硬盘时选择“使用现有虚拟硬盘”，浏览并选择：
@@ -1621,3 +1621,28 @@ QMP 只敲 `app py.bin floattest.py`，跑完即从镜像移除、不进交付�
 - **更新设置**（`src/update.c` + `src/desktop.c`）：开始 > 设置 里新增 `开机自动检查更新：开/关`（持久化到
   `C:\UPDATE.CFG`，默认开；关闭后 `update_boot_check()` 直接跳过并打印一行提示）和 `立即检查更新`（桌面内手动跑
   `update_run("", 1)`，结束按任意键返回桌面）。
+
+
+## 28. UEFI 启动（BOOTX64.EFI）
+
+从这一版开始，同一个 `mini-os.raw` / `mini-os.vhdx` 既可以用传统 BIOS/MBR 启动，也可以用 64 位 UEFI 启动；两种方式最后都跳到 `0x100000` 的 32 位内核。
+
+- **加载器**：`src/uefi/bootx64.c`、`src/uefi/efi.h`、`src/uefi/jump32.S`、`src/uefi/font8x16.h`；构建产物 `build/BOOTX64.EFI`，由 `make` 通过 `--efi` 写入 C: 盘的 `\EFI\BOOT\BOOTX64.EFI`。
+- **找内核**：枚举所有 `EFI_BLOCK_IO_PROTOCOL` 句柄（跳过逻辑分区与非 512 字节块），读取 LBA0，检查 `55 AA` 和 MBR `0x1B2` 处的 `0xB07C` 标记；从 MBR `0x1B0` 读内核扇区数，用 `AllocatePages(AllocateAddress)` 预留 `0x100000..0x800000`，再从 LBA1 起按 32 扇区块读入内核。加载器不依赖分区文件系统驱动，所以内核自更新只改 LBA1 起的裸内核和 MBR 扇区计数字段时仍然兼容。
+- **从 UEFI 交给内核**：通过 `SystemTable->ConfigurationTable` 取 ACPI RSDP 低 4 GB 地址，`ExitBootServices` 后切回 VGA 80×25 文本模式、上传 8×16 字体与标准 DAC 调色板，再通过自带 GDT 进入 32 位保护模式、清分页，把 RSDP 地址和 UEFI 握手标记写到低内存 `0x7D00/0x7D04`，并让内核走 ATA PIO（不发 BIOS INT 13h），最后跳到 `0x100000`。
+- **内核配套修改**：`acpi.c` 优先采用 UEFI 传来的 RSDP；IME 数据（PINYIN.DAT / HZK16 / U2G.BIN）上移到 `0x900000/0x980000/0x9D0000`，避开 OVMF 的 ACPI NVS 区域（`0x806000`、`0x810000` 附近）；`system.c` 修复关机候选值去重逻辑把 DSDT 给出的 `SLP_TYP=0` 跳过的问题（OVMF 下 PM1a_CNT 在 `0xB004`，以前只写了错误的 typ=5）；内核启动时把 PIT 通道 0 重新编程为 65536 满周期计数，修复 OVMF 改过 PIT 重装值导致 `ping` 和更新 [Y/N] 超时立即到期的问题；更新器 `IMAGE_CAP` 从 160 KiB 提到 512 KiB，能装下当前 332 KiB 的 `kernel.bin`。
+- **已验证（Linux QEMU + OVMF x64，256 MiB 内存）**：OVMF 自动找到并启动 `BOOTX64.EFI`，进入 MiniOS 桌面（字体、调色板、鼠标、键盘正常）；Shell `ver` 显示 3.0；`shutdown` 通过 ACPI S5 正常让 QEMU 退出；拼音输入法（`pinyin on`，输入 `ni` 提交“你”）、`app PY.BIN DESKTOP/HELLO.PY`、`cc HELLO.C` 均正常；tulip 网卡拿到 DHCP `10.0.2.15`，`ping 10.0.2.2` 有回复，开机检查和 `update` 能访问 GitHub 并判断已是最新；用本地 HTTP 服务器提供 9.9 测试内核，`update 10.0.2.2:8000/update.txt` 下载并校验 sha256 后成功写入内核（MBR 内核扇区数 649 → 651，C:/D: 分区字节不变）。
+- **BIOS 回归**：QEMU BIOS 下桌面、`ping`、拼音输入、MicroPython、`cc`、`shutdown` 全部通过，原 BIOS/MBR 启动路径保留。
+- **未在真实 Hyper-V 第二代虚拟机上实测**：OVMF 路径已验证；Hyper-V 第二代属于 UEFI 环境，理论上可启动同一镜像，但需要关闭 Secure Boot（加载器未签名），且实际固件行为可能不同，不能把 QEMU 结果当作 Hyper-V 实测结论。
+
+
+## 29. 鼠标划过中文不再改字
+
+- **问题**：桌面/Shell 的软件鼠标指针在文本模式下用“反色当前 VGA 字符单元”的方式绘制，并且擦除时调用的是 `vga_put_char_at()`。该函数会把属性 bit 3 清掉（对 ASCII 是亮度位，但在中文模式下 bit 3 是汉字字库页选择位），所以指针扫过汉字所在的某个 8×16 半格时，会把半格切到另一张字库页，看起来就是汉字变样；离开后恢复也仍被清掉 bit 3，字就永久变了。汉字由两个相邻单元拼成，只压到其中一个半格也会出现半个字错乱。
+- **修正**：`vga.c` 新增不修改属性的原始单元写入 `vga_write_cell_raw()`；`mouse.c` 的 `mouse_render()` 反色时保留属性 bit 3（只交换前景/背景颜色位），`mouse_erase()` 用原始单元恢复完整属性。
+- **实测**：QEMU 下在中文 Shell 输出 `help` 后让软件指针逐行扫过全部 80×23 个文字单元再移开，对比 VGA 显存 `0xB8000` 前后快照：除状态栏外 0 个单元变化，汉字字库页单元数量前后均为 316，汉字显示恢复正常。
+
+
+## 30. 版本 3.0.1（2026-12-19）
+
+`ver` 显示 `MiniOS 32-bit bare-metal shell v3.0.1`，桌面“关于”显示 `MiniOS 3.0.1 Desktop`。本版新增 UEFI 启动并修复鼠标划过中文改字，完整说明见 `docs/release-notes-3.0.1.md`。

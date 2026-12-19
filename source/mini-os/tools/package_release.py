@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Package the MiniOS release build (3.0) directory + zip into ../publish-3.0/."""
+"""Package the MiniOS release build (3.0.1) directory + zip into ../publish-3.0/."""
 
 import hashlib
 import os
@@ -8,7 +8,7 @@ import zipfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PROJECT = os.path.dirname(ROOT)
-VER = "3.0"
+VER = "3.0.1"
 PUBDIR = os.path.join(PROJECT, "publish-%s" % VER)
 OUT = os.path.join(PUBDIR, "mini-os-%s" % VER)
 
@@ -60,6 +60,9 @@ def main():
     shutil.copy2(os.path.join(ROOT, "build", "mini-os.vhdx"), vhdx)
     shutil.copy2(os.path.join(ROOT, "build", "mini-os.raw"),
                  os.path.join(OUT, "mini-os-%s.raw" % VER))
+    efi = os.path.join(ROOT, "build", "BOOTX64.EFI")
+    if os.path.exists(efi):
+        shutil.copy2(efi, os.path.join(OUT, "BOOTX64.EFI"))
 
     if note_text:
         with open(os.path.join(OUT, "README-发布说明.md"), "w",

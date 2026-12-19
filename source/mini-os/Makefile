@@ -16,6 +16,17 @@ CFLAGS := -m32 -ffreestanding -nostdlib -nostdinc -fno-pic -fno-pie \
 ASFLAGS := -f elf32
 LDFLAGS := -m elf_i386 -T $(SRC)/kernel.ld
 
+# UEFI x86_64 loader (built with the host gcc/ld, PE32+ EFI application).
+UEFI_CFLAGS := -m64 -mabi=ms -ffreestanding -nostdlib -nostdinc \
+               -fno-stack-protector -fno-stack-check -mno-red-zone \
+               -fpie -mno-stack-arg-probe -fno-builtin \
+               -mno-sse -mno-mmx -mno-sse2 -fshort-wchar \
+               -fno-asynchronous-unwind-tables -fno-unwind-tables \
+               -fno-ident -fcf-protection=none -Wall -Wextra -Os \
+               -Isrc/uefi
+UEFI_LDFLAGS := -m i386pep --subsystem 10 --entry efi_main \
+                --image-base 0x10000000
+
 KERNEL_OBJECTS := \
     $(BUILD)/kernel_entry.o \
     $(BUILD)/idt_asm.o \
@@ -173,6 +184,16 @@ pymod:
 
 capp: $(BUILD)/CAPP.BIN
 
+$(BUILD)/uefi_bootx64.o: $(SRC)/uefi/bootx64.c $(SRC)/uefi/efi.h $(SRC)/uefi/font8x16.h | $(BUILD)
+	$(CC) $(UEFI_CFLAGS) -c $< -o $@
+
+$(BUILD)/uefi_jump32.o: $(SRC)/uefi/jump32.S | $(BUILD)
+	$(CC) -c $< -o $@
+
+$(BUILD)/BOOTX64.EFI: $(BUILD)/uefi_bootx64.o $(BUILD)/uefi_jump32.o
+	$(LD) $(UEFI_LDFLAGS) -o $@ $(BUILD)/uefi_bootx64.o $(BUILD)/uefi_jump32.o
+	@echo built $@
+
 $(BUILD)/CAPP.BIN: $(TOOLS)/apps/capp.c $(TOOLS)/apps/apps.ld
 	mkdir -p $(BUILD)
 	$(CAPP_CC) $(CAPP_CFLAGS) -Wl,--build-id=none \
@@ -181,8 +202,8 @@ $(BUILD)/CAPP.BIN: $(TOOLS)/apps/capp.c $(TOOLS)/apps/apps.ld
 	@echo built $@
 
 $(BUILD)/c.img: $(TOOLS)/make_fat12.py $(IME_DATA) $(APP_BINS) \
-                 $(wildcard $(BUILD)/apps/*) | $(BUILD)
-	$(PYTHON) $< --drive C --out $@ --apps $(BUILD)/apps
+                 $(BUILD)/BOOTX64.EFI $(wildcard $(BUILD)/apps/*) | $(BUILD)
+	$(PYTHON) $< --drive C --out $@ --apps $(BUILD)/apps --efi $(BUILD)/BOOTX64.EFI
 
 $(BUILD)/d.img: $(TOOLS)/make_fat12.py | $(BUILD)
 	$(PYTHON) $< --drive D --out $@

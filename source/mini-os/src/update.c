@@ -28,7 +28,7 @@
  */
 
 #define MANIFEST_CAP 8192
-#define IMAGE_CAP (160u * 1024u)
+#define IMAGE_CAP (512u * 1024u)
 #define KERNEL_LBA 1
 #define SECTOR_FIELD 0x1B0
 #define SECTOR_MAGIC_LO 0x7C

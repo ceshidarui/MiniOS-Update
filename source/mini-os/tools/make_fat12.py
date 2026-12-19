@@ -335,7 +335,7 @@ class Fat12Image:
 
 
 def build_drive(drive: str, output: Path, lang: str = "en",
-                extra=None) -> None:
+                extra=None, efi_files=None) -> None:
     total = FAT16_TOTAL_SECTORS if drive == "C" else TOTAL_SECTORS
     image = Fat12Image(f"MINIOS_{drive}", fat16=True, total_sectors=total)
     image.add_volume_label(f"MINIOS_{drive}")
@@ -2020,6 +2020,12 @@ int main() {
         for name, data in extra:
             image.write_file(0, name, data)
 
+    if efi_files:
+        efi_dir = image.make_directory(0, "EFI")
+        boot_dir = image.make_directory(efi_dir, "BOOT")
+        for name, data in efi_files:
+            image.write_file(boot_dir, name, data)
+
     image.save(output)
 
 
@@ -2031,6 +2037,8 @@ def main() -> None:
                         help="pre-seed C:\\LANG.CFG (C: drive only)")
     parser.add_argument("--apps", type=Path, default=None,
                         help="directory of *.BIN external apps for C:")
+    parser.add_argument("--efi", type=Path, default=None,
+                        help="UEFI boot loader to install as C:\\EFI\\BOOT\\BOOTX64.EFI")
     args = parser.parse_args()
 
     args.out.parent.mkdir(parents=True, exist_ok=True)
@@ -2051,7 +2059,12 @@ def main() -> None:
                 if path.is_file() and not path.name.startswith("."):
                     extra.append((path.name.upper(), path.read_bytes()))
 
-    build_drive(args.drive, args.out, args.lang, extra=extra)
+    efi_files = None
+    if args.drive == "C" and args.efi is not None and args.efi.is_file():
+        efi_files = [("BOOTX64.EFI", args.efi.read_bytes())]
+
+    build_drive(args.drive, args.out, args.lang, extra=extra,
+                efi_files=efi_files)
     sectors = FAT16_TOTAL_SECTORS if args.drive == "C" else TOTAL_SECTORS
     print(f"created {args.out} ({sectors * SECTOR_SIZE} bytes)")
 

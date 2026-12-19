@@ -529,3 +529,10 @@ view DEMO.BMP        (同一条命令)
 - 源码目录：`source/mini-os/`（内核 NASM/freestanding C 源码、Makefile、tools 打包/测试脚本、docs 发布说明）与 `source/chat-portable/`（Windows / Android / Linux / common 聊天客户端源码及 README）。
 - 跨端聊天客户端：`chat-v1.0` Release 附带 `MiniOS-Chat-Windows-v1.0.exe` 与 `MiniOS-Chat-Android-v1.0.apk`，仓库根目录同样保留这两份产物。
 - 完整更新说明见 `docs/release-notes-3.0.md`。
+
+
+## 19. MiniOS 3.0.1 发布（2026-12-19）
+
+- 发布 `v3.0.1`：新增 64 位 UEFI 启动（`BOOTX64.EFI`），修复鼠标指针扫过中文导致改字，并修复 ACPI 关机、OVMF PIT 超时与更新器 512 KiB 缓冲问题。
+- 发布包 `mini-os-v3.0.1.zip`（4016815 字节，SHA256 `0e0173b8d003e82d37173279bf52a9d9889a36c78e18062dcf59cd572bc19a17`）；内核 `kernel.bin`（331996 字节，SHA256 `5942a97790765f049f07e70fff24828be0f33904c5fbf3de7c4b30c9b1b1b380`）；`update.txt` 的 `latest` 已同步为 `3.0.1`。
+- 完整说明见 `docs/release-notes-3.0.1.md`。

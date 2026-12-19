@@ -1,1 +1,1 @@
-{"latest":"3.0","kernel":"kernel.bin","sha256":"f76877161af4cfd8a88b294dfb50bf0b86fb22ca402a389c37e835b78212df7e"}
+{"latest":"3.0.1","kernel":"kernel.bin","sha256":"5942a97790765f049f07e70fff24828be0f33904c5fbf3de7c4b30c9b1b1b380"}

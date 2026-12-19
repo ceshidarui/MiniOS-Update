@@ -374,6 +374,18 @@ void vga_ime_prepare_bar(void)
     vga_update_cursor();
 }
 
+/* Write a complete VGA text cell without touching its attribute.  Needed
+   when saving/restoring a cell under the software mouse pointer: Chinese
+   glyph cells encode the font page in attribute bit 3, and normal
+   vga_put_char_at() intentionally clears that bit for ASCII-only callers. */
+void vga_write_cell_raw(int row, int col, uint16_t cell)
+{
+    if (row < 0 || row >= VGA_HEIGHT || col < 0 || col >= VGA_WIDTH) {
+        return;
+    }
+    vga_buffer[row * VGA_WIDTH + col] = cell;
+}
+
 void vga_put_char_at(int row, int col, char c, uint8_t color)
 {
     if (row < 0 || row >= VGA_HEIGHT || col < 0 || col >= VGA_WIDTH) {

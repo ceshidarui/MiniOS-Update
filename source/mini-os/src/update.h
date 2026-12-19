@@ -4,7 +4,7 @@
 #include <stdint.h>
 
 /* Version this kernel reports (also printed by `ver`). */
-#define MINIOS_VERSION "3.0"
+#define MINIOS_VERSION "3.0.1"
 
 /* Where the update manifest lives. */
 #define UPDATE_HOST "raw.githubusercontent.com"

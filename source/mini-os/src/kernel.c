@@ -12,6 +12,7 @@
 #include "diskio.h"
 #include "desktop.h"
 #include "app.h"
+#include "ports.h"
 
 static uint32_t get_le32(const uint8_t *p)
 {
@@ -55,6 +56,13 @@ void kmain(void)
 
     idt_init();
     app_sleep_init();
+
+    /* The polled timeouts in net.c/update.c assume PIT channel 0 counts a
+       full 65536-tick period.  SeaBIOS leaves it that way, but OVMF may
+       program a smaller reload value; reprogram it once for a known base. */
+    outb(0x43, 0x36);
+    outb(0x40, 0x00);
+    outb(0x40, 0x00);
 
     if (mouse_init() == 0) {
         vga_writeln("PS/2 mouse ready (polled).");

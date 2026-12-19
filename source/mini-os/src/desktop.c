@@ -517,7 +517,7 @@ static void desktop_about(void)
     vga_draw_string(0, 2, tr("About MiniOS", "关于 MiniOS"), COL_BAR);
     vga_set_color(COL_TEXT);
     vga_writeln("");
-    vga_writeln("MiniOS 3.0 Desktop");
+    vga_writeln("MiniOS 3.0.1 Desktop");
     vga_writeln(tr("32-bit bare-metal operating system for x86.",
                    "x86 32 位裸机操作系统。"));
     vga_writeln("");
@@ -528,8 +528,8 @@ static void desktop_about(void)
                    "  - C / Python / 文本编辑器默认保存 .C / .PY / .TXT 到 C:\\Desktop"));
     vga_writeln(tr("  - Shell icon opens the shell: exit returns to desktop, shutdown powers off",
                    "  - Shell 图标打开 shell：exit 返回桌面，shutdown 关机"));
-    vga_writeln(tr("  - MiniOS 3.0 desktop: teal background, no taskbar, Start menu",
-                   "  - MiniOS 3.0 桌面：青色背景、无任务栏、带开始菜单"));
+    vga_writeln(tr("  - MiniOS 3.0.1 desktop: teal background, no taskbar, Start menu",
+                   "  - MiniOS 3.0.1 桌面：青色背景、无任务栏、带开始菜单"));
     vga_writeln(tr("  - Files in C:\\Desktop appear as desktop icons",
                    "  - C:\\Desktop 里的文件直接显示为桌面图标"));
     vga_writeln("");

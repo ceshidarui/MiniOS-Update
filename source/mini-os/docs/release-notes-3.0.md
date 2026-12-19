@@ -361,3 +361,22 @@ app PY.BIN TEST.PY      # 直接跑 C 盘上的脚本
 - **问题**：C / Python / 文本编辑器此前按字节编辑，Backspace、Delete 每次只删 1 个字节，而拼音输入法提交的汉字是 3 字节 UTF-8；删一下只删掉三分之一，留下残缺序列，渲染时还会把后一个字符吞掉（例如删掉行首的“中”会连带吃掉后面的 `/`），保存后文件里也会留下坏字节。
 - **修正**（`src/editor.c`）：Backspace / Delete 按完整 UTF-8 码点步进删除；左右方向键按码点移动；光标列按显示格数换算（汉字占 2 格、3 字节）；鼠标点击也按显示格映射回码点边界；光标不会停在多字节字符中间。同时把切换输入法时的英文提示 “Wubi IME on” 改成 “Pinyin IME on”。
 - **实测**（QEMU + QMP）：在 `edit HELLO.C` 里开启拼音输入“中”，行首显示“中/* MiniOS…”；按一次 Backspace 整字删除、`/* MiniOS C demo…` 原样恢复，左/右方向键整字跳过；再输入并删除后 Ctrl+S 保存，磁盘上文件内容与原文逐字节一致（仅换行 CRLF→LF）。
+
+
+## 30. UEFI 启动（2026-12-19）
+
+- **新增 64 位 UEFI 加载器 `BOOTX64.EFI`**：`src/uefi/bootx64.c` / `efi.h` / `jump32.S` / `font8x16.h`，由 `make` 自动构建并通过 `make_fat12.py --efi` 写入 C: 的 `\EFI\BOOT\BOOTX64.EFI`。加载器扫描 `EFI_BLOCK_IO_PROTOCOL`，按 MBR `0x1B2` 的 `0xB07C` 标记与 `0x1B0` 的扇区数把 LBA1 起的 32 位内核加载到 `0x100000`（预留 `0x100000..0x800000`），通过 `ExitBootServices` 退出启动服务，恢复 VGA 文本模式、8×16 字体与 DAC 调色板，经自带 GDT 切回 32 位模式后跳入原内核；ACPI RSDP 通过 `0x7D00/0x7D04` 传给内核，`0x7D80=0xFF` 让内核走 ATA PIO。BIOS/MBR 启动路径不变。
+- **UEFI 适配修复**：
+  - `src/acpi.c`：优先使用 UEFI 传来的 ACPI RSDP；
+  - `src/ime.c`：拼音/汉字/Unicode 数据从 `0x800000` 段上移到 `0x900000/0x980000/0x9D0000`，避免覆盖 OVMF 保留的 ACPI NVS；
+  - `src/system.c`：修复关机候选列表把 DSDT 的 `SLP_TYP=0` 预先放入 tried 后又被去重跳过的问题，OVMF 下可正确写 `PM1a_CNT(0xB004)` 关机；
+  - `src/kernel.c`：启动时把 PIT 通道 0 重编程为 65536 满周期，修复 OVMF 下 `ping` 和更新确认提示因 PIT 重装值不同而立即超时的问题；
+  - `src/update.c`：`IMAGE_CAP` 160 KiB → 512 KiB，能容纳当前 `kernel.bin` 并完成自更新。
+- **验证结果**：QEMU + OVMF x64（256 MiB）下进入桌面、鼠标键盘、Shell `ver`、`shutdown` 关机、拼音输入法、MicroPython `DESKTOP/HELLO.PY`、`cc HELLO.C`、tulip DHCP/`ping 10.0.2.2`、GitHub 更新检查均通过；本地 HTTP 自更新把 332956 字节测试内核写入成功（MBR 扇区数 649→651，C:/D: 分区未变）。BIOS 下同样回归通过。真实 Hyper-V 第二代未实测（需关闭 Secure Boot）。
+
+
+## 31. 修正：鼠标光标扫过中文导致汉字变样
+
+- **根因**：软件指针绘制/擦除走 `vga_put_char_at()`，该函数会清掉 VGA 属性 bit 3；中文模式下 bit 3 是汉字字库页（map 0 / map 4）选择位，导致扫过的半个汉字被切到错误字库并永久改字。
+- **修正**：新增 `vga_write_cell_raw()`；`mouse_render()` 反色时保留 bit 3，`mouse_erase()` 用高位属性原样恢复；`vga_put_char_at()` 的 ASCII 行为不变。
+- **验证**：中文 Shell 下指针扫过 80×23 全部文字单元后，对比 VGA 显存快照无任何文字单元变化（0 diffs），字库页 bit 3 单元数前后一致。

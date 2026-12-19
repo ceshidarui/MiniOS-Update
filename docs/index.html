@@ -4,7 +4,7 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>MiniOS · 32 位裸机 FAT12 操作系统</title>
-<meta content="MiniOS 是一个用 NASM 汇编与 freestanding C 从零写起的 32 位裸机实验系统（个人学习项目）：MBR 引导、保护模式、IDT、VGA 文本、PS/2 键鼠、ATA PIO、FAT12，Shell 支持文件管理、鼠标编辑器、BAT 常用语法子集、联网自更新与 wget 直链下载、BMP 看图，C 子集解释器 cc、MicroPython 应用 PY.BIN 与局域网聊天（v3.0 正式版）。可在 QEMU / Hyper-V 第一代运行。" name="description"/>
+<meta content="MiniOS 是一个用 NASM 汇编与 freestanding C 从零写起的 32 位裸机实验系统（个人学习项目）：MBR 引导、保护模式、IDT、VGA 文本、PS/2 键鼠、ATA PIO、FAT12，Shell 支持文件管理、鼠标编辑器、BAT 常用语法子集、联网自更新与 wget 直链下载、BMP 看图，C 子集解释器 cc、MicroPython 应用 PY.BIN 与局域网聊天（v3.0.1 正式版）。可在 QEMU / Hyper-V 第一代运行，并支持 UEFI 启动（BOOTX64.EFI）。" name="description"/>
 <meta content="#070b08" name="theme-color"/>
 <meta content="website" property="og:type"/>
 <meta content="MiniOS · 32 位裸机 FAT12 操作系统" property="og:title"/>
@@ -46,8 +46,8 @@
 <h1><span class="zh">没有 Linux，没有 libc，</span><span class="en">No Linux, no libc, </span><br/><span class="zh">从零启动一个</span><span class="en">boot a </span><span class="hl"><span class="zh">裸机操作系统</span><span class="en">bare-metal OS</span></span><span class="zh">。</span><span class="en"> </span></h1>
 <p class="lead"><span class="zh">MiniOS 是一个用 NASM 汇编和 freestanding C 从零写起的 32 位裸机实验系统，面向 BIOS/MBR 与 QEMU / Hyper-V 第一代虚拟机。它自己实现了 MBR 引导、保护模式、256 项 IDT、VGA 文本、PS/2 键盘鼠标轮询、ATA PIO 磁盘和 FAT12 文件系统；Shell 支持文件管理、鼠标全屏编辑器、BAT 批处理子集、联网自更新与 wget 直链下载、BMP 看图，一个能写数组/指针/结构体并编译成字节码的 C 子集解释器 cc、移植的 MicroPython 1.30.0 应用 PY.BIN，以及局域网文字聊天 chat（v3.0 正式版）。它是个人学习项目，不是完整操作系统，功能与稳定性都还在打磨，已知边界见下方</span><span class="en">MiniOS is a 32-bit bare-metal experimental OS written from scratch in NASM assembly and freestanding C, targeting BIOS/MBR and QEMU / Hyper-V Gen1 virtual machines. It implements its own MBR boot, protected mode, 256-entry IDT, VGA text, polled PS/2 keyboard and mouse, ATA PIO disk access and FAT12 filesystem; the shell adds file management, a mouse-driven full-screen editor, a BAT batch subset, online self-update and wget direct downloads, a BMP viewer, a C-subset interpreter cc that can handle arrays/pointers/structs and compile to bytecode, a MicroPython 1.30.0 app PY.BIN, and a LAN text chat (v3.0 release). It is a personal learning project, not a complete OS; features and stability are still being improved, and the known boundaries are listed below. </span><a href="#status"><span class="zh">项目状态与已知限制</span><span class="en">Status &amp; Limits</span></a><span class="zh">。</span><span class="en"> </span><br/></p>
 <div class="hero-cta">
-<a class="btn btn-primary" href="https://github.com/ceshidarui/MiniOS-Update/releases/download/v3.0/mini-os-v3.0.zip" rel="noopener" target="_blank">
-<span><span class="zh">↓ 下载 MiniOS v3.0</span><span class="en">↓ Download MiniOS v3.0</span></span>
+<a class="btn btn-primary" href="https://github.com/ceshidarui/MiniOS-Update/releases/download/v3.0.1/mini-os-v3.0.1.zip" rel="noopener" target="_blank">
+<span><span class="zh">↓ 下载 MiniOS v3.0.1</span><span class="en">↓ Download MiniOS v3.0.1</span></span>
 </a>
 <a class="btn btn-ghost" href="https://github.com/ceshidarui/MiniOS-Update" rel="noopener" target="_blank">
 <span><span class="zh">查看源码仓库</span><span class="en">View source repository</span></span>
@@ -59,7 +59,7 @@
 <span><span class="zh">▸ 内存</span><span class="en">▸ RAM</span> <b>64 MB</b></span>
 <span><span class="zh">▸ 镜像</span><span class="en">▸ Image</span> <b>16 MiB</b></span>
 <span><span class="zh">▸ 依赖</span><span class="en">▸ Deps</span> <b><span class="zh">零外部库</span><span class="en">zero external libs</span></b></span>
-<span><span class="zh">▸ 版本</span><span class="en">▸ Version</span> <b><span class="zh">稳定 v3.0 · Chat 客户端 v1.0</span><span class="en">Stable v3.0 · Chat client v1.0</span></b></span>
+<span><span class="zh">▸ 版本</span><span class="en">▸ Version</span> <b><span class="zh">稳定 v3.0.1 · Chat 客户端 v1.0</span><span class="en">Stable v3.0.1 · Chat client v1.0</span></b></span>
 </div>
 </div>
 <!-- 终端动画 -->
@@ -86,7 +86,7 @@
 <div class="feature reveal">
 <div class="ico">🏷</div>
 <h3><span class="zh">当前版本</span><span class="en">Current version</span></h3>
-<p><span class="zh">最新正式版是</span><span class="en">The latest stable release is</span> <b style="color:var(--green-soft)">v3.0</b><span class="zh">（2026-12-19，GitHub Releases 有完整压缩包与 SHA256 校验）：cc 解释器大升级、MicroPython 应用 PY.BIN、局域网聊天、1 GB 磁盘、桌面与更新设置、编辑器中文删除修正。</span><span class="en">(2026-12-19, with a full archive and SHA256 on GitHub Releases): major cc upgrade, MicroPython app PY.BIN, LAN chat, 1 GB disk, desktop and update settings, and the UTF-8 editor deletion fix.</span> <b style="color:var(--green-soft)">MiniOS Chat v1.0</b><span class="zh">（Windows exe / Android APK）同日在 </span><span class="en">(Windows exe / Android APK) ships the same day in the </span><code>chat-v1.0</code><span class="zh"> Release 发布。</span><span class="en"> release.</span></p>
+<p><span class="zh">最新正式版是</span><span class="en">The latest stable release is</span> <b style="color:var(--green-soft)">v3.0.1</b><span class="zh">（2026-12-19，GitHub Releases 有完整压缩包与 SHA256 校验）：新增 UEFI 启动（BOOTX64.EFI）、修复鼠标划过中文改字、ACPI 关机/PIT 超时/内核自更新修复。</span><span class="en">(2026-12-19, with a full archive and SHA256 on GitHub Releases): UEFI boot (BOOTX64.EFI), the mouse-over-Chinese glyph fix, and fixes for ACPI shutdown, PIT timeouts and self-update.</span> <b style="color:var(--green-soft)">MiniOS Chat v1.0</b><span class="zh">（Windows exe / Android APK）同日在 </span><span class="en">(Windows exe / Android APK) ships the same day in the </span><code>chat-v1.0</code><span class="zh"> Release 发布。</span><span class="en"> release.</span></p>
 </div>
 <div class="feature reveal">
 <div class="ico">✅</div>
@@ -255,7 +255,7 @@
 <tr><td class="cmd"><code>demo.bat</code><span class="new-pill">v1.3</span></td><td class="desc"><span class="zh">直接输入脚本名即可运行当前目录下的 .bat</span><span class="en">Type the script name directly to run a .bat in the current directory</span></td></tr>
 <tr><td class="cmd"><code>pause</code><span class="new-pill">v1.3</span></td><td class="desc"><span class="zh">暂停并等待回车，常用于批处理脚本</span><span class="en">Pause and wait for Enter; often used in batch scripts</span></td></tr>
 <tr><td class="cmd"><code>cls</code></td><td class="desc"><span class="zh">清屏</span><span class="en">Clear the screen</span></td></tr>
-<tr><td class="cmd"><code>ver</code></td><td class="desc"><span class="zh">显示 Shell 版本（当前 v3.0）</span><span class="en">Show shell version (currently v3.0)</span></td></tr>
+<tr><td class="cmd"><code>ver</code></td><td class="desc"><span class="zh">显示 Shell 版本（当前 v3.0.1）</span><span class="en">Show shell version (currently v3.0.1)</span></td></tr>
 <tr><td class="cmd"><code>img</code> / <code><span class="zh">view &lt;文件.bmp&gt;</span><span class="en">view &lt;file.bmp&gt;</span></code><span class="new-pill">v2.4</span></td><td class="desc"><span class="zh">切到 1024×768×32 位真彩色显示未压缩 24/32 位 BMP，按任意键回到文本模式</span><span class="en">Switch to a 1024x768x32 true-color mode and show an uncompressed 24/32-bit BMP; any key returns to text mode</span></td></tr>
 <tr><td class="cmd"><code>wget</code> / <code><span class="zh">download &lt;链接&gt; [保存位置]</span><span class="en">download &lt;url&gt; [dest]</span></code><span class="new-pill">v2.3</span></td><td class="desc"><span class="zh">下载 http/https 文件到当前目录或指定盘符与子目录，失败自动重试</span><span class="en">Download an http/https file into the current directory or a chosen drive and folder, retrying on failure</span></td></tr>
 <tr><td class="cmd"><code><span class="zh">cc &lt;文件.C&gt;</span><span class="en">cc &lt;file.C&gt;</span></code><span class="new-pill">v1.8</span></td><td class="desc"><span class="zh">解释运行 C 子集源码；v3.0 起支持数组/指针/结构体/文件 IO 等</span><span class="en">Interpret and run C-subset source; since v3.0 it supports arrays, pointers, structs, file IO and more</span></td></tr>
@@ -320,24 +320,24 @@ make</code></pre>
 </div>
 <div class="dl-hero reveal">
 <div class="dl-top">
-<span class="dl-ver">v3.0</span>
+<span class="dl-ver">v3.0.1</span>
 <span class="dl-date"><span class="zh">发布于 2026-12-19 · 最新稳定版</span><span class="en">Released 2026-12-19 · latest stable</span></span>
 </div>
 <div class="dl-meta">
-<span><span class="zh">文件大小</span><span class="en">Size </span> <b data-dyn=""><span class="zh">4,004,814 字节（3.82 MB）</span><span class="en">4,004,814 bytes (3.82 MB)</span></b></span>
+<span><span class="zh">文件大小</span><span class="en">Size </span> <b data-dyn=""><span class="zh">4,016,815 字节（3.83 MB）</span><span class="en">4,016,815 bytes (3.83 MB)</span></b></span>
 <span><span class="zh">包含</span><span class="en">Includes </span> <b>vhdx + raw + kernel.bin + src/ + tools/ + README + update.txt</b></span>
 <span><span class="zh">协议</span><span class="en">Channel </span> <b>GitHub Releases</b></span>
 </div>
 <div class="sha-row">
 <span class="lab">SHA256</span>
-<code id="shaText">d5122d42405e64bcf30df12cc2c20b4f440db2f979dad0f3d379d23c2ae82e4e</code>
+<code id="shaText">0e0173b8d003e82d37173279bf52a9d9889a36c78e18062dcf59cd572bc19a17</code>
 <button class="copy-btn" data-copy="shaText" style="position:static"><span class="zh">复制</span><span class="en">Copy</span></button>
 </div>
 <div class="dl-actions">
-<a class="btn btn-primary" href="https://github.com/ceshidarui/MiniOS-Update/releases/download/v3.0/mini-os-v3.0.zip" rel="noopener" target="_blank"><span data-dyn=""><span class="zh">↓ 下载 mini-os-v3.0.zip</span><span class="en">↓ Download mini-os-v3.0.zip</span></span></a>
-<a class="btn btn-ghost" href="https://github.com/ceshidarui/MiniOS-Update/releases/tag/v3.0" rel="noopener" target="_blank"><span><span class="zh">Release 页面 / 更新说明</span><span class="en">Release page / Notes</span></span></a>
-<a class="btn btn-ghost" data-mirror="ghfast" href="https://ghfast.top/https://github.com/ceshidarui/MiniOS-Update/releases/download/v3.0/mini-os-v3.0.zip" rel="noopener" target="_blank"><span data-dyn=""><span class="zh">↓ 镜像下载（github.com 打不开时用这个）</span><span class="en">↓ Mirror download (use this if github.com will not open)</span></span></a>
-<a class="btn btn-ghost" data-mirror="pages" href="./mini-os-v3.0.zip"><span data-dyn=""><span class="zh">↓ 本站下载</span><span class="en">↓ Download from this site</span></span></a>
+<a class="btn btn-primary" href="https://github.com/ceshidarui/MiniOS-Update/releases/download/v3.0.1/mini-os-v3.0.1.zip" rel="noopener" target="_blank"><span data-dyn=""><span class="zh">↓ 下载 mini-os-v3.0.1.zip</span><span class="en">↓ Download mini-os-v3.0.1.zip</span></span></a>
+<a class="btn btn-ghost" href="https://github.com/ceshidarui/MiniOS-Update/releases/tag/v3.0.1" rel="noopener" target="_blank"><span><span class="zh">Release 页面 / 更新说明</span><span class="en">Release page / Notes</span></span></a>
+<a class="btn btn-ghost" data-mirror="ghfast" href="https://ghfast.top/https://github.com/ceshidarui/MiniOS-Update/releases/download/v3.0.1/mini-os-v3.0.1.zip" rel="noopener" target="_blank"><span data-dyn=""><span class="zh">↓ 镜像下载（github.com 打不开时用这个）</span><span class="en">↓ Mirror download (use this if github.com will not open)</span></span></a>
+<a class="btn btn-ghost" data-mirror="pages" href="./mini-os-v3.0.1.zip"><span data-dyn=""><span class="zh">↓ 本站下载</span><span class="en">↓ Download from this site</span></span></a>
 </div>
 </div>
 <div class="panel reveal" style="margin-top:22px;border-left:3px solid var(--green-soft)">
@@ -384,6 +384,7 @@ powershell -ExecutionPolicy Bypass -File .\check-update.ps1 -Auto</span></code><
 <li><code>README.md</code><span class="zh">：完整构建、运行与磁盘布局文档。</span><span class="en">: full build, run and disk-layout documentation.</span></li>
 </ul>
 <div class="old-rel"><span class="zh">历史版本（均为 GitHub Releases 中真实存在的 tag）：</span><span class="en">Older releases (all real tags on GitHub Releases):</span>
+          <a href="https://github.com/ceshidarui/MiniOS-Update/releases/tag/v3.0.1" rel="noopener" target="_blank">v3.0.1</a>
           <a href="https://github.com/ceshidarui/MiniOS-Update/releases/tag/v3.0" rel="noopener" target="_blank">v3.0</a>
           <a href="https://github.com/ceshidarui/MiniOS-Update/releases/tag/chat-v1.0" rel="noopener" target="_blank">chat-v1.0</a>
           <a href="https://github.com/ceshidarui/MiniOS-Update/releases/tag/v2.4" rel="noopener" target="_blank">v2.4</a>
@@ -416,6 +417,14 @@ powershell -ExecutionPolicy Bypass -File .\check-update.ps1 -Auto</span></code><
 </div>
 <p style="color:var(--muted-2);font-size:12.5px;margin:-14px 0 22px"><span class="zh">v2.0 起提供中英文双语说明；更早的历史更新日志暂仅中文。</span><span class="en">Bilingual notes from v2.0 onward; older changelog entries are Chinese-only for now.</span></p>
 <div class="timeline">
+<div class="tl-item reveal">
+<div class="tl-head"><span class="tl-ver">v3.0.1</span><span class="tl-date"><span class="zh">2026-12-19 · 新增 UEFI 启动 / 修复鼠标划过中文改字 / 关机与更新修复</span><span class="en">2026-12-19 · UEFI boot / mouse-over-Chinese fix / shutdown and update fixes</span></span></div>
+<ul>
+<li><b><span class="zh">UEFI 启动</span><span class="en">UEFI boot</span></b><span class="zh">：新增 64 位加载器 <code>BOOTX64.EFI</code>，写入 C: 盘 <code>\EFI\BOOT\BOOTX64.EFI</code>；同一个镜像既支持 BIOS/MBR 也支持 UEFI，加载器读完内核后经 VGA 文本模式与 ACPI RSDP 交给原来的 32 位内核。QEMU + OVMF x64 下桌面、鼠标键盘、Shell、关机、拼音、MicroPython、cc、网络与自更新均实测通过；真实 Hyper-V 第二代未实测（需关闭 Secure Boot）。</span><span class="en">: a 64-bit <code>BOOTX64.EFI</code> loader at <code>C:\EFI\BOOT\BOOTX64.EFI</code>; the same image boots via BIOS/MBR or UEFI and hands off to the existing 32-bit kernel with VGA font/palette and ACPI RSDP restored. Verified in QEMU + OVMF x64 (desktop, input, shell, shutdown, pinyin, MicroPython, cc, networking, self-update); real Hyper-V Gen2 untested (disable Secure Boot).</span></li>
+<li><b><span class="zh">鼠标划过中文不改字</span><span class="en">Mouse over Chinese no longer corrupts glyphs</span></b><span class="zh">：软件指针反色/擦除改为保留 VGA 属性 bit 3（汉字字库页选择位）并用原始单元恢复；中文 Shell 下扫过 80×23 全部文字单元后显存快照 0 个单元变化。</span><span class="en">: pointer invert/erase now preserves VGA attribute bit 3 (Chinese font page select) and restores raw cells; after sweeping all 80×23 cells in a Chinese shell, memory snapshot shows 0 changed cells.</span></li>
+<li><b><span class="zh">UEFI 配套修复</span><span class="en">UEFI-related fixes</span></b><span class="zh">：ACPI 关机候选去重跳过 <code>SLP_TYP=0</code>；OVMF 下 PIT 重装值导致 <code>ping</code>/更新确认提示立即超时（启动时重编程 PIT 通道 0）；更新器镜像缓冲 160 KiB → 512 KiB，可装下 332 KiB 内核。</span><span class="en">: ACPI shutdown no longer skips <code>SLP_TYP=0</code>; PIT channel 0 is reprogrammed so pag/update prompts do not time out instantly under OVMF; updater image buffer raised 160 KiB → 512 KiB for the 332 KiB kernel.</span></li>
+</ul>
+</div>
 <div class="tl-item reveal">
 <div class="tl-head"><span class="tl-ver">v3.0</span><span class="tl-date"><span class="zh">2026-12-19 · 正式版：cc 升级 / MicroPython / 局域网聊天 / 1 GB 磁盘 / 编辑器中文修正</span><span class="en">2026-12-19 · Release: cc upgrade / MicroPython / LAN chat / 1 GB disk / UTF-8 editor fix</span></span></div>
 <ul>
@@ -591,7 +600,7 @@ powershell -ExecutionPolicy Bypass -File .\check-update.ps1 -Auto</span></code><
 <div class="foot-links">
 <a href="https://github.com/ceshidarui/MiniOS-Update" rel="noopener" target="_blank"><span class="zh">GitHub 仓库</span><span class="en">GitHub Repo</span></a>
 <a href="https://github.com/ceshidarui/MiniOS-Update/releases" rel="noopener" target="_blank"><span class="zh">全部 Releases</span><span class="en">All Releases</span></a>
-<a href="https://github.com/ceshidarui/MiniOS-Update/releases/tag/v3.0" rel="noopener" target="_blank"><span class="zh">v3.0 发布页</span><span class="en">v3.0 Release</span></a>
+<a href="https://github.com/ceshidarui/MiniOS-Update/releases/tag/v3.0.1" rel="noopener" target="_blank"><span class="zh">v3.0.1 发布页</span><span class="en">v3.0.1 Release</span></a>
 <a href="https://github.com/ceshidarui/MiniOS-Update/releases/tag/chat-v1.0" rel="noopener" target="_blank"><span class="zh">Chat v1.0 发布页</span><span class="en">Chat v1.0 Release</span></a>
 <a href="#quickstart"><span class="zh">快速开始</span><span class="en">Quick Start</span></a>
 <a href="#commands"><span class="zh">命令参考</span><span class="en">Command Reference</span></a>

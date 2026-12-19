@@ -1,8 +1,23 @@
 {
   "product": "MiniOS",
-  "latest_version": "3.0",
-  "updated_at": "2026-12-19T12:30:00+08:00",
+  "latest_version": "3.0.1",
+  "updated_at": "2026-12-19T21:16:23+08:00",
   "releases": [
+    {
+      "version": "3.0.1",
+      "released_at": "2026-12-19T21:16:23+08:00",
+      "file": "https://github.com/ceshidarui/MiniOS-Update/releases/download/v3.0.1/mini-os-v3.0.1.zip",
+      "size": 4016815,
+      "sha256": "0e0173b8d003e82d37173279bf52a9d9889a36c78e18062dcf59cd572bc19a17",
+      "notes": [
+        "新增 64 位 UEFI 启动（\\EFI\\BOOT\\BOOTX64.EFI）：同一个 raw/VHDX 镜像同时支持传统 BIOS/MBR 与 UEFI 启动，BIOS 启动路径保持不变。",
+        "UEFI 适配：加载器直接读 MBR 引导区与裸内核并把 ACPI RSDP 交给内核；修复 ACPI 关机候选值去重 bug、OVMF 下 PIT 重装值导致 ping/更新提示立即超时，以及更新器 160 KiB 镜像缓冲装不下 332 KiB 内核的问题。",
+        "修复鼠标光标扫过中文导致汉字变样：新增原始 VGA 单元写入，反色保留汉字字库页选择位（属性 bit 3），擦除时原样恢复完整单元。",
+        "已在 QEMU + OVMF x64 与 BIOS 下验证桌面、Shell、关机、拼音输入法、MicroPython、cc、网络与自更新；真实 Hyper-V 第二代未实测（需关闭 Secure Boot）。"
+      ],
+      "kernel_sha256": "5942a97790765f049f07e70fff24828be0f33904c5fbf3de7c4b30c9b1b1b380",
+      "kernel_size": 331996
+    },
     {
       "version": "3.0",
       "released_at": "2026-12-19T12:30:00+08:00",

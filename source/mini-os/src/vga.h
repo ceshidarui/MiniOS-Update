@@ -18,6 +18,7 @@ void vga_set_cursor(int row, int col);
 void vga_get_cursor(int *row, int *col);
 void vga_ime_prepare_bar(void);
 void vga_put_char_at(int row, int col, char c, uint8_t color);
+void vga_write_cell_raw(int row, int col, uint16_t cell);
 void vga_draw_string(int row, int col, const char *s, uint8_t color);
 void vga_fill_rect(int row, int col, int height, int width,
                    char c, uint8_t color);

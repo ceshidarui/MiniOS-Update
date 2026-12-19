@@ -15,6 +15,12 @@
 
 #define RSDP_EBDA_PTR ((volatile uint16_t *)0x040E)
 
+/* The UEFI loader stores the ACPI RSDP address here before jumping into the
+   32-bit kernel (0x7D00 magic, 0x7D04 low 32 bits of the RSDP pointer). */
+#define UEFI_HANDOFF_MAGIC_PTR ((volatile uint32_t *)0x7D00)
+#define UEFI_HANDOFF_RSDP_PTR  ((volatile uint32_t *)0x7D04)
+#define UEFI_HANDOFF_MAGIC     0x55454649u
+
 static uint8_t *g_root;        /* RSDT or XSDT, 0 until resolved */
 static int g_root_is_xsdt;
 static uint32_t g_root_entries;
@@ -58,7 +64,19 @@ static int resolve_root(void)
         return 0;
     }
 
-    {
+    if (*UEFI_HANDOFF_MAGIC_PTR == UEFI_HANDOFF_MAGIC) {
+        uint32_t addr = *UEFI_HANDOFF_RSDP_PTR;
+
+        if (addr >= 0x1000u) {
+            uint8_t *candidate = (uint8_t *)(uintptr_t)addr;
+
+            if (memcmp(candidate, "RSD PTR ", 8) == 0 &&
+                sum_is_zero(candidate, 20)) {
+                rsdp = candidate;
+            }
+        }
+    }
+    if (rsdp == 0) {
         uint32_t ebda = (uint32_t)(*RSDP_EBDA_PTR) << 4;
 
         if (ebda >= 0x400 && ebda < 0xA0000) {

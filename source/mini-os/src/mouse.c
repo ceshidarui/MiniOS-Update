@@ -173,9 +173,7 @@ void mouse_erase(void)
     if (!drawn) {
         return;
     }
-    vga_put_char_at(drawn_row, drawn_col,
-                    (char)(saved_cell & 0xFF),
-                    (uint8_t)(saved_cell >> 8));
+    vga_write_cell_raw(drawn_row, drawn_col, saved_cell);
     drawn = 0;
 }
 
@@ -183,8 +181,10 @@ void mouse_render(void)
 {
     uint16_t cell;
     uint8_t ch;
+    uint8_t attr;
     uint8_t fg;
     uint8_t bg;
+    uint8_t page;
     uint8_t inv;
 
     if (!ready || !pointer_enabled) {
@@ -206,10 +206,16 @@ void mouse_render(void)
        shown inverted instead of being overwritten, so characters under the
        pointer (including freshly typed ones) stay visible. */
     ch = (uint8_t)(cell & 0xFF);
-    fg = (uint8_t)((cell >> 8) & 0x0F);
-    bg = (uint8_t)(((cell >> 8) >> 4) & 0x07);
-    inv = (uint8_t)(((fg & 0x07) << 4) | bg);
-    vga_put_char_at(my, mx, (char)ch, inv);
+    attr = (uint8_t)(cell >> 8);
+    fg = (uint8_t)(attr & 0x07);
+    bg = (uint8_t)((attr >> 4) & 0x07);
+    /* In Chinese mode attribute bit 3 selects the font page rather than
+       foreground intensity.  Preserve it while swapping fg/bg, otherwise
+       sweeping over a hanzi cell paints a different glyph from the other
+       font map and the character looks corrupted until restored. */
+    page = (uint8_t)(attr & 0x08);
+    inv = (uint8_t)(page | ((fg & 0x07) << 4) | bg);
+    vga_write_cell_raw(my, mx, (uint16_t)(((uint16_t)inv << 8) | ch));
 
     /* Live M:CC,RR readout on the editor status bar, refreshed on every
        pointer move so the numbers track the pointer in real time. */

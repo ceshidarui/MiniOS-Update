@@ -81,8 +81,6 @@ void system_shutdown(void)
 {
     AcpiPower p;
     int have = (acpi_power(&p) == 0);
-    uint8_t tried[3];
-    int tried_n = 0;
     int i;
 
     vga_writeln(tr("Shutting down via ACPI S5...",
@@ -94,7 +92,6 @@ void system_shutdown(void)
         if (p.have_s5) {
             vga_write(tr(", SLP_TYP = ", "，SLP_TYP = "));
             put_dec(p.s5_typ);
-            tried[tried_n++] = p.s5_typ;
         } else {
             vga_write(tr(", no \\_S5 in DSDT", "，DSDT 里没有 \\_S5"));
         }
@@ -121,15 +118,14 @@ void system_shutdown(void)
                 int dup = 0;
                 int j;
 
-                for (j = 0; j < tried_n; j++) {
-                    if (tried[j] == cand[i]) {
+                for (j = 0; j < i; j++) {
+                    if (cand[j] == cand[i]) {
                         dup = 1;
                     }
                 }
                 if (dup) {
                     continue;
                 }
-                tried[tried_n++] = cand[i];
 
                 outw(p.pm1a_cnt, val);
                 if (p.pm1b_cnt != 0) {

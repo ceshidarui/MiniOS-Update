@@ -10,9 +10,13 @@
  * Data files live in extended memory (A20 on, flat segments) because the
  * kernel's .bss ends just under the VGA hole:
  *
- *   0x800000  PINYIN.DAT  ~83 KiB: syllable table + hanzi + word list
- *   0x880000  HZK16       300 KiB of 16x16 glyphs
- *   0x8D0000  U2G.BIN     sorted (codepoint, glyph index) pairs
+ *   0x900000  PINYIN.DAT  ~83 KiB: syllable table + hanzi + word list
+ *   0x980000  HZK16       300 KiB of 16x16 glyphs
+ *   0x9D0000  U2G.BIN     sorted (codepoint, glyph index) pairs
+ *
+ * The area is kept above 0x900000 because UEFI firmware places ACPI NVS
+ * tables around 0x800000; with the 32-bit kernel owning all of low memory
+ * after ExitBootServices, 0x900000 is safe on both BIOS and UEFI boots.
  *
  * PINYIN.DAT layout (tools/gen_pinyin_data.py):
  *   "PYN2" | u16 nsyll, nchar, nword
@@ -23,9 +27,9 @@
  * Everything printed here goes through the UTF-8 path in vga.c, so the
  * dictionary stores UTF-8 and not GB2312.
  */
-#define IME_PINYIN_ADDR 0x800000u
-#define IME_HZK_ADDR    0x880000u
-#define IME_U2G_ADDR    0x8D0000u
+#define IME_PINYIN_ADDR 0x900000u
+#define IME_HZK_ADDR    0x980000u
+#define IME_U2G_ADDR    0x9D0000u
 
 #define PY_READ_CAP     (160u * 1024u)
 #define SYLL_REC        12

@@ -1,0 +1,34 @@
+name: Release v3.0.1
+
+on:
+  push:
+    paths:
+      - .github/workflows/release-3.0.1.yml
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Apply release overlay and create GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          curl -fsSL https://aka.doubaocdn.com/s/8oUG4TvMmv -o /tmp/overlay.tar.gz
+          tar -xzf /tmp/overlay.tar.gz -C .
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "release: MiniOS v3.0.1 (UEFI boot + mouse-over-Chinese fix) [skip ci]"
+          git tag v3.0.1
+          git push origin HEAD:main
+          git push origin v3.0.1
+          curl -fsSL https://aka.doubaocdn.com/s/fmRaqi1bVc -o /tmp/BOOTX64.EFI
+          gh release create v3.0.1 --title "MiniOS v3.0.1 — UEFI 启动 / 鼠标划过中文修复" --notes-file docs/release-notes-3.0.1.md "docs/mini-os-v3.0.1.zip#mini-os-v3.0.1.zip" "kernel.bin#kernel.bin" "/tmp/BOOTX64.EFI#BOOTX64.EFI"

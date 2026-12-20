@@ -71,14 +71,17 @@ KERNEL_OBJECTS := \
     $(BUILD)/diskmgr.o \
     $(BUILD)/cc.o
 
-.PHONY: all clean run qemu-test apps capp pymod
+.PHONY: all clean run qemu-test apps capp pymod part-image
 
-all: $(BUILD)/mini-os.vhdx
+all: $(BUILD)/mini-os.vhdx $(BUILD)/mini-os-part.img
 
 $(BUILD):
 	mkdir -p $(BUILD)
 
 $(BUILD)/mbr.bin: $(SRC)/mbr.asm | $(BUILD)
+	$(NASM) -f bin -o $@ $<
+
+$(BUILD)/vbr.bin: $(SRC)/vbr.asm | $(BUILD)
 	$(NASM) -f bin -o $@ $<
 
 $(BUILD)/kernel_entry.o: $(SRC)/kernel_entry.asm | $(BUILD)
@@ -216,6 +219,17 @@ $(BUILD)/mini-os.raw: $(BUILD)/mbr.bin $(BUILD)/kernel.bin \
 		--c-image $(BUILD)/c.img \
 		--d-image $(BUILD)/d.img \
 		--out $@
+
+$(BUILD)/mini-os-part.img: $(BUILD)/vbr.bin $(BUILD)/kernel.bin \
+                          $(BUILD)/c.img $(BUILD)/d.img $(TOOLS)/build_partition.py
+	$(PYTHON) $(TOOLS)/build_partition.py \
+		--vbr $(BUILD)/vbr.bin \
+		--kernel $(BUILD)/kernel.bin \
+		--c-image $(BUILD)/c.img \
+		--d-image $(BUILD)/d.img \
+		--out $@
+
+part-image: $(BUILD)/mini-os-part.img
 
 $(BUILD)/mini-os.vhdx: $(BUILD)/mini-os.raw
 	rm -f $@

@@ -78,7 +78,15 @@ void kmain(void)
                                    : "disk backend: ATA PIO\n");
 
     fat_init();
-    {
+    if (disk_is_partition_mode()) {
+        serial_write("disk: partition install mode (relative LBA base applied)\n");
+        if (fat_mount(0, 0) != 0) {
+            vga_writeln("WARNING: failed to mount C: partition.");
+        }
+        if (fat_mount(1, FAT_PART_D_START_LBA) != 0) {
+            vga_writeln("WARNING: failed to mount D: partition.");
+        }
+    } else {
         uint32_t c_start = FAT_C_START_LBA;
         uint32_t d_start = FAT_D_START_LBA;
         uint32_t part_start;

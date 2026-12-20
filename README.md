@@ -536,3 +536,10 @@ view DEMO.BMP        (同一条命令)
 - 发布 `v3.0.1`：新增 64 位 UEFI 启动（`BOOTX64.EFI`），修复鼠标指针扫过中文导致改字，并修复 ACPI 关机、OVMF PIT 超时与更新器 512 KiB 缓冲问题。
 - 发布包 `mini-os-v3.0.1.zip`（4016815 字节，SHA256 `0e0173b8d003e82d37173279bf52a9d9889a36c78e18062dcf59cd572bc19a17`）；内核 `kernel.bin`（331996 字节，SHA256 `5942a97790765f049f07e70fff24828be0f33904c5fbf3de7c4b30c9b1b1b380`）；`update.txt` 的 `latest` 已同步为 `3.0.1`。
 - 完整说明见 `docs/release-notes-3.0.1.md`。
+
+## 20. MiniOS 3.1 发布（2026-12-20）
+
+- 发布 `v3.1`：新增分区内安装、MBR/GPT 安装器，以及 BIOS/UEFI 分区链式启动；独立 raw/VHDX 启动路径保留。
+- 发布包 `mini-os-v3.1.zip`（5564444 字节，SHA256 `bd15f80a2f00f5515590c11019d5eca7e998fa6995992be43b66f5a20bcafd72`）；内核 `kernel.bin`（332412 字节，SHA256 `b80916e058aaaf9197940eeea60b7909f3f27f8c9128f38c47bbe68852ee5320`）；`update.txt` 的 `latest` 已同步为 `3.1`。
+- 完整说明见 `docs/release-notes-3.1.md`。
+

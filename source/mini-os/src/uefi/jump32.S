@@ -5,6 +5,7 @@
 uefi_drop_to_32:
     cli
     movl %ecx, %edi
+    movl %edx, %esi
     lgdt gdt_desc(%rip)
     lea compat32(%rip), %rax
     pushq $0x08
@@ -24,6 +25,14 @@ compat32:
     movl %eax, %cr0
     movl $0x55454649, 0x7D00
     movl %edi, 0x7D04
+    movl %esi, 0x7E00
+    testl %esi, %esi
+    jz 1f
+    movl $0x54524150, 0x7E04
+    jmp 2f
+1:
+    movl $0, 0x7E04
+2:
     movb $0xFF, 0x7D80
     movl $0x90000, %esp
     xorl %ebx, %ebx

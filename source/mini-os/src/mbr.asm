@@ -21,6 +21,10 @@ start:
     mov [boot_drive], dl
     mov byte [0x7D80], dl
 
+    ; standalone whole-disk MBR: clear any stale partition-mode handoff
+    mov dword [0x7E00], 0
+    mov dword [0x7E04], 0
+
     mov ax, 0x0003
     int 0x10
     xor ax, ax

@@ -10,6 +10,12 @@
 #define FAT_PARTITION_SECTORS 12288u
 #define FAT_C_PARTITION_SECTORS 2082816u
 
+/* Partition-mode layout: C: starts at partition LBA 0, D: immediately after
+   it, and the raw kernel lives in the trailing 2048 sectors. */
+#define FAT_PART_D_START_LBA         FAT_C_PARTITION_SECTORS
+#define FAT_PART_KERNEL_START_LBA    (FAT_C_PARTITION_SECTORS + FAT_PARTITION_SECTORS)
+#define FAT_PART_KERNEL_MAX_SECTORS  2048u
+
 #define FAT_ATTR_READ_ONLY 0x01
 #define FAT_ATTR_HIDDEN    0x02
 #define FAT_ATTR_SYSTEM    0x04

@@ -15,6 +15,11 @@
 #define KERNEL_RESERVE_PAGES 1792ULL      /* 0x100000 .. 0x800000 */
 #define MBR_SECTOR_FIELD     0x1B0U
 #define MBR_SECTOR_MAGIC     0xB07CU
+#define PART_BASE_FIELD      0x1B4U
+#define PART_MAGIC_FIELD     0x1B8U
+#define PART_MAGIC           0x54524150U  /* "PART" */
+#define RAW_KERNEL_LBA       1ULL
+#define PART_KERNEL_LBA      2095104ULL   /* C: + D: size, tail of partition */
 #define ACPI_HANDOFF_ADDR    0x7D00U
 #define ACPI_HANDOFF_MAGIC   0x55454649U  /* "UEFI" tag in little-endian */
 #define BOOT_DRIVE_ADDR      0x7D80U      /* 0xFF disables BIOS INT 13h */
@@ -51,7 +56,14 @@ static const EFI_GUID gAcpi10Guid = {
 
 static UINT8 gIoBuf[READ_CHUNK_SECTORS * 512U] __attribute__((aligned(4096)));
 
-extern void uefi_drop_to_32(UINT32 rsdp_low) __attribute__((noreturn));
+extern void uefi_drop_to_32(UINT32 rsdp_low, UINT32 part_base)
+    __attribute__((noreturn));
+
+static UINT32 get_le32(const UINT8 *p)
+{
+    return (UINT32)p[0] | ((UINT32)p[1] << 8) |
+           ((UINT32)p[2] << 16) | ((UINT32)p[3] << 24);
+}
 
 static void print_msg(EFI_SYSTEM_TABLE *st, const CHAR16 *msg)
 {
@@ -129,8 +141,14 @@ static void copy_bytes(UINT8 *dst, const UINT8 *src, UINT32 len)
     }
 }
 
-/* Returns 1 when a MiniOS disk was found and the kernel was read. */
-static int load_kernel(EFI_BOOT_SERVICES *bs)
+/* Returns 1 when a MiniOS disk/partition was found and the kernel was read.
+ * Supports two layouts:
+ *   - standalone raw disk: MBR at LBA 0, kernel at LBA 1, no "PART" magic.
+ *   - partition install: FAT16 boot sector at partition LBA 0 carries
+ *     0xB07C magic, kernel sector count, absolute partition base at 0x1B4
+ *     and "PART" magic at 0x1B8; raw kernel is at partition LBA 2095104.
+ */
+static int load_kernel(EFI_BOOT_SERVICES *bs, UINT32 *part_base_out)
 {
     EFI_HANDLE *handles = 0;
     UINTN handle_count = 0;
@@ -138,6 +156,8 @@ static int load_kernel(EFI_BOOT_SERVICES *bs)
     UINTN i;
     EFI_PHYSICAL_ADDRESS load_addr = KERNEL_LOAD_ADDR;
     int loaded = 0;
+
+    *part_base_out = 0;
 
     status = bs->LocateHandleBuffer(EFI_LOCATE_SEARCH_TYPE_BY_PROTOCOL,
                                     (EFI_GUID *)&gBlockIoGuid, 0,
@@ -150,6 +170,8 @@ static int load_kernel(EFI_BOOT_SERVICES *bs)
         EFI_BLOCK_IO_PROTOCOL *bio = 0;
         EFI_BLOCK_IO_MEDIA *media;
         UINT32 sectors;
+        UINT32 base;
+        UINT64 kernel_lba;
         UINT32 read_sectors;
         UINT32 done;
 
@@ -159,8 +181,7 @@ static int load_kernel(EFI_BOOT_SERVICES *bs)
             continue;
         }
         media = bio->Media;
-        if (!media->MediaPresent || media->LogicalPartition ||
-            media->BlockSize != 512U) {
+        if (!media->MediaPresent || media->BlockSize != 512U) {
             continue;
         }
         status = bio->ReadBlocks(bio, media->MediaId, 0, 512U, gIoBuf);
@@ -179,6 +200,22 @@ static int load_kernel(EFI_BOOT_SERVICES *bs)
         if (sectors == 0 || (UINT64)sectors * 512ULL > KERNEL_RESERVE_PAGES * 4096ULL) {
             continue;
         }
+        if (get_le32(gIoBuf + PART_MAGIC_FIELD) == PART_MAGIC) {
+            base = get_le32(gIoBuf + PART_BASE_FIELD);
+            if (base == 0) {
+                continue;
+            }
+            kernel_lba = PART_KERNEL_LBA;
+        } else {
+            base = 0;
+            kernel_lba = RAW_KERNEL_LBA;
+            if (media->LogicalPartition) {
+                continue;
+            }
+        }
+        if (kernel_lba + (UINT64)sectors > media->LastBlock + 1ULL) {
+            continue;
+        }
 
         status = bs->AllocatePages(2U /* AllocateAddress */, 2U /* EfiLoaderData */,
                               KERNEL_RESERVE_PAGES, &load_addr);
@@ -192,7 +229,7 @@ static int load_kernel(EFI_BOOT_SERVICES *bs)
             if (read_sectors > READ_CHUNK_SECTORS) {
                 read_sectors = READ_CHUNK_SECTORS;
             }
-            status = bio->ReadBlocks(bio, media->MediaId, 1ULL + done,
+            status = bio->ReadBlocks(bio, media->MediaId, kernel_lba + done,
                                      read_sectors * 512U, gIoBuf);
             if (status != EFI_SUCCESS) {
                 break;
@@ -203,6 +240,7 @@ static int load_kernel(EFI_BOOT_SERVICES *bs)
         }
         if (done == sectors) {
             loaded = 1;
+            *part_base_out = base;
         }
     }
 
@@ -403,6 +441,7 @@ EFI_STATUS efi_main(EFI_HANDLE image, EFI_SYSTEM_TABLE *st)
 {
     EFI_BOOT_SERVICES *bs;
     UINT32 rsdp;
+    UINT32 part_base;
 
     if (st == 0 || st->BootServices == 0) {
         return 1;
@@ -410,7 +449,7 @@ EFI_STATUS efi_main(EFI_HANDLE image, EFI_SYSTEM_TABLE *st)
     bs = (EFI_BOOT_SERVICES *)st->BootServices;
 
     bs->SetWatchdogTimer(0, 0, 0, 0);
-    if (!load_kernel(bs)) {
+    if (!load_kernel(bs, &part_base)) {
         print_msg(st, (const CHAR16 *)L"MiniOS UEFI: kernel not found or load failed.\r\n");
         return 1;
     }
@@ -426,5 +465,5 @@ EFI_STATUS efi_main(EFI_HANDLE image, EFI_SYSTEM_TABLE *st)
     vga_text_mode();
     vga_upload_palette();
     vga_upload_font();
-    uefi_drop_to_32(rsdp);
+    uefi_drop_to_32(rsdp, part_base);
 }

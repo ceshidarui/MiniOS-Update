@@ -1,8 +1,24 @@
 {
   "product": "MiniOS",
-  "latest_version": "3.0.1",
-  "updated_at": "2026-12-19T21:16:23+08:00",
+  "latest_version": "3.1",
+  "updated_at": "2026-12-20T10:35:29+08:00",
   "releases": [
+    {
+      "version": "3.1",
+      "released_at": "2026-12-20T10:35:29+08:00",
+      "file": "https://github.com/ceshidarui/MiniOS-Update/releases/download/v3.1/mini-os-v3.1.zip",
+      "size": 5564444,
+      "sha256": "bd15f80a2f00f5515590c11019d5eca7e998fa6995992be43b66f5a20bcafd72",
+      "notes": [
+        "新增分区内安装：可把 MiniOS 装进普通磁盘上的一个 1 GiB 以上分区，不影响其他分区；分区镜像同时支持 UEFI 与 BIOS/MBR 链式启动。",
+        "MBR 主分区与 GPT 安装器自动识别分区表；GPT 同步更新主/备分区表与头部 CRC，默认将分区标记为 EFI System Partition，MBR 默认类型为 0xEF。",
+        "分区布局：相对 LBA 0 为 FAT16 C:（2082816 扇区），D: 相对 LBA 2082816（12288 扇区），尾部相对 LBA 2095104 起保留最多 2048 扇区给内核。",
+        "分区模式拒绝 resize；自更新只写尾部内核区和 VBR 扇区计数字段，不修改 C: 文件区；分区内创建的目录重启后保留。",
+        "已在 QEMU/OVMF x64 回归：BIOS/UEFI 的 MBR 分区、UEFI GPT 分区、独立 raw BIOS/UEFI 均进入桌面且 C:/D: 挂载正常。真实 Windows 物理盘写入、Secure Boot 签名与真实 GPT BIOS 引导器未实测。"
+      ],
+      "kernel_sha256": "b80916e058aaaf9197940eeea60b7909f3f27f8c9128f38c47bbe68852ee5320",
+      "kernel_size": 332412
+    },
     {
       "version": "3.0.1",
       "released_at": "2026-12-19T21:16:23+08:00",

@@ -138,6 +138,9 @@ static int dm_scan_fat16(uint32_t part_start, uint32_t part_sectors,
 
 int diskman_get_layout(DiskLayout *out)
 {
+    if (disk_is_partition_mode()) {
+        return DISKMAN_ERR_GEOMETRY;
+    }
     uint8_t mbr[512];
     uint32_t c_start, c_sectors, d_start, d_sectors;
     int rc;
@@ -574,6 +577,12 @@ void diskman_command(const char *line)
     uint32_t mb = 0;
     DiskLayout l;
     int rc;
+
+    if (disk_is_partition_mode()) {
+        vga_writeln(tr("disk: resizing is not available in partition install mode.",
+                       "disk：分区安装模式下不支持调整磁盘分区大小。"));
+        return;
+    }
 
     /* skip command name */
     while (*p && *p != ' ' && *p != '\t') {

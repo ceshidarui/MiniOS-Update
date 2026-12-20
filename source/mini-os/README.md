@@ -1646,3 +1646,30 @@ QMP 只敲 `app py.bin floattest.py`，跑完即从镜像移除、不进交付�
 ## 30. 版本 3.0.1（2026-12-19）
 
 `ver` 显示 `MiniOS 32-bit bare-metal shell v3.0.1`，桌面“关于”显示 `MiniOS 3.0.1 Desktop`。本版新增 UEFI 启动并修复鼠标划过中文改字，完整说明见 `docs/release-notes-3.0.1.md`。
+
+## 31. 版本 3.1（2026-12-20）
+
+`ver` 显示 `MiniOS 32-bit bare-metal shell v3.1`，桌面“关于”显示 `MiniOS 3.1 Desktop`。本版新增分区内安装、MBR/GPT 安装器与 BIOS/UEFI 分区启动，完整说明见 `docs/release-notes-3.1.md`。
+
+
+## 32. 分区内安装（UEFI + BIOS/MBR 链式启动，支持 MBR 与 GPT）
+
+从这一版起，除了把 1 GiB 的 `mini-os.raw` / `mini-os.vhdx` 整盘写入磁盘外，还可以把 MiniOS 安装进普通磁盘上的一个分区（建议 2 GiB 或更大，最小 1 GiB），不影响其他分区。分区表支持 **MBR 主分区（1..4）** 与 **GPT 分区**。
+
+- **分区镜像**：`make` 生成 `build/mini-os-part.img`（正好 1 GiB = 2097152 扇区）。相对分区起点 LBA 0 是可直接被 UEFI 固件挂载的 FAT16 `C:` 盘（2082816 扇区，含 `\EFI\BOOT\BOOTX64.EFI`），接着是 6 MiB 的 `D:` 盘（相对 LBA 2082816，12288 扇区），分区尾部相对 LBA 2095104 起是 1 MiB 内核保留区（当前内核 650 扇区）。
+- **BIOS/MBR 启动**：FAT16 分区引导扇区里写入 `build/vbr.bin`（从扇区偏移 `0x3E` 开始）。VBR 用 INT 13h 扩展读从“分区绝对起始 LBA + 2095104”读取裸内核，进入 32 位保护模式后把分区基址写入低内存 `0x7E00`、magic `0x54524150` 写入 `0x7E04`；内核 `diskio` 检测到该 magic 后自动给所有 LBA 加上分区基址。MBR 分区引导管理器只需像普通分区一样链式加载该分区的 VBR 即可（例如 GRUB `chainloader +1`、EasyBCD 的 Linux/BSD 或自定义链式项等）。
+- **UEFI 启动**：`BOOTX64.EFI` 会读取该分区的分区引导扇区，识别 `0xB07C` 与 `PART` magic，把同一分区相对 LBA 2095104 的内核加载到 `0x100000`，并通过跳转代码写入同样的 `0x7E00/0x7E04` 交接信息。固件启动项指向该分区的 `\EFI\BOOT\BOOTX64.EFI`，注意关闭 Secure Boot（加载器未签名）。
+- **安装器**：`tools/install_partition.py` 默认只做 dry-run，加 `--write` 才写入；自动识别 MBR/GPT。MBR 支持 `--partition 1..4`（按主分区表项）或 `--start-lba/--size-sectors`，默认把分区类型设为 `0xEF`（`--type 0x06` 可保持 FAT16 类型）；GPT 支持 `--partition 1..128`（按 GPT 分区项），默认把类型设为 EFI System Partition GUID（`--gpt-type keep` 可保持原类型），并同步更新主/备 GPT 表与 CRC。要求目标分区至少 1 GiB，写入前会擦除该分区原内容；只写目标分区和分区类型字段，不改引导代码和其他分区。示例：
+
+  ```bash
+  # MBR 主分区
+  python3 tools/install_partition.py --disk disk.raw --partition 3
+  python3 tools/install_partition.py --disk disk.raw --partition 3 --type 0x06 --write
+  # GPT 分区（自动把分区类型设为 ESP，同时更新主/备 GPT 和 CRC）
+  python3 tools/install_partition.py --disk gpt-disk.raw --partition 3 --write
+  ```
+
+  注意：MBR 扩展/逻辑分区不支持，GPT 分区要求起始 LBA 小于 2^32（MiniOS BIOS VBR 的 32 位 LBA 限制）；在 Windows 上直接写 `\\.\PhysicalDriveN` 需要管理员权限且可能被系统卷占用，建议在 Linux/PE 环境下操作并先备份分区表。
+- **分区模式限制**：内核串口会打印 `disk: partition install mode (relative LBA base applied)`；此时 `disk` 命令拒绝调整分区大小（打印 `disk: resizing is not available in partition install mode.`）。自更新只改该分区尾部相对 LBA `2095104` 起的内核区和该分区引导扇区的内核扇区数字段，不会碰 `C:` 文件区。
+- **GPT 说明**：UEFI 可以直接从 GPT 分区启动（OVMF 实测 GPT 分区 3 写入镜像并设为 ESP 后进入 MiniOS 桌面，`C:/D:` 挂载正常）；主/备 GPT 头和 CRC 都会由安装器更新。BIOS 侧的 VBR 本身不依赖 MBR 分区表，只要有 GPT 感知的引导器（如带 `part_gpt` 的 GRUB）按该分区起始 LBA 链式加载它的 VBR 即可；传统 MBR 引导代码不能直接解析 GPT。GPT 分区起始 LBA 必须小于 2^32。
+- **已验证（QEMU / OVMF x64）**：BIOS 链式加载 MBR 分区与 GPT 分区 VBR 均进入桌面，串口显示分区模式且 `ver`/`dir` 正常；UEFI 启动 MBR 分区与 GPT 分区均进入桌面并成功挂载 `C:/D:`；独立 `mini-os.raw` 的 BIOS 与 UEFI 启动均回归通过；分区模式下 `mkdir PERSIST` 重启后仍存在；本地 HTTP 自更新成功写入 652 扇区内核并更新分区引导扇区计数字段。真实 Windows 物理盘上的 `\\.\PhysicalDriveN` 写入未在本环境实测。

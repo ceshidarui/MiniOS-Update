@@ -502,6 +502,8 @@ static int flash_kernel(const uint8_t *data, uint32_t len)
     char hex[65];
     uint32_t nsec = (len + 511u) / 512u;
     uint32_t c_start;
+    uint32_t kernel_lba = KERNEL_LBA;
+    uint32_t max_kernel_sectors;
     uint32_t i;
 
     if (len == 0) {
@@ -520,9 +522,21 @@ static int flash_kernel(const uint8_t *data, uint32_t len)
         return -1;
     }
 
-    c_start = (uint32_t)mbr[446 + 8] | ((uint32_t)mbr[446 + 9] << 8) |
-              ((uint32_t)mbr[446 + 10] << 16) | ((uint32_t)mbr[446 + 11] << 24);
-    if (c_start < 2048u || nsec > c_start - KERNEL_LBA) {
+    if (disk_is_partition_mode()) {
+        kernel_lba = FAT_PART_KERNEL_START_LBA;
+        max_kernel_sectors = FAT_PART_KERNEL_MAX_SECTORS;
+        c_start = 0;
+    } else {
+        c_start = (uint32_t)mbr[446 + 8] | ((uint32_t)mbr[446 + 9] << 8) |
+                  ((uint32_t)mbr[446 + 10] << 16) | ((uint32_t)mbr[446 + 11] << 24);
+        if (c_start < 2048u) {
+            max_kernel_sectors = 0;
+        } else {
+            max_kernel_sectors = c_start - KERNEL_LBA;
+        }
+    }
+    (void)c_start;
+    if (max_kernel_sectors == 0 || nsec > max_kernel_sectors) {
         sayln(tr("update: new kernel would overlap C:, refusing to write.",
                  "update：新内核会覆盖 C: 盘，拒绝写入。"));
         return -1;
@@ -542,7 +556,7 @@ static int flash_kernel(const uint8_t *data, uint32_t len)
         }
         memset(sector, 0, sizeof(sector));
         memcpy(sector, data + offset, chunk);
-        if (disk_write_sectors(KERNEL_LBA + i, sector, 1) != 0) {
+        if (disk_write_sectors(kernel_lba + i, sector, 1) != 0) {
             sayln(tr("update: disk write failed, aborted.",
                      "update：磁盘写入失败，已中止。"));
             return -1;
@@ -563,7 +577,7 @@ static int flash_kernel(const uint8_t *data, uint32_t len)
             if (batch > 16u) {
                 batch = 16u;
             }
-            if (disk_read_sectors(KERNEL_LBA + done, back,
+            if (disk_read_sectors(kernel_lba + done, back,
                                  (uint8_t)batch) != 0) {
                 sayln(tr("update: read-back verify failed.",
                          "update：回读校验失败。"));

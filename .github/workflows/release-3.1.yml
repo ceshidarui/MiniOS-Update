@@ -1,0 +1,39 @@
+name: Release v3.1
+
+on:
+  push:
+    paths:
+      - .github/workflows/release-3.1.yml
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Apply release overlay and create GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          curl -fsSL https://aka.doubaocdn.com/s/vj6KkgaBv7 -o /tmp/overlay-v3.1.tar.gz
+          tar -xzf /tmp/overlay-v3.1.tar.gz -C .
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "release: MiniOS v3.1 (partition install, MBR/GPT, BIOS/UEFI chain boot) [skip ci]"
+          git tag v3.1
+          git push origin HEAD:main
+          git push origin v3.1
+          gh release create v3.1 \
+            --title "MiniOS v3.1 — 分区内安装 / MBR/GPT / BIOS+UEFI 链式启动" \
+            --notes-file docs/release-notes-3.1.md \
+            "docs/mini-os-v3.1.zip#mini-os-v3.1.zip" \
+            "kernel.bin#kernel.bin" \
+            "BOOTX64.EFI#BOOTX64.EFI"

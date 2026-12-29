@@ -1,0 +1,34 @@
+name: Undo v3.1.1 release
+
+on:
+  push:
+    paths:
+      - .github/workflows/undo-3.1.1.yml
+
+permissions:
+  contents: write
+
+jobs:
+  undo:
+    if: ${{ !startsWith(github.event.head_commit.message, 'undo:') }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Delete v3.1.1 release/tag/workflow and revert release commit
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -uo pipefail
+          gh release delete v3.1.1 --yes --cleanup-tag || true
+          git push origin :refs/tags/v3.1.1 || true
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git revert --no-edit 7d00ead4bd6b1c0baacc22e2a0f7881969ca7b37
+          git rm -q .github/workflows/release-3.1.1.yml || true
+          git rm -q .github/workflows/undo-3.1.1.yml || true
+          git commit -m "undo: remove MiniOS v3.1.1 release (restore main to v3.1 state)"
+          git push origin HEAD:main

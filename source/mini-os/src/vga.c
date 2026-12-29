@@ -91,6 +91,7 @@ void vga_init(void)
     if (!vga_is_hyperv()) {
         uint8_t misc = inb(0x3CC);
         misc &= (uint8_t)~0x0Cu;
+        misc |= 0x03u;   /* colour CRT addressing (0x3D4/0x3D5) + RAM enable */
         outb(0x3C2, misc);
     }
     outb(0x3C4, 0x01);

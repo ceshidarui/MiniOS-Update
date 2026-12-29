@@ -3,11 +3,10 @@ org 0x7C00
 
 KERNEL_LBA      equ 1
 KERNEL_SECTORS  equ 128
-; The kernel is linked at 32 MiB: above the low memory Windows Boot Manager
-; occupies, yet below the IME tables at 0x900000.  BIOS reads still have to
-; land in low memory, so the image is staged at LOAD_LOW and copied up in
-; protected mode before the jump.
-KERNEL_LOAD     equ 0x02000000
+; The kernel is linked above 1 MiB, where there is room to grow.  BIOS reads
+; still have to land in low memory, so the image is staged at LOAD_LOW and
+; copied up in protected mode before the jump.
+KERNEL_LOAD     equ 0x100000
 LOAD_LOW        equ 0x10000
 SECTOR_FIELD_OFF equ 0x1B0
 SECTOR_MAGIC    equ 0xB07C

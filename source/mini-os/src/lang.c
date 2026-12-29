@@ -270,7 +270,7 @@ void lang_font_mode_apply(void)
     outb(0x3C4, 0x01);
     outb(0x3C5, inb(0x3C5) | 0x01);
     if (!vga_is_hyperv()) {
-        outb(0x3C2, (uint8_t)((inb(0x3CC) & ~0x0Cu) | 0x03u));
+        outb(0x3C2, (uint8_t)(inb(0x3CC) & ~0x0Cu));
     }
 }
 

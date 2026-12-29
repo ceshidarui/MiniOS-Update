@@ -335,7 +335,7 @@ class Fat12Image:
 
 
 def build_drive(drive: str, output: Path, lang: str = "en",
-                extra=None, efi_files=None, win_efi=None) -> None:
+                extra=None, efi_files=None) -> None:
     total = FAT16_TOTAL_SECTORS if drive == "C" else TOTAL_SECTORS
     image = Fat12Image(f"MINIOS_{drive}", fat16=True, total_sectors=total)
     image.add_volume_label(f"MINIOS_{drive}")
@@ -2020,18 +2020,11 @@ int main() {
         for name, data in extra:
             image.write_file(0, name, data)
 
-    efi_dir = None
-    if efi_files or win_efi is not None:
-        efi_dir = image.make_directory(0, "EFI")
-
     if efi_files:
+        efi_dir = image.make_directory(0, "EFI")
         boot_dir = image.make_directory(efi_dir, "BOOT")
         for name, data in efi_files:
             image.write_file(boot_dir, name, data)
-
-    if win_efi is not None:
-        mini_dir = image.make_directory(efi_dir, "MiniOS")
-        image.write_file(mini_dir, "BOOTX64.EFI", win_efi)
 
     image.save(output)
 
@@ -2046,8 +2039,6 @@ def main() -> None:
                         help="directory of *.BIN external apps for C:")
     parser.add_argument("--efi", type=Path, default=None,
                         help="UEFI boot loader to install as C:\\EFI\\BOOT\\BOOTX64.EFI")
-    parser.add_argument("--win-efi", type=Path, default=None,
-                        help="Windows bootapp loader to install as C:\\EFI\\MiniOS\\BOOTX64.EFI")
     args = parser.parse_args()
 
     args.out.parent.mkdir(parents=True, exist_ok=True)
@@ -2069,14 +2060,11 @@ def main() -> None:
                     extra.append((path.name.upper(), path.read_bytes()))
 
     efi_files = None
-    win_efi = None
     if args.drive == "C" and args.efi is not None and args.efi.is_file():
         efi_files = [("BOOTX64.EFI", args.efi.read_bytes())]
-    if args.drive == "C" and args.win_efi is not None and args.win_efi.is_file():
-        win_efi = args.win_efi.read_bytes()
 
     build_drive(args.drive, args.out, args.lang, extra=extra,
-                efi_files=efi_files, win_efi=win_efi)
+                efi_files=efi_files)
     sectors = FAT16_TOTAL_SECTORS if args.drive == "C" else TOTAL_SECTORS
     print(f"created {args.out} ({sectors * SECTOR_SIZE} bytes)")
 

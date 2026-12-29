@@ -25,11 +25,7 @@ UEFI_CFLAGS := -m64 -mabi=ms -ffreestanding -nostdlib -nostdinc \
                -fno-ident -fcf-protection=none -Wall -Wextra -Os \
                -Isrc/uefi
 UEFI_LDFLAGS := -m i386pep --subsystem 10 --entry efi_main \
-                --image-base 0x10000000 \
-                --disable-high-entropy-va --disable-dynamicbase --disable-nxcompat
-UEFI_BOOTAPP_LDFLAGS := -m i386pep --subsystem 16 --entry bootapp_entry \
-                --image-base 0x10000000 \
-                --disable-high-entropy-va --disable-dynamicbase --disable-nxcompat
+                --image-base 0x10000000
 
 KERNEL_OBJECTS := \
     $(BUILD)/kernel_entry.o \
@@ -46,7 +42,6 @@ KERNEL_OBJECTS := \
     $(BUILD)/vga.o \
     $(BUILD)/keyboard.o \
     $(BUILD)/ata.o \
-    $(BUILD)/ahci.o \
     $(BUILD)/fat12.o \
     $(BUILD)/shell.o \
     $(BUILD)/editor.o \
@@ -198,20 +193,8 @@ $(BUILD)/uefi_bootx64.o: $(SRC)/uefi/bootx64.c $(SRC)/uefi/efi.h $(SRC)/uefi/fon
 $(BUILD)/uefi_jump32.o: $(SRC)/uefi/jump32.S | $(BUILD)
 	$(CC) -c $< -o $@
 
-$(BUILD)/uefi_bootapp.o: $(SRC)/uefi/bootapp.c $(SRC)/uefi/efi.h | $(BUILD)
-	$(CC) $(UEFI_CFLAGS) -c $< -o $@
-
-$(BUILD)/uefi_bootapp_ctx.o: $(SRC)/uefi/bootapp_ctx.S | $(BUILD)
-	$(CC) -c $< -o $@
-
 $(BUILD)/BOOTX64.EFI: $(BUILD)/uefi_bootx64.o $(BUILD)/uefi_jump32.o
 	$(LD) $(UEFI_LDFLAGS) -o $@ $(BUILD)/uefi_bootx64.o $(BUILD)/uefi_jump32.o
-	$(PYTHON) $(TOOLS)/pe_fixup_efi.py $@
-	@echo built $@
-
-$(BUILD)/BOOTX64.WIN.EFI: $(BUILD)/uefi_bootx64.o $(BUILD)/uefi_jump32.o $(BUILD)/uefi_bootapp.o $(BUILD)/uefi_bootapp_ctx.o
-	$(LD) $(UEFI_BOOTAPP_LDFLAGS) -o $@ $(BUILD)/uefi_bootx64.o $(BUILD)/uefi_jump32.o $(BUILD)/uefi_bootapp.o $(BUILD)/uefi_bootapp_ctx.o
-	$(PYTHON) $(TOOLS)/pe_fixup_efi.py $@
 	@echo built $@
 
 $(BUILD)/CAPP.BIN: $(TOOLS)/apps/capp.c $(TOOLS)/apps/apps.ld
@@ -222,8 +205,8 @@ $(BUILD)/CAPP.BIN: $(TOOLS)/apps/capp.c $(TOOLS)/apps/apps.ld
 	@echo built $@
 
 $(BUILD)/c.img: $(TOOLS)/make_fat12.py $(IME_DATA) $(APP_BINS) \
-                 $(BUILD)/BOOTX64.EFI $(BUILD)/BOOTX64.WIN.EFI $(wildcard $(BUILD)/apps/*) | $(BUILD)
-	$(PYTHON) $< --drive C --out $@ --apps $(BUILD)/apps --efi $(BUILD)/BOOTX64.EFI --win-efi $(BUILD)/BOOTX64.WIN.EFI
+                 $(BUILD)/BOOTX64.EFI $(wildcard $(BUILD)/apps/*) | $(BUILD)
+	$(PYTHON) $< --drive C --out $@ --apps $(BUILD)/apps --efi $(BUILD)/BOOTX64.EFI
 
 $(BUILD)/d.img: $(TOOLS)/make_fat12.py | $(BUILD)
 	$(PYTHON) $< --drive D --out $@

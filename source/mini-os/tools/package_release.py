@@ -8,7 +8,7 @@ import zipfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PROJECT = os.path.dirname(ROOT)
-VER = "3.1.1"
+VER = "3.1"
 PUBDIR = os.path.join(PROJECT, "publish-%s" % VER)
 OUT = os.path.join(PUBDIR, "mini-os-%s" % VER)
 

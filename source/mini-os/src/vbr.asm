@@ -3,7 +3,7 @@
 ; This code lives in bytes 0x3E.. of the FAT16 boot sector at the start of a
 ; MiniOS partition (the BPB's short jump EB 3C 90 lands at 0x7C3E).  It loads
 ; the raw kernel stored at the tail of the same partition (partition-relative
-; LBA 2095104) using INT 13h extended reads, copies it to 0x02000000, and passes
+; LBA 2095104) using INT 13h extended reads, copies it to 0x100000, and passes
 ; the partition's absolute start LBA to the kernel at 0x7E00/0x7E04.
 ;
 ; The installer patches the 32-bit partition start LBA at absolute sector
@@ -169,7 +169,7 @@ error_message:
 boot_drive:
     db 0
 
-KERNEL_LOAD equ 0x02000000
+KERNEL_LOAD equ 0x100000
 LOAD_LOW    equ 0x10000
 
 ; Metadata at fixed absolute sector offsets 0x1B0..0x1BB.

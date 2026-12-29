@@ -3,7 +3,7 @@
  *
  * The firmware runs this 64-bit application from C:\EFI\BOOT\BOOTX64.EFI.
  * It finds the MiniOS disk by its MBR signature, copies the raw 32-bit
- * kernel (LBA 1, length stored in the MBR at 0x1B0) to 0x02000000, hands
+ * kernel (LBA 1, length stored in the MBR at 0x1B0) to 0x100000, hands
  * over the ACPI RSDP address and the "no BIOS" marker, programs the VGA
  * back into 80x25 text mode, and finally leaves long mode and jumps to
  * the existing 32-bit kernel entry point unchanged.
@@ -11,8 +11,8 @@
 #include "efi.h"
 #include "font8x16.h"
 
-#define KERNEL_LOAD_ADDR     0x02000000ULL
-#define KERNEL_RESERVE_PAGES 1792ULL      /* 0x02000000 .. 0x02700000 */
+#define KERNEL_LOAD_ADDR     0x100000ULL
+#define KERNEL_RESERVE_PAGES 1792ULL      /* 0x100000 .. 0x800000 */
 #define MBR_SECTOR_FIELD     0x1B0U
 #define MBR_SECTOR_MAGIC     0xB07CU
 #define PART_BASE_FIELD      0x1B4U
@@ -241,7 +241,6 @@ static int load_kernel(EFI_BOOT_SERVICES *bs, UINT32 *part_base_out)
         if (done == sectors) {
             loaded = 1;
             *part_base_out = base;
-        } else {
         }
     }
 
@@ -348,17 +347,9 @@ static void vga_text_mode(void)
     int i;
 
     dispi_write(0x04, 0x0000);       /* disable Bochs/QEMU VBE extension */
-    {
-        /* Bit 0 (IOAS) must be 1: with it clear the VGA is in monochrome
-           mode, the CRTC lives at 0x3B4/0x3B5 and every 0x3D4/0x3D5 write
-           below is ignored (QEMU/OVMF leave the misc register at 0).
-           Bit 1 enables the video RAM.  Keep the clock bits (3..2) as the
-           firmware set them on Hyper-V, where the 25 MHz switch is fatal;
-           elsewhere force 25 MHz to match the 8-dot cells. */
-        UINT8 misc = (UINT8)(inb(0x3CC) | 0x03);
-        if (!is_hyperv()) {
-            misc &= (UINT8)~0x0CU;
-        }
+    if (!is_hyperv()) {
+        UINT8 misc = inb(0x3CC);
+        misc &= (UINT8)~0x0CU;
         outb(0x3C2, misc);
     }
     for (i = 0; i < 5; i++) {

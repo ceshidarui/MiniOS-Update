@@ -75,7 +75,6 @@ void kmain(void)
 
     disk_init();
     serial_write(disk_using_bios() ? "disk backend: BIOS INT 13h (boot drive)\n"
-                : disk_using_ahci() ? "disk backend: AHCI\n"
                                    : "disk backend: ATA PIO\n");
 
     fat_init();

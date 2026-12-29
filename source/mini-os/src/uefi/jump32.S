@@ -1,4 +1,4 @@
-/* Leave UEFI long mode and enter the 32-bit MiniOS kernel at 0x02000000. */
+/* Leave UEFI long mode and enter the 32-bit MiniOS kernel at 0x100000. */
 .section .text
 .code64
 .globl uefi_drop_to_32
@@ -36,7 +36,7 @@ compat32:
     movb $0xFF, 0x7D80
     movl $0x90000, %esp
     xorl %ebx, %ebx
-    movl $0x02000000, %eax
+    movl $0x100000, %eax
     jmp *%eax
 
 .section .data

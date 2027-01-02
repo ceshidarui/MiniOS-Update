@@ -1,8 +1,24 @@
 {
   "product": "MiniOS",
-  "latest_version": "3.1",
-  "updated_at": "2026-12-20T10:35:29+08:00",
+  "latest_version": "3.1.1",
+  "updated_at": "2026-12-29T12:00:00+08:00",
   "releases": [
+    {
+      "version": "3.1.1",
+      "released_at": "2026-12-29T12:00:00+08:00",
+      "file": "https://github.com/ceshidarui/MiniOS-Update/releases/download/v3.1.1/mini-os-v3.1.1.zip",
+      "size": 5601268,
+      "sha256": "94a3c775b7432f2f2d85f229e42a12a157252f65965b697ca5e9eea8a1c7c6d8",
+      "notes": [
+        "修复 UEFI 启动后黑屏/停在固件占位图：VGA Misc 寄存器 bit0(IOAS) 被清 0 导致 CRTC 走到单色端口 0x3B4/0x3B5、80x25 文本模式设置全被丢弃；bootx64.c/vga.c/lang.c 写回 Misc 时强制 |0x03（Hyper-V 保留时钟位），q35+OVMF 直启进入文本桌面。",
+        "内核链接与加载地址从 0x00100000 统一搬到 0x02000000（32 MiB），UEFI 用 AllocatePages 预留 1792 页（7 MiB），避开低内存固件与 Windows Boot Manager；check_layout.py 改按起始地址+7 MiB 保留区并检查不与 0x900000 输入法数据区重叠。",
+        "新增轮询式 AHCI(SATA) 驱动 src/ahci.c/h，并在 diskio.c 按 BIOS INT 13h → AHCI → ATA PIO 回退；修复 q35/OVMF UEFI 下（legacy IDE 0x1F0 不存在）C:/D: 挂载失败，串口显示 disk backend: AHCI，mkdir 写入落盘经 mtools 验证。",
+        "新增 Windows Boot Manager 链式启动入口 BOOTX64.WIN.EFI（subsystem 16 EFI boot application，放在 C: 盘 \\EFI\\MINIOS\\BOOTX64.EFI，bootapp.c 在 application context 中恢复固件处理器状态后再进普通 UEFI 入口）；新增 tools/pe_fixup_efi.py 清理空 .idata 导入描述符并重算 PE 校验和；该入口尚未在真实 Windows Boot Manager 上验证成功（实验性）。",
+        "补齐 22 个常用汉字/符号字模；版本号 3.1.1（ver 显示 v3.1.1）。QEMU 验证：q35+OVMF UEFI（AHCI，C:/D: 挂载+mount 写入持久）、i440fx+OVMF UEFI（ATA PIO 回归）、i440fx+SeaBIOS 直启 raw（BIOS INT 13h 回归）；真实 UEFI 硬件、Hyper-V 第二代未实测。"
+      ],
+      "kernel_sha256": "3c6ee193d31feb868c196230a2f317ccb9d7ca4fedd140c6f995d250a746b3e6",
+      "kernel_size": 334596
+    },
     {
       "version": "3.1",
       "released_at": "2026-12-20T10:35:29+08:00",

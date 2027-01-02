@@ -543,3 +543,8 @@ view DEMO.BMP        (同一条命令)
 - 发布包 `mini-os-v3.1.zip`（5564444 字节，SHA256 `bd15f80a2f00f5515590c11019d5eca7e998fa6995992be43b66f5a20bcafd72`）；内核 `kernel.bin`（332412 字节，SHA256 `b80916e058aaaf9197940eeea60b7909f3f27f8c9128f38c47bbe68852ee5320`）；`update.txt` 的 `latest` 已同步为 `3.1`。
 - 完整说明见 `docs/release-notes-3.1.md`。
 
+## 21. MiniOS 3.1.1 修复版发布（2026-12-29）
+
+- 发布 `v3.1.1`：修复 UEFI 启动后黑屏/停在固件占位图（VGA Misc 寄存器 bit0 IOAS 被清 0，文本模式没设上）；新增 AHCI(SATA) 轮询驱动，q35/OVMF UEFI 下 C:/D: 正常挂载；内核链接/加载地址统一搬到 0x02000000（32 MiB）；新增 Windows Boot Manager 链式启动入口 `BOOTX64.WIN.EFI`（实验性，未真机验证）；补齐 22 个字模。
+- 发布包 `mini-os-v3.1.1.zip`（5601268 字节，SHA256 `94a3c775b7432f2f2d85f229e42a12a157252f65965b697ca5e9eea8a1c7c6d8`）；内核 `kernel.bin`（334596 字节，SHA256 `3c6ee193d31feb868c196230a2f317ccb9d7ca4fedd140c6f995d250a746b3e6`）；`update.txt` 的 `latest` 已同步为 `3.1.1`。
+- 完整说明见 `docs/release-notes-3.1.1.md`。

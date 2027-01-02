@@ -517,7 +517,7 @@ static void desktop_about(void)
     vga_draw_string(0, 2, tr("About MiniOS", "关于 MiniOS"), COL_BAR);
     vga_set_color(COL_TEXT);
     vga_writeln("");
-    vga_writeln("MiniOS 3.1 Desktop");
+    vga_writeln("MiniOS 3.1.1 Desktop");
     vga_writeln(tr("32-bit bare-metal operating system for x86.",
                    "x86 32 位裸机操作系统。"));
     vga_writeln("");
